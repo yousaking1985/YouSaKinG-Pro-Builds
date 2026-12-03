@@ -1180,6 +1180,10 @@ jobs:
                       adb('shell','input','swipe',str(x1+30),str(cy),str(x2-30),str(cy),'900');time.sleep(1);return
               print('FD_SWIPE_MISS',prefix)
           shot(0)
+          if find(['يلا نبدأ',"Let's start"],8)[1] is not None:
+              print('FD_WELCOME_SEEN')
+              tap(['يلا نبدأ',"Let's start"]);time.sleep(2)
+          shot(10)
           tap(['المكتبة','Library']);time.sleep(2);shot(1)
           if find(['اختار المجلدات','اختيار المجلدات'],6)[1] is None:
               tap(['\u22ee']);time.sleep(1)
