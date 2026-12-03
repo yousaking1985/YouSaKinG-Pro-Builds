@@ -1190,9 +1190,27 @@ jobs:
           tap(['fold:Music']);time.sleep(1);shot(3)
           print('FD_CHILD_RECTS',rects(['Tafaseel']))
           swipe('Tafaseel');shot(4)
-          tap(['حفظ وإضافة','Save and add']);time.sleep(3);shot(5)
+          def count():
+              r=ui()
+              if r is None: return None
+              for n in r.iter('node'):
+                  t=n.get('text') or ''
+                  if t.endswith('أغنية') or t.endswith('songs') or t.endswith('song'): return t
+              return None
+          tap(['حفظ وإضافة','Save and add']);time.sleep(4);shot(5)
+          print('FD_COUNT_AFTER_SAVE',count())
           tap(['libhandle']);time.sleep(1);shot(6)
-          tap(['libhandle']);time.sleep(1);shot(7)
+          print('FD_COUNT_EXPANDED',count())
+          adb('shell','input','swipe','360','900','360','520','500');time.sleep(1);shot(7)
+          tap(['libhandle']);time.sleep(1);shot(8)
+          tap(['\u22ee']);time.sleep(1)
+          tap(['إعادة فحص','Rescan']);time.sleep(1)
+          tap(['\u22ee']);time.sleep(1)
+          tap(['إعادة فحص','Rescan']);time.sleep(1)
+          tap(['\u22ee']);time.sleep(1)
+          tap(['إعادة فحص','Rescan']);time.sleep(6)
+          shot(9)
+          print('FD_COUNT_AFTER_RESCANS',count())
           FDEOF
           cat > folders.sh <<'SHEOF'
           set -x
@@ -1219,6 +1237,15 @@ jobs:
           adb push /tmp/Pro_Test_Tone_660Hz.wav /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
           adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_440Hz.wav || true
           adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
+          python3 - <<'TONE2'
+          import wave,math,struct
+          for i in range(1,31):
+              hz=300+i*10
+              with wave.open('/tmp/T%02d.wav'%i,'wb') as f:
+                  f.setparams((1,2,22050,0,'NONE','not compressed'))
+                  f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*j/22050))) for j in range(22050*(2+i%5))))
+          TONE2
+          for i in $(seq -w 1 30); do adb push /tmp/T$i.wav /sdcard/Music/Pro_Tone_$i.wav >/dev/null 2>&1 || true; adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Tone_$i.wav >/dev/null 2>&1 || true; done
           LONGDIR="Tafaseel_Long_Folder_Name_For_Drag_Test_ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789"
           adb shell mkdir -p "/sdcard/Music/$LONGDIR"
           adb push /tmp/Pro_Test_Tone_660Hz.wav "/sdcard/Music/$LONGDIR/Pro_Test_Tone_660Hz.wav" || true
