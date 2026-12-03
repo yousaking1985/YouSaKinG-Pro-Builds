@@ -365,28 +365,50 @@ jobs:
           cat > folders-demo.py <<'FDEOF'
           import subprocess,time,re,xml.etree.ElementTree as ET
           def adb(*a): return subprocess.check_output(['adb',*a],text=True)
-          def ui():
+          def dump():
               raw=''
-              for _r in range(10):
-                  raw=adb('exec-out','uiautomator','dump','/dev/tty')
-                  if '<?xml' in raw: break
-                  time.sleep(3)
+              for _r in range(12):
+                  try: raw=adb('exec-out','uiautomator','dump','/dev/tty')
+                  except Exception: raw=''
+                  if '<?xml' in raw: return raw
+                  try:
+                      adb('shell','uiautomator','dump','/sdcard/u.xml')
+                      raw=adb('exec-out','cat','/sdcard/u.xml')
+                      if '<?xml' in raw: return raw
+                  except Exception: pass
+                  time.sleep(2)
+              return raw
+          def ui():
+              raw=dump()
+              if '<?xml' not in raw:
+                  print('FD_DUMP_BAD',repr(raw[:200]));return None
               return ET.fromstring(raw[raw.index('<?xml'):raw.rindex('>')+1])
-          def tap(names):
-              r=ui()
-              for n in r.iter('node'):
-                  for v in (n.get('text') or '',n.get('content-desc') or ''):
-                      if v in names:
-                          x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return
-              print('FD_UI',[n.get('text') or n.get('content-desc') for n in r.iter('node') if (n.get('text') or n.get('content-desc'))])
-              raise RuntimeError('Missing '+str(names))
+          def find(names,timeout=45):
+              last=None;t=time.time()
+              while time.time()-t<timeout:
+                  last=ui()
+                  if last is not None:
+                      for n in last.iter('node'):
+                          for v in (n.get('text') or '',n.get('content-desc') or ''):
+                              if v in names: return last,n
+                  time.sleep(2)
+              return last,None
+          def tap(names,timeout=45):
+              r,n=find(names,timeout)
+              if n is None:
+                  print('FD_UI',[x.get('text') or x.get('content-desc') for x in (r.iter('node') if r is not None else []) if (x.get('text') or x.get('content-desc'))])
+                  raise RuntimeError('Missing '+str(names))
+              x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return n
           def shot(i):
               subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/folders-%d.png'%i,'wb'),check=True)
+          shot(0)
           tap(['المكتبة','Library']);time.sleep(2)
+          shot(9)
           tap(['⋮']);time.sleep(1);shot(1)
           tap(['اختيار المجلدات','Select folders']);time.sleep(2);shot(2)
           def swipe(prefix):
               r=ui()
+              if r is None: return
               for n in r.iter('node'):
                   v=n.get('text') or ''
                   if v.startswith(prefix):
@@ -521,7 +543,7 @@ jobs:
           adb shell "screenrecord --size 720x1280 --bit-rate 1500000 --time-limit 45 /sdcard/folders.mp4" &
           FREC=$!
           sleep 1
-          python3 folders-demo.py || echo FOLDERS_DEMO_FAILED
+          python3 -u folders-demo.py > folders-demo.log 2>&1 || echo FOLDERS_DEMO_FAILED; tail -n 40 folders-demo.log || true
           sleep 2
           adb shell pkill -2 screenrecord || true
           wait $FREC || true
@@ -557,6 +579,16 @@ jobs:
           tail -n 150 demo.log || echo NO_DEMO_LOG
           echo "===DEMOLOG-END"
           ls -l screenshots 2>/dev/null | tail -30 || echo NO_SHOTS_DIR
+          {
+            echo "### Folders demo log"
+            echo '```'
+            tail -n 60 folders-demo.log 2>/dev/null || echo NO_FOLDERS_LOG
+            echo '```'
+            echo "### screenshots dir"
+            echo '```'
+            ls -l screenshots 2>/dev/null | tail -40 || echo NO_SHOTS_DIR
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -571,6 +603,7 @@ jobs:
             logcat.txt
             crossfade-report.json
             online-report.json
+            folders-demo.log
             crossfade-log.txt
             functional-report.json
             last-smoke-ui.xml
