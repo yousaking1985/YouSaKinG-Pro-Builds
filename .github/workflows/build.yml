@@ -1095,3 +1095,169 @@ jobs:
           cp shots.log /tmp/shots/ 2>/dev/null || true
           find /tmp/shots -type f -size -5k -name '*.png' -delete || true
           cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
+
+  folders:
+    needs: build
+    if: contains(github.event.head_commit.message, '[folders]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: YouSaKinG-Pro-debug
+          path: apk
+      - name: Free emulator disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTION+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Write folders scripts
+        run: |
+          cat > folders-demo.py <<'FDEOF'
+          import subprocess,time,re,xml.etree.ElementTree as ET
+          def adb(*a): return subprocess.check_output(['adb',*a],text=True)
+          def dump():
+              raw=''
+              for _r in range(12):
+                  try: raw=adb('exec-out','uiautomator','dump','/dev/tty')
+                  except Exception: raw=''
+                  if '<?xml' in raw: return raw
+                  try:
+                      adb('shell','uiautomator','dump','/sdcard/u.xml')
+                      raw=adb('exec-out','cat','/sdcard/u.xml')
+                      if '<?xml' in raw: return raw
+                  except Exception: pass
+                  time.sleep(2)
+              return raw
+          def ui():
+              raw=dump()
+              if '<?xml' not in raw:
+                  print('FD_DUMP_BAD',repr(raw[:200]));return None
+              return ET.fromstring(raw[raw.index('<?xml'):raw.rindex('>')+1])
+          def find(names,timeout=45):
+              last=None;t=time.time()
+              while time.time()-t<timeout:
+                  last=ui()
+                  if last is not None:
+                      for n in last.iter('node'):
+                          for v in (n.get('text') or '',n.get('content-desc') or ''):
+                              if v in names: return last,n
+                  time.sleep(2)
+              return last,None
+          def tap(names,timeout=45):
+              r,n=find(names,timeout)
+              if n is None:
+                  print('FD_UI',[x.get('text') or x.get('content-desc') for x in (r.iter('node') if r is not None else []) if (x.get('text') or x.get('content-desc'))])
+                  raise RuntimeError('Missing '+str(names))
+              x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return n
+          def rects(names):
+              r=ui()
+              if r is None: return None
+              par={c:pp for pp in r.iter() for c in pp}
+              for n in r.iter('node'):
+                  for v in (n.get('text') or '',n.get('content-desc') or ''):
+                      if v in names:
+                          out=[];a=n
+                          for _ in range(7):
+                              if a is None: break
+                              out.append(a.get('bounds'));a=par.get(a)
+                          return out
+              return None
+          def shot(i):
+              subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/folders-%d.png'%i,'wb'),check=True)
+          shot(0)
+          tap(['المكتبة','Library']);time.sleep(2)
+          shot(9)
+          tap(['⋮']);time.sleep(1);shot(1)
+          tap(['اختيار المجلدات','Select folders']);time.sleep(2);shot(2)
+          print('FD_SCREEN',adb('shell','wm','size').strip())
+          print('FD_RECTS',rects(['اختيار المجلدات','Select folders']))
+          def swipe(prefix):
+              r=ui()
+              if r is None: return
+              for n in r.iter('node'):
+                  v=n.get('text') or ''
+                  if v.startswith(prefix):
+                      x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));cy=(y1+y2)//2
+                      adb('shell','input','swipe',str(x2-40),str(cy),str(x1+40),str(cy),'400');time.sleep(1);return
+              print('FD_UI',[n.get('text') for n in r.iter('node') if n.get('text')])
+          tap(['fold:Music']);time.sleep(1);shot(3)
+          swipe('Tafaseel');time.sleep(1);shot(4)
+          tap(['حفظ وإضافة','Save and add']);time.sleep(2);shot(5);shot(8)
+          tap(['libhandle']);time.sleep(1);shot(6)
+          tap(['libhandle']);time.sleep(1);shot(7)
+          FDEOF
+          cat > folders.sh <<'SHEOF'
+          set -x
+          mkdir -p screenshots
+          trap 'adb exec-out screencap -p > screenshots/final.png 2>/dev/null; adb logcat -d -t 800 > logcat.txt 2>/dev/null' EXIT
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb install -r apk/*.apk
+          for p in READ_MEDIA_AUDIO POST_NOTIFICATIONS READ_EXTERNAL_STORAGE; do adb shell pm grant com.yousaking.pro.debug android.permission.$p || true; done
+          adb shell wm size 720x1280
+          adb shell wm density 240
+          adb shell settings put global hide_error_dialogs 1
+          adb shell settings put secure immersive_mode_confirmations confirmed || true
+          python3 - <<'TONE1'
+          import wave,math,struct
+          for hz,nm in ((440,'Pro_Test_Tone_440Hz'),(660,'Pro_Test_Tone_660Hz')):
+              with wave.open('/tmp/'+nm+'.wav','wb') as f:
+                  f.setparams((1,2,22050,0,'NONE','not compressed'))
+                  f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*i/22050))) for i in range(22050*30)))
+          TONE1
+          adb shell mkdir -p /sdcard/Music
+          adb push /tmp/Pro_Test_Tone_440Hz.wav /sdcard/Music/Pro_Test_Tone_440Hz.wav || true
+          adb push /tmp/Pro_Test_Tone_660Hz.wav /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
+          adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_440Hz.wav || true
+          adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
+          sleep 5
+          adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p files && touch files/demo_folders'" || true
+          adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez demo_folders true
+          sleep 18
+          adb shell pidof com.yousaking.pro.debug || true
+          python3 -u folders-demo.py > folders-demo.log 2>&1 || echo FOLDERS_DEMO_FAILED
+          tail -n 60 folders-demo.log || true
+          adb shell am force-stop com.yousaking.pro.debug || true
+          SHEOF
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disk-size: 2048M
+          emulator-boot-timeout: 180
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072
+          disable-animations: true
+          script: bash folders.sh 2>&1 | tee folders.log
+      - name: Summary and publish
+        if: always()
+        run: |
+          {
+            echo "### folders demo"
+            echo '```'
+            tail -n 80 folders-demo.log 2>/dev/null || echo NO_FOLDERS_LOG
+            echo '```'
+            ls -l screenshots 2>/dev/null || echo NO_SHOTS
+          } >> $GITHUB_STEP_SUMMARY || true
+          rm -rf /tmp/shotsrepo
+          git clone -q --depth 1 -b shots "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/shotsrepo || true
+          cp screenshots/folders-*.png /tmp/shotsrepo/ 2>/dev/null || true
+          cp logcat.txt /tmp/shotsrepo/folders-logcat.txt 2>/dev/null || true
+          cd /tmp/shotsrepo && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "folders shots ${{ github.sha }}" || true
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:shots || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Pro-folders
+          path: |
+            screenshots/
+            folders-demo.log
+            folders.log
+            logcat.txt
