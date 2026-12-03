@@ -1177,7 +1177,7 @@ jobs:
                   if v.startswith(prefix):
                       x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));cy=(y1+y2)//2
                       print('FD_SWIPE',v,n.get('bounds'))
-                      adb('shell','input','swipe',str(x2-30),str(cy),str(x1+30),str(cy),'600');time.sleep(1);return
+                      adb('shell','input','swipe',str(x1+30),str(cy),str(x2-30),str(cy),'900');time.sleep(1);return
               print('FD_SWIPE_MISS',prefix)
           shot(0)
           tap(['المكتبة','Library']);time.sleep(2);shot(1)
