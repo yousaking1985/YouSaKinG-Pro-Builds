@@ -385,11 +385,19 @@ jobs:
           tap(['المكتبة','Library']);time.sleep(2)
           tap(['⋮']);time.sleep(1);shot(1)
           tap(['اختيار المجلدات','Select folders']);time.sleep(2);shot(2)
-          tap(['AI','Amal maher - haga gher']);time.sleep(1);shot(3)
-          tap(['إلغاء الكل','Select none']);time.sleep(1);shot(4)
-          tap(['تحديد الكل','Select all']);time.sleep(1);shot(5)
-          tap(['AI']);time.sleep(1)
-          tap(['حفظ وإضافة','Save and add']);time.sleep(2);shot(6)
+          def swipe(prefix):
+              r=ui()
+              for n in r.iter('node'):
+                  v=n.get('text') or ''
+                  if v.startswith(prefix):
+                      x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));cy=(y1+y2)//2
+                      adb('shell','input','swipe',str(x2-40),str(cy),str(x1+40),str(cy),'400');time.sleep(1);return
+              print('FD_UI',[n.get('text') for n in r.iter('node') if n.get('text')])
+          tap(['fold:Music']);time.sleep(1);shot(3)
+          swipe('Tafaseel');time.sleep(1);shot(4)
+          tap(['حفظ وإضافة','Save and add']);time.sleep(2);shot(5)
+          tap(['libhandle']);time.sleep(1);shot(6)
+          tap(['libhandle']);time.sleep(1);shot(7)
           FDEOF
           cat > demo.sh <<'SHEOF'
           set -euxo pipefail
