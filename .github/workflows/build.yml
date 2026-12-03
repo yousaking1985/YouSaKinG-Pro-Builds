@@ -70,6 +70,7 @@ jobs:
 
   apk:
     needs: build
+    if: contains(github.event.head_commit.message, '[apk]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -384,10 +385,10 @@ jobs:
           tap(['المكتبة','Library']);time.sleep(2)
           tap(['⋮']);time.sleep(1);shot(1)
           tap(['اختيار المجلدات','Select folders']);time.sleep(2);shot(2)
-          tap(['\u25a3 AI','\u25a3 Amal maher - haga gher']);time.sleep(1);shot(3)
+          tap(['AI','Amal maher - haga gher']);time.sleep(1);shot(3)
           tap(['إلغاء الكل','Select none']);time.sleep(1);shot(4)
           tap(['تحديد الكل','Select all']);time.sleep(1);shot(5)
-          tap(['\u25a3 AI']);time.sleep(1)
+          tap(['AI']);time.sleep(1)
           tap(['حفظ وإضافة','Save and add']);time.sleep(2);shot(6)
           FDEOF
           cat > demo.sh <<'SHEOF'
