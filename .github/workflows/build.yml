@@ -399,13 +399,21 @@ jobs:
                   print('FD_UI',[x.get('text') or x.get('content-desc') for x in (r.iter('node') if r is not None else []) if (x.get('text') or x.get('content-desc'))])
                   raise RuntimeError('Missing '+str(names))
               x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return n
+          def rects(names):
+              r=ui()
+              if r is None: return None
+              par={c:pp for pp in r.iter() for c in pp}
+              for n in r.iter('node'):
+                  for v in (n.get('text') or '',n.get('content-desc') or ''):
+                      if v in names:
+                          out=[];a=n
+                          for _ in range(7):
+                              if a is None: break
+                              out.append(a.get('bounds'));a=par.get(a)
+                          return out
+              return None
           def shot(i):
               subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/folders-%d.png'%i,'wb'),check=True)
-          shot(0)
-          tap(['المكتبة','Library']);time.sleep(2)
-          shot(9)
-          tap(['⋮']);time.sleep(1);shot(1)
-          tap(['اختيار المجلدات','Select folders']);time.sleep(2);shot(2)
           def swipe(prefix):
               r=ui()
               if r is None: return
@@ -413,11 +421,21 @@ jobs:
                   v=n.get('text') or ''
                   if v.startswith(prefix):
                       x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));cy=(y1+y2)//2
-                      adb('shell','input','swipe',str(x2-40),str(cy),str(x1+40),str(cy),'400');time.sleep(1);return
-              print('FD_UI',[n.get('text') for n in r.iter('node') if n.get('text')])
+                      print('FD_SWIPE',v,n.get('bounds'))
+                      adb('shell','input','swipe',str(x2-30),str(cy),str(x1+30),str(cy),'600');time.sleep(1);return
+              print('FD_SWIPE_MISS',prefix)
+          shot(0)
+          tap(['المكتبة','Library']);time.sleep(2);shot(1)
+          if find(['اختار المجلدات','اختيار المجلدات'],6)[1] is None:
+              tap(['\u22ee']);time.sleep(1)
+              tap(['اختار المجلدات','اختيار المجلدات']);time.sleep(2)
+          print('FD_SCREEN',adb('shell','wm','size').strip(),adb('shell','wm','density').strip())
+          print('FD_RECTS',rects(['اختار المجلدات','اختيار المجلدات']))
+          shot(2)
           tap(['fold:Music']);time.sleep(1);shot(3)
-          swipe('Tafaseel');time.sleep(1);shot(4)
-          tap(['حفظ وإضافة','Save and add']);time.sleep(2);shot(5)
+          print('FD_CHILD_RECTS',rects(['Tafaseel']))
+          swipe('Tafaseel');shot(4)
+          tap(['حفظ وإضافة','Save and add']);time.sleep(3);shot(5)
           tap(['libhandle']);time.sleep(1);shot(6)
           tap(['libhandle']);time.sleep(1);shot(7)
           FDEOF
@@ -1216,6 +1234,10 @@ jobs:
           adb push /tmp/Pro_Test_Tone_660Hz.wav /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
           adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_440Hz.wav || true
           adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
+          LONGDIR="Tafaseel_Long_Folder_Name_For_Drag_Test_ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789"
+          adb shell mkdir -p "/sdcard/Music/$LONGDIR"
+          adb push /tmp/Pro_Test_Tone_660Hz.wav "/sdcard/Music/$LONGDIR/Pro_Test_Tone_660Hz.wav" || true
+          adb shell content call --uri content://media --method scan_file --arg "/sdcard/Music/$LONGDIR/Pro_Test_Tone_660Hz.wav" || true
           sleep 5
           adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p files && touch files/demo_folders'" || true
           adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez demo_folders true
