@@ -1169,15 +1169,19 @@ jobs:
               return None
           def shot(i):
               subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/folders-%d.png'%i,'wb'),check=True)
-          def swipe(prefix):
+          def swipe(prefix,times=1,back=False):
               r=ui()
               if r is None: return
               for n in r.iter('node'):
                   v=n.get('text') or ''
                   if v.startswith(prefix):
                       x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));cy=(y1+y2)//2
-                      print('FD_SWIPE',v,n.get('bounds'))
-                      adb('shell','input','swipe',str(x1+30),str(cy),str(x2-30),str(cy),'900');time.sleep(1);return
+                      print('FD_SWIPE',v[:40],n.get('bounds'),'times',times,'back',back)
+                      for _ in range(times):
+                          if back: adb('shell','input','swipe',str(x2-30),str(cy),str(x1+30),str(cy),'700')
+                          else: adb('shell','input','swipe',str(x1+30),str(cy),str(x2-30),str(cy),'700')
+                          time.sleep(1)
+                      return
               print('FD_SWIPE_MISS',prefix)
           shot(0)
           if find(['يلا نبدأ',"Let's start"],8)[1] is not None:
@@ -1193,7 +1197,8 @@ jobs:
           shot(2)
           tap(['fold:Music']);time.sleep(1);shot(3)
           print('FD_CHILD_RECTS',rects(['Tafaseel']))
-          swipe('Tafaseel');shot(4)
+          swipe('Tafaseel',times=3);shot(4)
+          swipe('Tafaseel',times=6,back=True);shot(11)
           def count():
               r=ui()
               if r is None: return None
