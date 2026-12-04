@@ -1062,13 +1062,18 @@ jobs:
                           if not rr:
                               print("RADIO_TAB_MISS", tag); continue
                           tap(rr); time.sleep(3)
-                          gg = find(dump(), names)
+                          gg = None
+                          for _k in range(5):
+                              gg = find(dump(), names)
+                              if gg: break
+                              sh("adb", "shell", "input", "swipe", "360", "1200", "360", "700", "300"); time.sleep(2)
                           if not gg:
                               print("RADIO_GROUP_MISS", tag); continue
-                          tap(gg); time.sleep(3)
-                          for _ in range(sw):
-                              sh("adb", "shell", "input", "swipe", "360", "1000", "360", "300", "300")
-                          time.sleep(2)
+                          tap(gg); time.sleep(5)
+                          for _i in range(sw):
+                              sh("adb", "shell", "input", "swipe", "360", "1300", "360", "600", "300")
+                              if _i % 6 == 5: time.sleep(1)
+                          time.sleep(4)
                           shot(tag)
           sh("adb", "shell", "am", "force-stop", PKG)
           print("HEARTS_DONE")
