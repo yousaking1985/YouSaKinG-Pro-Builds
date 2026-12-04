@@ -1047,11 +1047,11 @@ jobs:
               ns = dump()
               r = find(ns, {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
               if r:
-                  tap(r[0]); time.sleep(3)
+                  tap(r); time.sleep(3)
                   shot("radio-closed")
                   g = find(dump(), {"\u0642\u0631\u0622\u0646", "Quran"})
                   if g:
-                      tap(g[0]); time.sleep(3)
+                      tap(g); time.sleep(3)
                       shot("radio-open")
                   # 5.2 station proof: tail of each category so the newly added rows are on screen
                   for names, tag, sw in [({"\u0645\u0648\u0633\u064a\u0642\u0649 \u0648\u0645\u0646\u0648\u0639\u0627\u062a", "Music and variety"}, "radio-music-end", 16),
@@ -1061,11 +1061,11 @@ jobs:
                           rr = find(dump(), {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
                           if not rr:
                               print("RADIO_TAB_MISS", tag); continue
-                          tap(rr[0]); time.sleep(3)
+                          tap(rr); time.sleep(3)
                           gg = find(dump(), names)
                           if not gg:
                               print("RADIO_GROUP_MISS", tag); continue
-                          tap(gg[0]); time.sleep(3)
+                          tap(gg); time.sleep(3)
                           for _ in range(sw):
                               sh("adb", "shell", "input", "swipe", "360", "1000", "360", "300", "300")
                           time.sleep(2)
