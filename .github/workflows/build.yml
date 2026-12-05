@@ -653,19 +653,19 @@ jobs:
               return subprocess.run(a, capture_output=True, text=True)
           PKG = "com.yousaking.pro.debug"
           def focus_line():
-              out = sh("adb","shell","dumpsys","window","windows").stdout
-              for l in out.splitlines():
-                  if "mCurrentFocus" in l:
-                      return l.strip()
-              return ""
+              r = sh("adb","shell","dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
+              return (r.stdout or "").strip().replace("\n", " ")[:160]
           def ensure_app(tag):
-              for _ in range(5):
+              for _ in range(4):
                   fl = focus_line()
                   if PKG in fl:
                       return True
-                  print("FOCUS_OTHER", tag, fl[:100])
-                  sh("adb","shell","input","keyevent","KEYCODE_BACK")
-                  time.sleep(2)
+                  print("FOCUS_OTHER", tag, fl)
+                  if (fl == "") or ("launcher" in fl) or ("documentsui" in fl):
+                      sh("adb","shell","am","start","-n",PKG+"/com.yousaking.pro.MainActivity")
+                  else:
+                      sh("adb","shell","input","keyevent","KEYCODE_BACK")
+                  time.sleep(3)
               print("FOCUS_STUCK", tag)
               return False
           def wake():
@@ -819,20 +819,20 @@ jobs:
               return subprocess.run(a, capture_output=True, text=True)
 
           def focus_line():
-              out = sh("adb","shell","dumpsys","window","windows").stdout
-              for l in out.splitlines():
-                  if "mCurrentFocus" in l:
-                      return l.strip()
-              return ""
+              r = sh("adb","shell","dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
+              return (r.stdout or "").strip().replace("\n", " ")[:160]
 
           def ensure_app(tag):
-              for _ in range(5):
+              for _ in range(4):
                   fl = focus_line()
                   if PKG in fl:
                       return True
-                  print("FOCUS_OTHER", tag, fl[:100])
-                  sh("adb","shell","input","keyevent","KEYCODE_BACK")
-                  time.sleep(2)
+                  print("FOCUS_OTHER", tag, fl)
+                  if (fl == "") or ("launcher" in fl) or ("documentsui" in fl):
+                      sh("adb","shell","am","start","-n",PKG+"/com.yousaking.pro.MainActivity")
+                  else:
+                      sh("adb","shell","input","keyevent","KEYCODE_BACK")
+                  time.sleep(3)
               print("FOCUS_STUCK", tag)
               return False
 
