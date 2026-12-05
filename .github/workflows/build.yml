@@ -1417,7 +1417,7 @@ jobs:
             adb shell settings put global window_animation_scale 0
             adb shell settings put global transition_animation_scale 0
             adb shell settings put global animator_duration_scale 0
-            timeout 900 python3 mainshots.py 2>&1 | tee mainshots.log
+            timeout 1500 python3 -u mainshots.py 2>&1 | tee mainshots.log
       - name: Publish main shots to branch mainshots
         if: always()
         run: |
