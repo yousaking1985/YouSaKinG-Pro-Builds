@@ -53,6 +53,15 @@ jobs:
           tail -30 /tmp/build.log
           exit $code
 
+      - name: Publish the build log when it fails
+        if: failure()
+        run: |
+          mkdir -p /tmp/logpub
+          cp /tmp/build.log /tmp/logpub/build.log || echo "no build.log" > /tmp/logpub/build.log
+          cd /tmp/logpub && git init -q && git checkout -q -b logs && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -q -m "build log ${{ github.sha }}" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" logs || true
+
       - name: Name the APK by version
         working-directory: src
         run: |
