@@ -1140,7 +1140,7 @@ jobs:
             adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
             python3 shots.py 2>&1 | tee shots.log
             python3 -m pip install --quiet pillow || true
-            python3 theme_shots.py 2>&1 | tee -a shots.log || true
+            timeout 400 python3 theme_shots.py 2>&1 | tee -a shots.log || true
 
       - name: Show shots log tail
         if: always()
