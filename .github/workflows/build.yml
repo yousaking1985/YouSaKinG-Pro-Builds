@@ -810,6 +810,13 @@ jobs:
               r = [n for n in ns if n["t"] in ("\u0631\u0627\u062f\u064a\u0648", "Radio") or n["d"] in ("\u0631\u0627\u062f\u064a\u0648", "Radio")]
               if r:
                   tap(r[0]); time.sleep(4); shoot("radio-ar")
+                  # v2.34: the new kids category, opened, so its icon and rows can be compared with main 5.3.5
+                  k = [n for n in dump() if n["t"] == "\u0623\u0637\u0641\u0627\u0644" or n["d"] == "\u0623\u0637\u0641\u0627\u0644"]
+                  if k:
+                      tap(k[0]); time.sleep(4); shoot("radio-kids-ar")
+                      k2 = [n for n in dump() if n["t"] == "\u0623\u0637\u0641\u0627\u0644" or n["d"] == "\u0623\u0637\u0641\u0627\u0644"]
+                      if k2:
+                          tap(k2[0]); time.sleep(3)
                   q = [n for n in dump() if n["t"] in ("\u0642\u0631\u0622\u0646", "Quran") or n["d"] in ("\u0642\u0631\u0622\u0646", "Quran")]
                   if q:
                       tap(q[0]); time.sleep(4); shoot("radio-ar-quran")
