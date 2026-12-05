@@ -1312,16 +1312,29 @@ jobs:
           def sh(*a):
               return subprocess.run(a, capture_output=True, text=True)
           def shot(name):
+              path = "screenshots/%s.png" % name
               data = b""
-              for _ in range(6):
+              for i in range(6):
                   sh("adb", "shell", "input", "keyevent", "KEYCODE_WAKEUP")
                   sh("adb", "shell", "wm", "dismiss-keyguard")
-                  data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+                  r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True)
+                  data = r.stdout
+                  print("CAP", i, len(data), r.returncode, (r.stderr or b"")[:120], flush=True)
+                  if len(data) > 5000:
+                      break
+                  sh("adb", "shell", "screencap", "-p", "/sdcard/s.png")
+                  sh("adb", "pull", "/sdcard/s.png", path)
+                  try:
+                      data = open(path, "rb").read()
+                  except Exception:
+                      data = b""
+                  print("PULL", len(data), flush=True)
                   if len(data) > 5000:
                       break
                   time.sleep(3)
-              open("screenshots/%s.png" % name, "wb").write(data)
+              open(path, "wb").write(data)
               print("SHOT", name, len(data), flush=True)
+          print("FOCUS", sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus|mFocusedApp\'").stdout.strip()[:200], flush=True)
           def tap(x, y, wait=3):
               sh("adb", "shell", "input", "tap", str(x), str(y))
               time.sleep(wait)
