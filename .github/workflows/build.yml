@@ -1301,7 +1301,7 @@ jobs:
       - name: Download main app
         run: |
           mkdir -p mainapk screenshots
-          curl -sL -o mainapk/main.apk https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.3.3/YouSaKinG-5.3.3.apk
+          curl -sL -o mainapk/main.apk https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.3.5-b104/YouSaKinG-5.3.5.apk
           ls -l mainapk
       - name: Write main shots script
         run: |
