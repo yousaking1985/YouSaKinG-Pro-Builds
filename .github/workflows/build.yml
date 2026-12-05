@@ -1312,7 +1312,14 @@ jobs:
           def sh(*a):
               return subprocess.run(a, capture_output=True, text=True)
           def shot(name):
-              data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+              data = b""
+              for _ in range(6):
+                  sh("adb", "shell", "input", "keyevent", "KEYCODE_WAKEUP")
+                  sh("adb", "shell", "wm", "dismiss-keyguard")
+                  data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+                  if len(data) > 5000:
+                      break
+                  time.sleep(3)
               open("screenshots/%s.png" % name, "wb").write(data)
               print("SHOT", name, len(data), flush=True)
           def tap(x, y, wait=3):
