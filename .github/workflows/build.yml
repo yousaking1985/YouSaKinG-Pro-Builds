@@ -1306,95 +1306,33 @@ jobs:
       - name: Write main shots script
         run: |
           cat > mainshots.py <<'PYEOF'
-          import subprocess, re, time, os, xml.etree.ElementTree as ET
+          import subprocess, time, os
           os.makedirs("screenshots", exist_ok=True)
+          PKG = "com.YouSaKinG.app"
           def sh(*a):
               return subprocess.run(a, capture_output=True, text=True)
-          def raw_dump():
-              for _ in range(4):
-                  sh("adb","shell","input","keyevent","KEYCODE_WAKEUP")
-                  r = sh("adb","exec-out","uiautomator","dump","/dev/tty").stdout
-                  if "<?xml" in r:
-                      return r[r.index("<?xml"):r.rindex(">")+1]
-                  time.sleep(2)
-              return ""
-          def dump():
-              for _ in range(6):
-                  xml = raw_dump()
-                  try:
-                      root = ET.fromstring(xml)
-                  except Exception:
-                      time.sleep(2); continue
-                  out = []
-                  for n in root.iter("node"):
-                      m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", n.get("bounds") or "")
-                      if not m: continue
-                      x1,y1,x2,y2 = map(int, m.groups())
-                      out.append(dict(t=(n.get("text") or "").strip(), d=(n.get("content-desc") or "").strip(),
-                                      cls=(n.get("class") or "").split(".")[-1], x1=x1,y1=y1,x2=x2,y2=y2))
-                  if out: return out
-                  time.sleep(2)
-              return []
-          def find(ns, labels):
-              c = [n for n in ns if (n["t"] in labels or n["d"] in labels)]
-              return c
-          def tap(n):
-              sh("adb","shell","input","tap",str((n["x1"]+n["x2"])//2),str((n["y1"]+n["y2"])//2))
           def shot(name):
-              data = subprocess.run(["adb","exec-out","screencap","-p"], capture_output=True).stdout
+              data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
               open("screenshots/%s.png" % name, "wb").write(data)
-              ns = dump()
-              open("screenshots/%s.xml" % name, "w").write("\n".join("%s|%s|%s|%d,%d,%d,%d" % (n["t"], n["d"], n["cls"], n["x1"], n["y1"], n["x2"], n["y2"]) for n in ns))
-              print("SHOT", name, len(data), "nodes", len(ns))
-              return ns
-          pk = sh("adb","shell","pm","list","packages").stdout
-          PKG = [l.split(":")[1] for l in pk.split() if "yousaking" in l.lower()][0]
-          print("PKG", PKG)
-          print("VER", sh("adb","shell","dumpsys package %s | grep -i versionName" % PKG).stdout.strip())
-          def launch():
-              sh("adb","shell","am","force-stop",PKG)
-              sh("adb","shell","monkey","-p",PKG,"-c","android.intent.category.LAUNCHER","1")
-              for i in range(30):
-                  time.sleep(3)
-                  ns = dump()
-                  txt = [n["t"] for n in ns if n["t"]]
-                  print("TRY", i, len(ns), txt[:16])
-                  w = find(ns, {"\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start", "Lets start"})
-                  if w:
-                      tap(w[0]); time.sleep(2); print("WELCOME_DISMISSED"); ns = dump()
-                  if find(ns, {"\u0623\u0648\u0646\u0644\u0627\u064a\u0646", "Online"}):
-                      print("LAUNCH_OK", i)
-                      return True
-              print("LAUNCH_FAIL", sh("adb","shell","dumpsys","window","windows").stdout[-600:])
-              return False
-          def nav(label, lowest=True):
-              ns = dump(); c = find(ns, {label})
-              if not c: print("NAV_MISS", label); return False
-              tap(sorted(c, key=lambda z: -z["y1"])[0] if lowest else sorted(c, key=lambda z: z["y1"])[0]); time.sleep(3); return True
-          TABS = [("player","\u0627\u0644\u0645\u0634\u063a\u0644"),("library","\u0627\u0644\u0645\u0643\u062a\u0628\u0629"),("sound","\u0627\u0644\u0635\u0648\u062a"),("online","\u0623\u0648\u0646\u0644\u0627\u064a\u0646"),("appearance","\u0627\u0644\u0645\u0638\u0647\u0631")]
-          if launch():
-              for tag, lab in TABS:
-                  if nav(lab): shot("main-"+tag)
-              # online tab: songs / radio / library sub tabs
-              if launch() and nav("\u0623\u0648\u0646\u0644\u0627\u064a\u0646"):
-                  shot("main-online-songs")
-                  ns = dump()
-                  r = [n for n in find(ns, {"\u0631\u0627\u062f\u064a\u0648"}) if n["y1"] < 700]
-                  if r:
-                      tap(r[0]); time.sleep(3); shot("main-radio")
-                      ns = dump()
-                      q = find(ns, {"\u0642\u0631\u0622\u0646"})
-                      if q: tap(q[0]); time.sleep(3); shot("main-radio-quran")
-                  if launch() and nav("\u0623\u0648\u0646\u0644\u0627\u064a\u0646"):
-                      ns = dump()
-                      l = [n for n in find(ns, {"\u0645\u0643\u062a\u0628\u0629"}) if n["y1"] < 700]
-                      if l:
-                          tap(l[0]); time.sleep(3); shot("main-qlib")
-                          ns = dump()
-                          sel = [n for n in ns if n["cls"] in ("Spinner","Button","ComboBox") and n["y1"] < 900]
-                          print("QLIB_CONTROLS", [(n["t"], n["cls"], n["y1"]) for n in sel][:10])
-          sh("adb","shell","am","force-stop",PKG)
-          print("MAIN_DONE")
+              print("SHOT", name, len(data), flush=True)
+          def tap(x, y, wait=3):
+              sh("adb", "shell", "input", "tap", str(x), str(y))
+              time.sleep(wait)
+          print("VER", sh("adb", "shell", "dumpsys package %s | grep -i versionName" % PKG).stdout.strip(), flush=True)
+          sh("adb", "shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+          sh("adb", "shell", "am", "force-stop", PKG)
+          sh("adb", "shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+          time.sleep(25)
+          shot("main-boot")
+          sh("adb", "shell", "input", "keyevent", "KEYCODE_BACK")
+          time.sleep(3)
+          shot("main-ready")
+          for x, tag in [(648, "player"), (504, "library"), (360, "sound"), (216, "online"), (72, "appearance")]:
+              tap(x, 1550, 4)
+              shot("main-" + tag)
+          tap(216, 1550, 4)
+          shot("main-online-songs")
+          print("MAIN_DONE", flush=True)
           PYEOF
       - uses: reactivecircus/android-emulator-runner@v2
         with:
