@@ -1,4 +1,5 @@
 name: Build APK
+# v2.29: the shots job re-reads the UI before every tab tap and closes the first-run folder picker.
 
 on:
   push:
