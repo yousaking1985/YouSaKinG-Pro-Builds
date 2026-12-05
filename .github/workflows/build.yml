@@ -1194,6 +1194,22 @@ jobs:
           print("HEARTS_DONE")
           PYEOF
 
+      - name: Seed test audio and first-run prefs
+        run: |
+          python3 - <<'TONE'
+          import wave, math, struct
+          for hz, nm in ((440,'Pro_Tone_440'),(523,'Pro_Tone_523'),(659,'Pro_Tone_659'),(784,'Pro_Tone_784')):
+              with wave.open('/tmp/'+nm+'.wav','wb') as f:
+                  f.setparams((1,2,22050,0,'NONE','not compressed'))
+                  f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*i/22050))) for i in range(22050*20)))
+          TONE
+          cat > f.xml <<'XEOF'
+          <?xml version='1.0' encoding='utf-8' standalone='no' ?>
+          <map>
+              <boolean name="auto_picked" value="true" />
+          </map>
+          XEOF
+          ls -l /tmp/Pro_Tone_440.wav f.xml
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -1217,25 +1233,12 @@ jobs:
             adb shell pm grant com.yousaking.pro.debug android.permission.POST_NOTIFICATIONS || true
             adb shell pm grant com.yousaking.pro.debug android.permission.READ_MEDIA_AUDIO || true
             adb shell settings put global hide_error_dialogs 1 || true
-            python3 - <<'TONE'
-            import wave, math, struct
-            for hz, nm in ((440,'Pro_Tone_440'),(523,'Pro_Tone_523'),(659,'Pro_Tone_659'),(784,'Pro_Tone_784')):
-                with wave.open('/tmp/'+nm+'.wav','wb') as f:
-                    f.setparams((1,2,22050,0,'NONE','not compressed'))
-                    f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*i/22050))) for i in range(22050*20)))
-            TONE
             adb shell mkdir -p /sdcard/Music/AlbumA /sdcard/Music/AlbumB || true
             adb push /tmp/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_440.wav || true
             adb push /tmp/Pro_Tone_523.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav || true
             adb push /tmp/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav || true
             adb push /tmp/Pro_Tone_784.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav || true
             for f in /sdcard/Music/AlbumA/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav; do adb shell content call --uri content://media --method scan_file --arg $f || true; done
-            cat > f.xml <<'XEOF'
-            <?xml version='1.0' encoding='utf-8' standalone='no' ?>
-            <map>
-                <boolean name="auto_picked" value="true" />
-            </map>
-            XEOF
             adb push f.xml /data/local/tmp/f.xml || true
             adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml'" || true
             adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
