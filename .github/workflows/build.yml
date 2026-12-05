@@ -1344,10 +1344,14 @@ jobs:
           sh("adb", "shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
           time.sleep(25)
           shot("main-boot")
-          sh("adb", "shell", "input", "keyevent", "KEYCODE_BACK")
-          time.sleep(3)
+          print("FOCUS2", sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus\'").stdout.strip()[:160], flush=True)
           shot("main-ready")
           for x, tag in [(648, "player"), (504, "library"), (360, "sound"), (216, "online"), (72, "appearance")]:
+              f = sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus\'").stdout
+              if PKG not in f:
+                  print("RELAUNCH", tag, flush=True)
+                  sh("adb", "shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+                  time.sleep(15)
               tap(x, 1550, 4)
               shot("main-" + tag)
           tap(216, 1550, 4)
