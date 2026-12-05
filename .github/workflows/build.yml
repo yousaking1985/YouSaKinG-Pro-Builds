@@ -1094,6 +1094,13 @@ jobs:
                               print("SUB_MISS", tag); continue
                           tap(ss); time.sleep(4)
                           shot(tag)
+          # 5.3 reciter library: list with hearts, favourites button next to search
+          if launch() and goto_nav("online"):
+              lb = find(dump(), {"\u0645\u0643\u062a\u0628\u0629", "Library"})
+              if lb:
+                  tap(lb); time.sleep(3)
+                  shot("lib-list")
+                  print("LIB_DONE")
           sh("adb", "shell", "am", "force-stop", PKG)
           print("HEARTS_DONE")
           PYEOF
