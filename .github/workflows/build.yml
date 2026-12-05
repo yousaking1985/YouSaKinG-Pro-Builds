@@ -1350,17 +1350,23 @@ jobs:
           pk = sh("adb","shell","pm","list","packages").stdout
           PKG = [l.split(":")[1] for l in pk.split() if "yousaking" in l.lower()][0]
           print("PKG", PKG)
+          print("VER", sh("adb","shell","dumpsys package %s | grep -i versionName" % PKG).stdout.strip())
           def launch():
               sh("adb","shell","am","force-stop",PKG)
               sh("adb","shell","monkey","-p",PKG,"-c","android.intent.category.LAUNCHER","1")
-              for _ in range(14):
+              for i in range(30):
                   time.sleep(3)
                   ns = dump()
-                  w = find(ns, {"\u064a\u0644\u0627 \u0646\u0628\u062f\u0623"})
+                  txt = [n["t"] for n in ns if n["t"]]
+                  print("TRY", i, len(ns), txt[:16])
+                  w = find(ns, {"\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start", "Lets start"})
                   if w:
                       tap(w[0]); time.sleep(2); print("WELCOME_DISMISSED"); ns = dump()
-                  if find(ns, {"\u0623\u0648\u0646\u0644\u0627\u064a\u0646"}): return True
-              print("LAUNCH_FAIL"); return False
+                  if find(ns, {"\u0623\u0648\u0646\u0644\u0627\u064a\u0646", "Online"}):
+                      print("LAUNCH_OK", i)
+                      return True
+              print("LAUNCH_FAIL", sh("adb","shell","dumpsys","window","windows").stdout[-600:])
+              return False
           def nav(label, lowest=True):
               ns = dump(); c = find(ns, {label})
               if not c: print("NAV_MISS", label); return False
@@ -1404,7 +1410,8 @@ jobs:
             adb shell settings put system screen_off_timeout 1800000
             adb shell svc power stayon true || true
             adb shell input keyevent KEYCODE_WAKEUP || true
-            adb install -r mainapk/main.apk
+            adb install -r mainapk/main.apk || adb install -r -t mainapk/main.apk
+            adb shell pm list packages | grep -i yousa || true
             adb shell wm size 720x1600
             adb shell wm density 320
             adb shell settings put global window_animation_scale 0
