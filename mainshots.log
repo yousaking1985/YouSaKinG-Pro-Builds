@@ -1,0 +1,114 @@
+FOCUS mCurrentFocus=null
+  mFocusedApp=ActivityRecord{21d53ae u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+VER versionName=5.3.5
+CAP 0 0 255 b'error: device offline\n'
+PULL 0
+CAP 1 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 2 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 3 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 4 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 5 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+SHOT main-boot 0
+FOCUS2 
+CAP 0 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 1 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 2 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 3 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 4 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 5 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+SHOT main-ready 0
+RELAUNCH player
+CAP 0 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 1 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 2 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 3 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 4 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 5 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+SHOT main-player 0
+RELAUNCH library
+CAP 0 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 1 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 2 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 3 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 4 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 5 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+SHOT main-library 0
+RELAUNCH sound
+CAP 0 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 1 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 2 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 3 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 4 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 5 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+SHOT main-sound 0
+RELAUNCH online
+CAP 0 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 1 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 2 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 3 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 4 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 5 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+SHOT main-online 0
+RELAUNCH appearance
+CAP 0 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 1 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 2 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 3 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 4 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 5 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+SHOT main-appearance 0
+CAP 0 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 1 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 2 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 3 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 4 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+CAP 5 0 255 b"error: device 'emulator-5554' not found\n"
+PULL 0
+SHOT main-online-songs 0
+MAIN_DONE
