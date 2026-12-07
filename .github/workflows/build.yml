@@ -24,14 +24,22 @@ jobs:
           base64 -d fonts.b64 > /tmp/fonts.zip
           unzip -q -o /tmp/fonts.zip -d src
 
-      - name: Make a temporary test signing key
+      - name: Use the permanent signing key
         run: |
-          PASS=$(openssl rand -hex 16)
-          keytool -genkeypair -v -storetype PKCS12 -keystore "$RUNNER_TEMP/pro.keystore" \
-            -storepass "$PASS" -keypass "$PASS" -alias pro -keyalg RSA -keysize 2048 -validity 3650 \
-            -dname "CN=YouSaKinG Pro Test, O=Test, C=EG"
+          if [ -n "${{ secrets.PRO_KS_B64 }}" ]; then
+            printf '%s' "${{ secrets.PRO_KS_B64 }}" | base64 -d > "$RUNNER_TEMP/pro.keystore"
+            PASS="${{ secrets.PRO_KS_PASS }}"
+            echo "Using the permanent signing key"
+          else
+            PASS=$(openssl rand -hex 16)
+            keytool -genkeypair -v -storetype PKCS12 -keystore "$RUNNER_TEMP/pro.keystore" \
+              -storepass "$PASS" -keypass "$PASS" -alias pro -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=YouSaKinG Pro Test, O=Test, C=EG"
+            echo "WARNING: no permanent signing key secret; using a temporary one"
+          fi
           echo "PRO_KS_PATH=$RUNNER_TEMP/pro.keystore" >> "$GITHUB_ENV"
           echo "PRO_KS_PASS=$PASS" >> "$GITHUB_ENV"
+          keytool -list -keystore "$RUNNER_TEMP/pro.keystore" -storepass "$PASS" | grep -i "SHA-256" || true
 
       - uses: actions/setup-java@v4
         with:
