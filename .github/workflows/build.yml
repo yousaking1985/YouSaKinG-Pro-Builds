@@ -515,6 +515,37 @@ jobs:
               sleep 1
             fi
           done
+          cat > taprow.py <<'PYEOF'
+          import sys, re, subprocess, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1]).getroot()
+          needle = sys.argv[2]
+          hit = 0
+          for n in root.iter('node'):
+              t = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
+              if needle in t:
+                  m = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', n.get('bounds') or '')
+                  if m:
+                      x1, y1, x2, y2 = map(int, m.groups())
+                      print('TAPROW', needle, x1, y1, x2, y2)
+                      subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)], check=False)
+                      hit = 1
+                      break
+          if not hit:
+              print('TAPROW_MISS', needle)
+          PYEOF
+          python3 nav.py 4 || true
+          sleep 4
+          adb exec-out uiautomator dump /dev/tty > screenshots/dialog-pre.xml || true
+          python3 taprow.py screenshots/dialog-pre.xml "تخصيص" || true
+          sleep 3
+          adb exec-out screencap -p > screenshots/dialog-customize.png || true
+          adb exec-out uiautomator dump /dev/tty > screenshots/dialog-customize.xml || true
+          python3 taprow.py screenshots/dialog-customize.xml "مخصص" || true
+          sleep 3
+          adb exec-out screencap -p > screenshots/dialog-custom.png || true
+          adb shell input keyevent 4 || true
+          sleep 2
+          adb shell input keyevent 4 || true
           cat > measure.py <<'PYEOF'
           import sys, re, xml.etree.ElementTree as ET
           for f in sys.argv[1:]:
@@ -629,7 +660,7 @@ jobs:
       - name: Publish screenshots to private branch
         if: always()
         run: |
-          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
+          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
           cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
 # rerun 1796095033
 
