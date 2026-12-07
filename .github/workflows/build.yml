@@ -515,35 +515,6 @@ jobs:
               sleep 1
             fi
           done
-          cat > taprow.py <<'PYEOF'
-          import sys, re, subprocess, xml.etree.ElementTree as ET
-          root = ET.parse(sys.argv[1]).getroot()
-          needle = sys.argv[2]
-          hit = 0
-          for n in root.iter('node'):
-              t = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
-              if needle in t:
-                  m = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', n.get('bounds') or '')
-                  if m:
-                      x1, y1, x2, y2 = map(int, m.groups())
-                      print('TAPROW', needle, x1, y1, x2, y2)
-                      subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)], check=False)
-                      hit = 1
-                      break
-          if not hit:
-              print('TAPROW_MISS', needle)
-          PYEOF
-          python3 nav.py 4 || true
-          sleep 4
-          adb exec-out uiautomator dump /dev/tty > screenshots/dialog-pre.xml || true
-          python3 taprow.py screenshots/dialog-pre.xml "تخصيص" || true
-          sleep 3
-          adb exec-out screencap -p > screenshots/dialog-customize.png || true
-          adb exec-out uiautomator dump /dev/tty > screenshots/dialog-customize.xml || true
-          python3 taprow.py screenshots/dialog-customize.xml "مخصص" || true
-          sleep 3
-          adb exec-out screencap -p > screenshots/dialog-custom.png || true
-          adb shell input keyevent 4 || true
           sleep 2
           adb shell input keyevent 4 || true
           cat > measure.py <<'PYEOF'
@@ -840,6 +811,27 @@ jobs:
           print("WAIT_UI", wait_ui(AR, 180))
           ensure_app("start")
           pass_tabs(AR, "tab")
+          # dialogs: the customize sheet and its custom-colour picker (never captured before)
+          ns = dump()
+          ap = [n for n in ns if n["t"] == AR[4] or n["d"] == AR[4]]
+          if ap:
+              tap(sorted(ap, key=lambda z: -z["y1"])[0]); time.sleep(3)
+              ns = dump()
+              row = [n for n in ns if "\u062a\u062e\u0635\u064a\u0635" in (n["t"] or "") or "Customize" in (n["t"] or "")]
+              if row:
+                  tap(row[0]); time.sleep(3)
+                  shoot("dialog-customize")
+                  ns2 = dump()
+                  cs = [n for n in ns2 if (n["t"] or "").strip() in ("\u0645\u062e\u0635\u0635", "Custom")]
+                  if cs:
+                      tap(cs[0]); time.sleep(3)
+                      shoot("dialog-custom")
+                      sh("adb","shell","input","keyevent","4"); time.sleep(1)
+                  sh("adb","shell","input","keyevent","4"); time.sleep(2)
+              else:
+                  print("DIALOG_ROW_MISS", [n["t"] for n in ns if n["t"]][:25])
+          else:
+              print("DIALOG_NAV_MISS")
           # Arabic radio + Quran library shots so they can be compared with the main 5.3.3 renders
           ns = dump()
           on = [n for n in ns if n["t"] == "\u0623\u0648\u0646\u0644\u0627\u064a\u0646" or n["d"] == "\u0623\u0648\u0646\u0644\u0627\u064a\u0646"]
