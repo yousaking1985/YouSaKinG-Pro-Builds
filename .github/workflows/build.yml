@@ -99,8 +99,12 @@ jobs:
         run: |
           mkdir -p /tmp/apkpub
           cp apk/*.apk /tmp/apkpub/
+          # keep the previous builds on the branch so old download links stay alive (newest 6 only)
+          git clone -q --depth 1 --branch apk "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/apkold 2>/dev/null || true
+          if [ -d /tmp/apkold ]; then cp /tmp/apkold/*.apk /tmp/apkpub/ 2>/dev/null || true; fi
+          ls -t /tmp/apkpub/*.apk | tail -n +7 | xargs -r rm -f
           ls -l /tmp/apkpub
-          NAME=$(ls /tmp/apkpub | head -1)
+          NAME=$(ls -t /tmp/apkpub/*.apk | head -1 | xargs -r basename)
           cd /tmp/apkpub && git init -q && git checkout -q -b apk && git config user.email a@b.c && git config user.name ci
           git add . && git commit -q -m "Pro test apk $NAME ${{ github.sha }}" || true
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk || true
