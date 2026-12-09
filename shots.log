@@ -1,0 +1,398 @@
+WELCOME_DISMISSED
+WAIT_UI True
+SHOT tab-0 png 109328 nodes 48
+===MEASURE-BEGIN tab-0
+M|tab-0|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-0|EN|TextView|14.5x24|323.0,74.5
+M|tab-0|اختار أغاني من المكتبة|TextView|187.5x26|62.5,149.5
+M|tab-0|0:00|TextView|25.5x26|26.0,223.5
+M|tab-0|0:00|TextView|25.5x26|308.5,223.5
+M|tab-0|play|View|28x28|166.0,263.5
+M|tab-0|previous|View|20x20|105.0,267.5
+M|tab-0|next|View|20x20|235.0,267.5
+M|tab-0|100|TextView|15x24|250.5,320.5
+M|tab-0|♡|TextView|15x38|303.0,358.5
+M|tab-0|‎×1|TextView|16x26|138.5,364.5
+M|tab-0|B|TextView|8x24.5|46.0,365.5
+M|tab-0|A|TextView|8x24.5|98.5,365.5
+M|tab-0|repeat|View|22x22|195.5,366.5
+M|tab-0|shuffle|View|22x22|247.5,366.5
+M|tab-0|قائمة الانتظار (0)|TextView|308x30|26.0,478.5
+M|tab-0|المظهر|TextView|51x30|13.5,756.5
+M|tab-0|أونلاين|TextView|49x30|82.0,756.5
+M|tab-0|الصوت|TextView|47.5x30|151.0,756.5
+M|tab-0|المكتبة|TextView|54x30|216.5,756.5
+M|tab-0|المشغل|TextView|58.5x30|287.5,756.5
+===MEASURE-END tab-0
+SHOT tab-1 png 98651 nodes 47
+===MEASURE-BEGIN tab-1
+M|tab-1|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-1|EN|TextView|14.5x24|323.0,74.5
+M|tab-1|⋮|TextView|5.5x39|95.5,136.0
+M|tab-1|أضف مجلد|TextView|60x24.5|132.0,143.5
+M|tab-1|أضف أغاني وكلمات|TextView|112x24.5|214.0,143.5
+M|tab-1|الأحدث|TextView|36.5x24.5|66.5,185.5
+M|tab-1|ابحث بالاسم أو الفنان أو الألبوم|TextView|175x26|149.0,189.5
+M|tab-1|القوايم|TextView|40.5x23|42.5,230.5
+M|tab-1|الفنانين|TextView|40.5x24|121.0,230.5
+M|tab-1|الألبومات|TextView|50x24|194.5,230.5
+M|tab-1|الكل|TextView|25.5x23|285.0,230.5
+M|tab-1|الأخيرة|TextView|35.5x24|58.0,265.5
+M|tab-1|الأكثر|TextView|29x24|166.0,265.5
+M|tab-1|المفضلة|TextView|46.5x24|261.5,265.5
+M|tab-1|libhandle|View|308x8|26.0,292.5
+M|tab-1|المكتبة فاضية. ضيف أغاني الأول.|TextView|177.5x24.5|156.5,310.5
+M|tab-1|المظهر|TextView|51x30|13.5,756.5
+M|tab-1|أونلاين|TextView|49x30|82.0,756.5
+M|tab-1|الصوت|TextView|47.5x30|151.0,756.5
+M|tab-1|المكتبة|TextView|54x30|217.5,756.5
+M|tab-1|المشغل|TextView|58.5x30|288.5,756.5
+===MEASURE-END tab-1
+SHOT tab-2 png 114072 nodes 65
+===MEASURE-BEGIN tab-2
+M|tab-2|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-2|EN|TextView|14.5x24|323.0,74.5
+M|tab-2|الصدى|TextView|48x30|39.5,123.5
+M|tab-2|النغمة|TextView|47x30|151.5,123.5
+M|tab-2|إكوالايزر|TextView|58.5x30|262.5,123.5
+M|tab-2|تحسين الصوت|TextView|99.5x30|130.5,173.5
+M|tab-2|+12|TextView|19.5x24|26.0,239.5
+M|tab-2|+6|TextView|13x24|26.0,268.5
+M|tab-2|0|TextView|6.5x24|26.0,297.0
+M|tab-2|-6|TextView|11.5x24|26.0,326.0
+M|tab-2|-12|TextView|18x24|26.0,354.5
+M|tab-2|0|TextView|6.5x21.5|39.0,424.5
+M|tab-2|0|TextView|6.5x21.5|71.0,424.5
+M|tab-2|0|TextView|6.5x21.5|103.0,424.5
+M|tab-2|0|TextView|6.5x21.5|135.0,424.5
+M|tab-2|0|TextView|6.5x21.5|167.0,424.5
+M|tab-2|0|TextView|6.5x21.5|199.0,424.5
+M|tab-2|0|TextView|6.5x21.5|231.0,424.5
+M|tab-2|0|TextView|6.5x21.5|263.0,424.5
+M|tab-2|0|TextView|6.5x21.5|295.0,424.5
+M|tab-2|0|TextView|6.5x21.5|327.0,424.5
+M|tab-2|31|TextView|13x21.5|35.5,605.0
+M|tab-2|62|TextView|13x21.5|67.5,605.0
+M|tab-2|125|TextView|19.5x21.5|96.5,605.0
+M|tab-2|250|TextView|19.5x21.5|128.5,605.0
+M|tab-2|500|TextView|19.5x21.5|160.5,605.0
+M|tab-2|1k|TextView|12x21.5|196.0,605.0
+M|tab-2|2k|TextView|12x21.5|228.0,605.0
+M|tab-2|4k|TextView|12x21.5|260.0,605.0
+M|tab-2|8k|TextView|12x21.5|292.0,605.0
+M|tab-2|16k|TextView|18.5x21.5|321.0,605.0
+M|tab-2|0|TextView|48x30|26.0,631.5
+M|tab-2|مستوى عام|TextView|88x30|246.0,631.5
+M|tab-2|باس|TextView|25x24.5|62.5,714.5
+M|tab-2|مسطح|TextView|40x24.5|160.5,714.5
+M|tab-2|YouSa|TextView|34.5x24.5|268.5,714.5
+M|tab-2|المظهر|TextView|51x30|14.0,756.5
+M|tab-2|أونلاين|TextView|49x30|83.5,756.5
+M|tab-2|الصوت|TextView|47.5x30|152.5,756.5
+M|tab-2|المكتبة|TextView|54x30|218.5,756.5
+M|tab-2|المشغل|TextView|58.5x30|288.5,756.5
+===MEASURE-END tab-2
+SHOT tab-3 png 63019 nodes 33
+===MEASURE-BEGIN tab-3
+M|tab-3|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-3|EN|TextView|14.5x24|323.0,74.5
+M|tab-3|مكتبة|TextView|43.5x30|45.5,118.5
+M|tab-3|راديو|TextView|34x30|163.0,118.5
+M|tab-3|الأغاني|TextView|51x30|267.0,118.5
+M|tab-3|بحث|TextView|25.5x26|25.0,165.5
+M|tab-3|اسم الأغنية أو الفنان (عربي أو إنجلي|TextView|166.5x26|173.5,165.5
+M|tab-3|المظهر|TextView|51x30|14.0,756.5
+M|tab-3|أونلاين|TextView|49x30|83.5,756.5
+M|tab-3|الصوت|TextView|47.5x30|152.5,756.5
+M|tab-3|المكتبة|TextView|54x30|218.5,756.5
+M|tab-3|المشغل|TextView|58.5x30|288.5,756.5
+===MEASURE-END tab-3
+SHOT tab-4 png 132749 nodes 48
+===MEASURE-BEGIN tab-4
+M|tab-4|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-4|EN|TextView|14.5x24|323.0,74.5
+M|tab-4|تخصيص الألوان والأزرار ›|TextView|128x24|34.0,136.5
+M|tab-4|المظهر|TextView|48x24|278.0,136.5
+M|tab-4|تحديث البرنامج|TextView|101.5x26|236.5,198.5
+M|tab-4|ابحث عن تحديث|TextView|90.5x26|135.0,240.5
+M|tab-4|لينك أو ملف البرنامج|TextView|102.5x24|22.0,305.5
+M|tab-4|شارك البرنامج|TextView|89x24|249.0,305.5
+M|tab-4|Source|TextView|42x27|78.0,344.0
+M|tab-4|Link|TextView|25x27|248.5,344.0
+M|tab-4|▾|TextView|5x27|34.0,416.0
+M|tab-4|0 ث · 0 تشغيل|TextView|76.5x24|47.0,417.5
+M|tab-4|إحصائيات الاستماع|TextView|122x24|204.0,417.5
+M|tab-4|أدوات|TextView|41x26|297.0,479.5
+M|tab-4|استرجاع النسخة|TextView|92.5x26|53.0,522.5
+M|tab-4|نسخة احتياطية|TextView|89x26|216.5,522.5
+M|tab-4|التشغيل في الخلفية|TextView|121x26|119.5,574.5
+M|tab-4|المطوّر|TextView|34.5x24|163.0,647.5
+M|tab-4|YouSa|TextView|40x29|116.0,673.5
+M|tab-4|تصميم وتطوير|TextView|88.5x29|156.0,673.5
+M|tab-4|f|TextView|6x18.5|177.0,708.5
+M|tab-4|المظهر|TextView|51x30|14.0,756.5
+M|tab-4|أونلاين|TextView|49x30|83.5,756.5
+M|tab-4|الصوت|TextView|47.5x30|152.5,756.5
+M|tab-4|المكتبة|TextView|54x30|218.5,756.5
+M|tab-4|المشغل|TextView|58.5x30|288.5,756.5
+===MEASURE-END tab-4
+SHOT dialog-customize png 144172 nodes 56
+===MEASURE-BEGIN dialog-customize
+M|dialog-customize|تخصيص|TextView|58.5x31.5|270.5,212.5
+M|dialog-customize|✕|TextView|14x30|41.0,213.0
+M|dialog-customize|الخلفية|TextView|42.5x16|286.5,255.0
+M|dialog-customize|برو|TextView|14x24|51.5,284.0
+M|dialog-customize|أسود|TextView|26x24|106.5,284.0
+M|dialog-customize|داكن|TextView|24.5x24|168.5,284.0
+M|dialog-customize|فاتح|TextView|21.5x24|230.5,284.0
+M|dialog-customize|تلقائي|TextView|33x24|285.5,284.0
+M|dialog-customize|اللون|TextView|29.5x16|299.5,326.0
+M|dialog-customize|نيون|TextView|22x24|47.5,372.0
+M|dialog-customize|غابة|TextView|19.5x24|110.0,372.0
+M|dialog-customize|محيط|TextView|27x24|167.0,372.0
+M|dialog-customize|غروب|TextView|25x24|229.0,372.0
+M|dialog-customize|YouSa|TextView|28.5x24|287.5,372.0
+M|dialog-customize|قرمزي|TextView|31.5x24|43.0,432.0
+M|dialog-customize|نعناع|TextView|23.5x24|108.0,432.0
+M|dialog-customize|ذهبي|TextView|26.5x24|167.5,432.0
+M|dialog-customize|بنفسجي|TextView|40.5x24|221.0,432.0
+M|dialog-customize|وردي|TextView|24.5x24|289.5,432.0
+M|dialog-customize|مخصص|TextView|36x24|40.5,492.0
+M|dialog-customize|توت|TextView|19.5x24|110.0,492.0
+M|dialog-customize|منتصف الليل|TextView|55x24|153.0,492.0
+M|dialog-customize|قهوة|TextView|26.5x24|228.0,492.0
+M|dialog-customize|سما|TextView|20.5x24|291.5,492.0
+M|dialog-customize|شكل الأزرار|TextView|62.5x16|266.5,533.0
+M|dialog-customize|مربع|TextView|25.5x25|91.5,563.5
+M|dialog-customize|دائري|TextView|31.5x25|240.5,563.5
+===MEASURE-END dialog-customize
+SHOT dialog-custom png 141648 nodes 58
+===MEASURE-BEGIN dialog-custom
+M|dialog-custom|مخصص|TextView|56.5x32|272.5,259.5
+M|dialog-custom|اللون اللي تختاره بيتحفظ في القائمة |TextView|298x48|31.0,301.5
+M|dialog-custom|إلغاء|TextView|28.5x25|166.0,528.0
+===MEASURE-END dialog-custom
+SHOT radio-ar png 104500 nodes 49
+===MEASURE-BEGIN radio-ar
+M|radio-ar|YouSaKinG|TextView|123x43|46.0,61.0
+M|radio-ar|EN|TextView|14.5x24|323.0,74.5
+M|radio-ar|مكتبة|TextView|43.5x30|45.5,118.5
+M|radio-ar|راديو|TextView|34x30|163.0,118.5
+M|radio-ar|الأغاني|TextView|51x30|267.0,118.5
+M|radio-ar|بث مباشر|TextView|39.5x24|19.0,166.5
+M|radio-ar|اختار محطتك واسمع على راحتك|TextView|282.5x24|67.5,166.5
+M|radio-ar|مستوى صوت الراديو|TextView|340x21|10.0,195.5
+M|radio-ar|100|TextView|15x17|278.5,230.0
+M|radio-ar|المفضلة|TextView|51x26|56.0,269.5
+M|radio-ar|↺ آخر ٥ محطات|TextView|91.5x26|222.0,269.5
+M|radio-ar|قرآن|TextView|275x28|34.0,348.5
+M|radio-ar|أخبار|TextView|275x28|34.0,418.5
+M|radio-ar|ماسبيرو|TextView|275x28|34.0,488.5
+M|radio-ar|دراما|TextView|275x28|34.0,558.5
+M|radio-ar|موسيقى ومنوعات|TextView|275x28|34.0,628.5
+M|radio-ar|مطربين|TextView|275x28|34.0,698.5
+M|radio-ar|المظهر|TextView|51x30|14.0,756.5
+M|radio-ar|أونلاين|TextView|49x30|83.5,756.5
+M|radio-ar|الصوت|TextView|47.5x30|152.5,756.5
+M|radio-ar|المكتبة|TextView|54x30|218.5,756.5
+M|radio-ar|المشغل|TextView|58.5x30|288.5,756.5
+===MEASURE-END radio-ar
+SHOT radio-ar-quran png 98032 nodes 45
+===MEASURE-BEGIN radio-ar-quran
+M|radio-ar-quran|YouSaKinG|TextView|123x43|46.0,61.0
+M|radio-ar-quran|EN|TextView|14.5x24|323.0,74.5
+M|radio-ar-quran|مكتبة|TextView|43.5x30|45.5,118.5
+M|radio-ar-quran|راديو|TextView|34x30|163.0,118.5
+M|radio-ar-quran|الأغاني|TextView|51x30|267.0,118.5
+M|radio-ar-quran|بث مباشر|TextView|39.5x24|19.0,166.5
+M|radio-ar-quran|اختار محطتك واسمع على راحتك|TextView|282.5x24|67.5,166.5
+M|radio-ar-quran|مستوى صوت الراديو|TextView|340x21|10.0,195.5
+M|radio-ar-quran|100|TextView|15x17|278.5,230.0
+M|radio-ar-quran|المفضلة|TextView|51x26|56.0,269.5
+M|radio-ar-quran|↺ آخر ٥ محطات|TextView|91.5x26|222.0,269.5
+M|radio-ar-quran|قرآن|TextView|275x28|34.0,348.5
+M|radio-ar-quran|إذاعات القرآن|TextView|294x26|38.0,406.5
+M|radio-ar-quran|إذاعات القرّاء|TextView|294x26|38.0,464.5
+M|radio-ar-quran|قنوات وموضوعات|TextView|294x26|38.0,522.5
+M|radio-ar-quran|المظهر|TextView|51x30|14.0,756.5
+M|radio-ar-quran|أونلاين|TextView|49x30|83.5,756.5
+M|radio-ar-quran|الصوت|TextView|47.5x30|152.5,756.5
+M|radio-ar-quran|المكتبة|TextView|54x30|218.5,756.5
+M|radio-ar-quran|المشغل|TextView|58.5x30|288.5,756.5
+===MEASURE-END radio-ar-quran
+SHOT qlib-ar png 103728 nodes 69
+===MEASURE-BEGIN qlib-ar
+M|qlib-ar|YouSaKinG|TextView|123x43|46.0,61.0
+M|qlib-ar|EN|TextView|14.5x24|323.0,74.5
+M|qlib-ar|مكتبة|TextView|43.5x30|45.5,118.5
+M|qlib-ar|راديو|TextView|34x30|163.0,118.5
+M|qlib-ar|الأغاني|TextView|51x30|267.0,118.5
+M|qlib-ar|مستوى صوت مكتبة القرآن|TextView|320x24|20.0,163.5
+M|qlib-ar|100|TextView|15x17|268.5,205.0
+M|qlib-ar|حفص عن عاصم - مرتل|TextView|105.5x26|30.0,293.5
+M|qlib-ar|⌄|TextView|7x26|141.5,293.5
+M|qlib-ar|إبراهيم الأخضر|TextView|140.5x26|176.5,293.5
+M|qlib-ar|⌄|TextView|7x26|323.0,293.5
+M|qlib-ar|السور المتاحة: 114|TextView|304x24|28.0,377.5
+M|qlib-ar|الفاتحة|TextView|214x28|78.0,422.0
+M|qlib-ar|▶|TextView|12x24|42.0,424.0
+M|qlib-ar|1|TextView|24x24|302.0,424.0
+M|qlib-ar|البقرة|TextView|214x28|78.0,488.0
+M|qlib-ar|▶|TextView|12x24|42.0,490.0
+M|qlib-ar|2|TextView|24x24|302.0,490.0
+M|qlib-ar|آل عمران|TextView|214x28|78.0,554.0
+M|qlib-ar|▶|TextView|12x24|42.0,556.0
+M|qlib-ar|3|TextView|24x24|302.0,556.0
+M|qlib-ar|النساء|TextView|214x28|78.0,620.0
+M|qlib-ar|▶|TextView|12x24|42.0,622.0
+M|qlib-ar|4|TextView|24x24|302.0,622.0
+M|qlib-ar|المائدة|TextView|214x28|78.0,686.0
+M|qlib-ar|▶|TextView|12x24|42.0,688.0
+M|qlib-ar|5|TextView|24x24|302.0,688.0
+M|qlib-ar|المظهر|TextView|51x30|14.0,756.5
+M|qlib-ar|أونلاين|TextView|49x30|83.5,756.5
+M|qlib-ar|الصوت|TextView|47.5x30|152.5,756.5
+M|qlib-ar|المكتبة|TextView|54x30|218.5,756.5
+M|qlib-ar|المشغل|TextView|58.5x30|288.5,756.5
+===MEASURE-END qlib-ar
+LANG_OK Player
+SHOT tab-en-0 png 113328 nodes 48
+===MEASURE-BEGIN tab-en-0
+M|tab-en-0|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-en-0|عربي|TextView|27.5x24|316.5,74.5
+M|tab-en-0|Pick songs from the library|TextView|211.5x26|110.0,149.5
+M|tab-en-0|0:00|TextView|25.5x26|26.0,223.5
+M|tab-en-0|0:00|TextView|25.5x26|308.5,223.5
+M|tab-en-0|play|View|28x28|166.0,263.5
+M|tab-en-0|previous|View|20x20|105.0,267.5
+M|tab-en-0|next|View|20x20|235.0,267.5
+M|tab-en-0|100|TextView|15x24|250.5,320.5
+M|tab-en-0|♡|TextView|15x38|42.0,358.5
+M|tab-en-0|‎×1|TextView|16x26|205.5,364.5
+M|tab-en-0|A|TextView|8x24.5|254.0,365.5
+M|tab-en-0|B|TextView|8x24.5|306.5,365.5
+M|tab-en-0|shuffle|View|22x22|90.5,366.5
+M|tab-en-0|repeat|View|22x22|142.5,366.5
+M|tab-en-0|Queue (0)|TextView|308x30|26.0,478.5
+M|tab-en-0|Player|TextView|44x30|15.0,756.5
+M|tab-en-0|Library|TextView|47.5x30|77.5,756.5
+M|tab-en-0|Sound|TextView|44x30|142.0,756.5
+M|tab-en-0|Online|TextView|45x30|203.5,756.5
+M|tab-en-0|Appearance|TextView|82.5x30|265.0,756.5
+===MEASURE-END tab-en-0
+SHOT tab-en-1 png 107248 nodes 47
+===MEASURE-BEGIN tab-en-1
+M|tab-en-1|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-en-1|عربي|TextView|27.5x24|316.5,74.5
+M|tab-en-1|⋮|TextView|5.5x39|248.5,136.0
+M|tab-en-1|Add songs & lyrics|TextView|102.5x24.5|34.0,143.5
+M|tab-en-1|Add folder|TextView|58.5x24.5|158.5,143.5
+M|tab-en-1|Newest|TextView|42.5x24.5|257.0,185.5
+M|tab-en-1|Search by title, artist or album|TextView|177x26|36.0,189.5
+M|tab-en-1|All|TextView|13.5x23|56.0,230.5
+M|tab-en-1|Albums|TextView|39x24|121.0,230.5
+M|tab-en-1|Artists|TextView|35x24|201.5,230.5
+M|tab-en-1|Playlists|TextView|44x23|275.5,230.5
+M|tab-en-1|Favorites|TextView|49.5x24|51.0,265.5
+M|tab-en-1|Most played|TextView|64x24|148.0,265.5
+M|tab-en-1|Recent|TextView|37x24|266.0,265.5
+M|tab-en-1|libhandle|View|308x8|26.0,292.5
+M|tab-en-1|Library is empty. Add songs first.|TextView|180.5x24.5|26.0,310.5
+M|tab-en-1|Player|TextView|44x30|14.0,756.5
+M|tab-en-1|Library|TextView|47.5x30|76.5,756.5
+M|tab-en-1|Sound|TextView|44x30|142.0,756.5
+M|tab-en-1|Online|TextView|45x30|203.5,756.5
+M|tab-en-1|Appearance|TextView|82.5x30|265.0,756.5
+===MEASURE-END tab-en-1
+SHOT tab-en-2 png 123043 nodes 71
+===MEASURE-BEGIN tab-en-2
+M|tab-en-2|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-en-2|عربي|TextView|27.5x24|316.5,74.5
+M|tab-en-2|Equalizer|TextView|64.5x30|24.5,123.5
+M|tab-en-2|Tone|TextView|33.5x30|124.0,123.5
+M|tab-en-2|Reverb|TextView|49x30|192.5,123.5
+M|tab-en-2|Enhance|TextView|60x30|276.0,123.5
+M|tab-en-2|+12|TextView|19.5x24|26.0,189.5
+M|tab-en-2|+6|TextView|13x24|26.0,218.5
+M|tab-en-2|0|TextView|6.5x24|26.0,247.0
+M|tab-en-2|-6|TextView|11.5x24|26.0,276.0
+M|tab-en-2|-12|TextView|18x24|26.0,304.5
+M|tab-en-2|0|TextView|6.5x21.5|39.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|71.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|103.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|135.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|167.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|199.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|231.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|263.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|295.0,374.5
+M|tab-en-2|0|TextView|6.5x21.5|327.0,374.5
+M|tab-en-2|31|TextView|13x21.5|35.5,555.0
+M|tab-en-2|62|TextView|13x21.5|67.5,555.0
+M|tab-en-2|125|TextView|19.5x21.5|96.5,555.0
+M|tab-en-2|250|TextView|19.5x21.5|128.5,555.0
+M|tab-en-2|500|TextView|19.5x21.5|160.5,555.0
+M|tab-en-2|1k|TextView|12x21.5|196.0,555.0
+M|tab-en-2|2k|TextView|12x21.5|228.0,555.0
+M|tab-en-2|4k|TextView|12x21.5|260.0,555.0
+M|tab-en-2|8k|TextView|12x21.5|292.0,555.0
+M|tab-en-2|16k|TextView|18.5x21.5|321.0,555.0
+M|tab-en-2|Preamp|TextView|88x30|26.0,581.5
+M|tab-en-2|0|TextView|48x30|286.0,581.5
+M|tab-en-2|YouSa|TextView|34.5x24.5|57.5,664.5
+M|tab-en-2|Flat|TextView|22x24.5|169.0,664.5
+M|tab-en-2|Bass boost|TextView|61.5x24.5|254.5,664.5
+M|tab-en-2|Vocal|TextView|31x24.5|59.0,716.5
+M|tab-en-2|Treble boost|TextView|69.5x24.5|145.0,716.5
+M|tab-en-2|Rock|TextView|27.5x24.5|271.5,716.5
+M|tab-en-2|Player|TextView|44x30|14.0,756.5
+M|tab-en-2|Library|TextView|47.5x30|75.5,756.5
+M|tab-en-2|Sound|TextView|44x30|141.0,756.5
+M|tab-en-2|Online|TextView|45x30|203.5,756.5
+M|tab-en-2|Appearance|TextView|82.5x30|265.0,756.5
+===MEASURE-END tab-en-2
+SHOT tab-en-3 png 66952 nodes 33
+===MEASURE-BEGIN tab-en-3
+M|tab-en-3|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-en-3|عربي|TextView|27.5x24|316.5,74.5
+M|tab-en-3|Songs|TextView|42.5x30|46.5,118.5
+M|tab-en-3|Radio|TextView|39.5x30|160.5,118.5
+M|tab-en-3|Library|TextView|47.5x30|269.0,118.5
+M|tab-en-3|Search|TextView|42x26|25.0,165.5
+M|tab-en-3|Song or artist name (Arabic or Engli|TextView|150x26|190.0,165.5
+M|tab-en-3|Player|TextView|44x30|14.0,756.5
+M|tab-en-3|Library|TextView|47.5x30|75.5,756.5
+M|tab-en-3|Sound|TextView|44x30|140.0,756.5
+M|tab-en-3|Online|TextView|45x30|202.5,756.5
+M|tab-en-3|Appearance|TextView|82.5x30|265.0,756.5
+===MEASURE-END tab-en-3
+SHOT tab-en-4 png 144382 nodes 48
+===MEASURE-BEGIN tab-en-4
+M|tab-en-4|YouSaKinG|TextView|123x43|46.0,61.0
+M|tab-en-4|عربي|TextView|27.5x24|316.5,74.5
+M|tab-en-4|Appearance|TextView|77.5x24|34.0,136.5
+M|tab-en-4|Colors and buttons ›|TextView|109.5x24|216.5,136.5
+M|tab-en-4|App update|TextView|79x26|22.0,198.5
+M|tab-en-4|Check for updates|TextView|106x26|127.0,240.5
+M|tab-en-4|Share the app|TextView|91.5x24|22.0,305.5
+M|tab-en-4|link or the app file|TextView|95x24|243.0,305.5
+M|tab-en-4|Link|TextView|25x27|86.5,344.0
+M|tab-en-4|Source|TextView|42x27|240.0,344.0
+M|tab-en-4|▾|TextView|5x27|321.0,416.0
+M|tab-en-4|Listening stats|TextView|96x24|34.0,417.5
+M|tab-en-4|0 s · 0 Play|TextView|56.5x24|256.5,417.5
+M|tab-en-4|Tools|TextView|36x26|22.0,479.5
+M|tab-en-4|Backup|TextView|43.5x26|77.5,522.5
+M|tab-en-4|Restore backup|TextView|92x26|215.0,522.5
+M|tab-en-4|Background playback|TextView|126x26|117.0,574.5
+M|tab-en-4|AUTHOR|TextView|55x24|152.5,647.5
+M|tab-en-4|Designed & Developed By|TextView|166x29|77.0,673.5
+M|tab-en-4|YouSa|TextView|40x29|243.0,673.5
+M|tab-en-4|f|TextView|6x18.5|177.0,708.5
+M|tab-en-4|Player|TextView|44x30|14.0,756.5
+M|tab-en-4|Library|TextView|47.5x30|75.5,756.5
+M|tab-en-4|Sound|TextView|44x30|140.0,756.5
+M|tab-en-4|Online|TextView|45x30|201.5,756.5
+M|tab-en-4|Appearance|TextView|82.5x30|264.0,756.5
+===MEASURE-END tab-en-4
+DONE

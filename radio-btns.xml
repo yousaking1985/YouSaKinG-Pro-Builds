@@ -1,0 +1,49 @@
+||FrameLayout|0,0,720,1600
+||LinearLayout|0,0,720,1600
+||FrameLayout|0,0,720,1600
+||ComposeView|0,0,720,1600
+||View|0,0,720,1600
+YouSaKinG||TextView|92,122,338,208
+||View|424,125,518,221
+||View|518,125,612,219
+||View|612,125,708,221
+عربي||TextView|633,149,688,197
+||View|30,219,240,315
+Songs||TextView|93,237,178,297
+||View|256,219,465,315
+Radio||TextView|321,237,400,297
+||View|481,219,690,315
+Library||TextView|538,237,633,297
+||View|20,327,700,1470
+Choose a station and listen||TextView|20,333,573,381
+Live radio||TextView|591,333,682,381
+Radio volume||TextView|20,391,700,433
+||View|16,429,112,525
+100||TextView|557,460,587,494
+||View|608,429,704,525
+||View|20,517,350,613
+↺ Last 5 stations||TextView|81,539,289,591
+||View|370,517,700,613
+Favourites||TextView|494,539,620,591
+||View|20,669,700,781
+Quran||TextView|102,697,652,753
+||View|20,809,700,921
+News||TextView|102,837,652,893
+||View|20,949,700,1061
+Maspero||TextView|102,977,652,1033
+||View|20,1089,700,1201
+Drama||TextView|102,1117,652,1173
+||View|20,1229,700,1341
+Music and variety||TextView|102,1257,652,1313
+||View|20,1369,700,1481
+Singers||TextView|102,1397,652,1453
+||View|16,1496,128,1592
+Player||TextView|28,1513,116,1573
+||View|140,1496,256,1592
+Library||TextView|151,1513,246,1573
+||View|268,1496,380,1592
+Sound||TextView|280,1513,368,1573
+||View|392,1496,508,1592
+Online||TextView|405,1513,495,1573
+||View|520,1496,704,1592
+Appearance||TextView|530,1513,695,1573

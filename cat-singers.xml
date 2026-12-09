@@ -1,0 +1,68 @@
+||FrameLayout|0,0,720,1600
+||LinearLayout|0,0,720,1600
+||FrameLayout|0,0,720,1600
+||ComposeView|0,0,720,1600
+||View|0,0,720,1600
+YouSaKinG||TextView|92,122,338,208
+||View|424,125,518,221
+||View|518,125,612,219
+||View|612,125,708,221
+عربي||TextView|633,149,688,197
+||View|30,219,240,315
+Songs||TextView|93,237,178,297
+||View|256,219,465,315
+Radio||TextView|321,237,400,297
+||View|481,219,690,315
+Library||TextView|538,237,633,297
+||View|20,327,700,1470
+Choose a station and listen||TextView|20,333,573,381
+Live radio||TextView|591,333,682,381
+Radio volume||TextView|20,391,700,433
+||View|16,429,112,525
+100||TextView|557,460,587,494
+||View|608,429,704,525
+||View|20,517,350,613
+↺ Last 5 stations||TextView|81,539,289,591
+||View|370,517,700,613
+Favourites||TextView|494,539,620,591
+||View|20,669,700,781
+Singers||TextView|102,697,652,753
+||View|20,781,700,1009
+♫||TextView|145,854,171,936
+Umm Kulthum||TextView|214,805,401,861
+بث من محبّيها · أغاني كوكب الشرق||TextView|214,861,512,936
+Direct audio stream||TextView|224,946,389,983
+||View|512,847,592,943
+||View|592,847,688,943
+▶||TextView|628,871,652,919
+||View|20,1011,700,1206
+♫||TextView|145,1068,171,1150
+Fairuz||TextView|214,1035,294,1091
+بث من محبّيها · أغاني فيروز||TextView|214,1091,451,1133
+Direct audio stream||TextView|224,1143,389,1180
+||View|512,1061,592,1157
+||View|592,1061,688,1157
+▶||TextView|628,1085,652,1133
+||View|20,1208,700,1403
+♫||TextView|145,1265,171,1347
+Amr Diab||TextView|214,1232,333,1288
+بث من محبّيه · أغاني عمرو دياب||TextView|214,1288,491,1330
+Direct audio stream||TextView|224,1340,389,1377
+||View|512,1258,592,1354
+||View|592,1258,688,1354
+▶||TextView|628,1282,652,1330
+||View|20,1405,700,1518
+♫||TextView|145,1462,171,1470
+Elissa||TextView|214,1429,290,1470
+||View|512,1455,592,1518
+||View|592,1455,688,1496
+||View|16,1496,128,1592
+Player||TextView|28,1513,116,1573
+||View|140,1496,256,1592
+Library||TextView|151,1513,246,1573
+||View|268,1496,380,1592
+Sound||TextView|280,1513,368,1573
+||View|392,1496,508,1592
+Online||TextView|405,1513,495,1573
+||View|520,1496,704,1592
+Appearance||TextView|530,1513,695,1573

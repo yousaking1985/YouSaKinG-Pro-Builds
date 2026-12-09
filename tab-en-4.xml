@@ -1,0 +1,48 @@
+||FrameLayout|0,0,720,1600
+||LinearLayout|0,0,720,1600
+||FrameLayout|0,0,720,1600
+||ComposeView|0,0,720,1600
+||View|0,0,720,1600
+YouSaKinG||TextView|92,122,338,208
+||View|424,125,518,221
+||View|518,125,612,221
+||View|612,125,708,221
+عربي||TextView|633,149,688,197
+||View|44,249,676,345
+Appearance||TextView|68,273,223,321
+Colors and buttons ›||TextView|433,273,652,321
+App update||TextView|44,397,202,449
+||View|44,459,676,555
+Check for updates||TextView|254,481,466,533
+Share the app||TextView|44,611,227,659
+link or the app file||TextView|486,611,676,659
+||View|44,667,352,763
+Link||TextView|173,688,223,742
+||View|368,667,676,763
+Source||TextView|480,688,564,742
+||View|44,811,676,907
+Listening stats||TextView|68,835,260,883
+0 s · 0 Play||TextView|513,835,626,883
+▾||TextView|642,832,652,886
+Tools||TextView|44,959,116,1011
+||View|44,1023,352,1119
+Backup||TextView|155,1045,242,1097
+||View|368,1023,676,1119
+Restore backup||TextView|430,1045,614,1097
+||View|44,1127,676,1223
+Background playback||TextView|234,1149,486,1201
+AUTHOR||TextView|305,1295,415,1343
+Designed & Developed By||TextView|154,1347,486,1405
+YouSa||TextView|486,1347,566,1405
+||View|312,1388,408,1484
+f||TextView|354,1417,366,1454
+||View|16,1496,128,1592
+Player||TextView|28,1513,116,1573
+||View|140,1496,256,1592
+Library||TextView|151,1513,246,1573
+||View|268,1496,380,1592
+Sound||TextView|280,1513,368,1573
+||View|392,1496,504,1592
+Online||TextView|403,1513,493,1573
+||View|516,1496,704,1592
+Appearance||TextView|528,1513,693,1573

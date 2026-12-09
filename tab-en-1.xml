@@ -1,0 +1,47 @@
+||FrameLayout|0,0,720,1600
+||LinearLayout|0,0,720,1600
+||FrameLayout|0,0,720,1600
+||ComposeView|0,0,720,1600
+||View|0,0,720,1600
+YouSaKinG||TextView|92,122,338,208
+||View|424,125,518,219
+||View|518,125,612,219
+||View|612,125,708,221
+عربي||TextView|633,149,688,197
+||ScrollView|20,219,700,1486
+||View|52,263,289,359
+Add songs & lyrics||TextView|68,287,273,336
+||View|301,263,450,357
+Add folder||TextView|317,287,434,336
+||View|454,263,550,359
+⋮||TextView|497,272,508,350
+||EditText|72,357,466,453
+Search by title, artist or album||TextView|72,379,426,431
+||View|498,357,668,453
+Newest||TextView|514,371,599,420
+||View|52,437,198,507
+All||TextView|112,461,139,507
+||View|208,437,354,533
+Albums||TextView|242,461,320,509
+||View|364,437,511,533
+Artists||TextView|403,461,473,509
+||View|521,437,668,507
+Playlists||TextView|551,461,639,507
+||View|52,507,250,603
+Favorites||TextView|102,531,201,579
+||View|260,507,459,603
+Most played||TextView|296,531,424,579
+||View|469,507,668,603
+Recent||TextView|532,531,606,579
+|libhandle|View|52,585,668,601
+Library is empty. Add songs first.||TextView|52,621,413,670
+||View|16,1496,128,1592
+Player||TextView|28,1513,116,1573
+||View|140,1496,260,1592
+Library||TextView|153,1513,248,1573
+||View|272,1496,384,1592
+Sound||TextView|284,1513,372,1573
+||View|396,1496,508,1592
+Online||TextView|407,1513,497,1573
+||View|520,1496,704,1592
+Appearance||TextView|530,1513,695,1573

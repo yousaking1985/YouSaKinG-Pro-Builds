@@ -1,0 +1,70 @@
+||FrameLayout|0,0,720,1600
+||LinearLayout|0,0,720,1600
+||FrameLayout|0,0,720,1600
+||ComposeView|0,0,720,1600
+||View|0,0,720,1600
+YouSaKinG||TextView|92,122,338,208
+||View|424,125,518,221
+||View|518,125,612,219
+||View|612,125,708,221
+عربي||TextView|633,149,688,197
+||View|30,219,240,315
+Songs||TextView|93,237,178,297
+||View|256,219,465,315
+Radio||TextView|321,237,400,297
+||View|481,219,690,315
+Library||TextView|538,237,633,297
+||View|20,327,700,1470
+Choose a station and listen||TextView|20,333,573,381
+Live radio||TextView|591,333,682,381
+Radio volume||TextView|20,391,700,433
+||View|16,429,112,525
+100||TextView|557,460,587,494
+||View|608,429,704,525
+||View|20,517,350,613
+↺ Last 5 stations||TextView|81,539,289,591
+||View|370,517,700,613
+Favourites||TextView|494,539,620,591
+||View|20,669,700,781
+Music and variety||TextView|102,697,652,753
+||View|20,781,700,976
+♫||TextView|145,838,171,920
+Nogoum FM||TextView|214,805,371,861
+100.6 FM · موسيقى وبرامج||TextView|214,861,466,903
+Direct audio stream||TextView|224,913,389,950
+||View|512,831,592,927
+||View|592,831,688,927
+▶||TextView|628,855,652,903
+||View|20,978,700,1173
+♫||TextView|145,1035,171,1117
+Nile FM||TextView|214,1002,313,1058
+موسيقى أجنبية||TextView|214,1058,352,1100
+Direct audio stream||TextView|224,1110,389,1147
+||View|512,1028,592,1124
+||View|592,1028,688,1124
+▶||TextView|628,1052,652,1100
+||View|20,1175,700,1370
+♫||TextView|145,1232,171,1314
+Mega FM||TextView|214,1199,335,1255
+موسيقى وبرامج||TextView|214,1255,362,1297
+Direct audio stream||TextView|224,1307,389,1344
+||View|512,1225,592,1321
+||View|592,1225,688,1321
+▶||TextView|628,1249,652,1297
+||View|20,1372,700,1518
+♫||TextView|145,1429,171,1470
+Sha3by FM||TextView|214,1396,360,1452
+أغاني شعبية||TextView|214,1452,326,1470
+||View|512,1422,592,1518
+||View|592,1422,688,1496
+▶||TextView|628,1446,652,1470
+||View|16,1496,128,1592
+Player||TextView|28,1513,116,1573
+||View|140,1496,256,1592
+Library||TextView|151,1513,246,1573
+||View|268,1496,380,1592
+Sound||TextView|280,1513,368,1573
+||View|392,1496,508,1592
+Online||TextView|405,1513,495,1573
+||View|520,1496,704,1592
+Appearance||TextView|530,1513,695,1573

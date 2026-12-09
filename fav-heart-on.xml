@@ -1,0 +1,73 @@
+||FrameLayout|0,0,720,1600
+||LinearLayout|0,0,720,1600
+||FrameLayout|0,0,720,1600
+||ComposeView|0,0,720,1600
+||View|0,0,720,1600
+YouSaKinG||TextView|92,122,338,208
+||View|424,125,518,221
+||View|518,125,612,219
+||View|612,125,708,221
+عربي||TextView|633,149,688,197
+||View|30,219,240,315
+Songs||TextView|93,237,178,297
+||View|256,219,465,315
+Radio||TextView|321,237,400,297
+||View|481,219,690,315
+Library||TextView|538,237,633,297
+||View|20,309,164,378
+Search||TextView|50,331,134,378
+||View|168,307,260,378
+||View|260,307,356,378
+عمرو||EditText|380,309,680,378
+||View|20,399,700,1470
+||View|20,378,700,528
+عمرو الجزار||TextView|32,399,183,458
+Singer · tap for songs||TextView|32,458,264,508
+|Favourite singer|View|536,405,614,501
+|Play|View|614,405,710,501
+||View|20,528,700,678
+عمرو جبيلى||TextView|32,548,191,608
+Singer · tap for songs||TextView|32,608,264,658
+|Favourite singer|View|536,555,614,651
+|Play|View|614,555,710,651
+||View|20,678,700,828
+عمرو المصرى||TextView|32,698,221,758
+Singer · tap for songs||TextView|32,758,264,808
+|Favourite singer|View|536,705,614,801
+|Play|View|614,705,710,801
+||View|20,828,700,978
+عمرو ربيع||TextView|32,848,165,908
+Singer · tap for songs||TextView|32,908,264,958
+|Favourite singer|View|536,855,614,951
+|Play|View|614,855,710,951
+||View|20,978,700,1128
+عمرو جابر||TextView|32,998,163,1058
+Singer · tap for songs||TextView|32,1058,264,1108
+|Favourite singer|View|536,1005,614,1101
+|Play|View|614,1005,710,1101
+||View|20,1128,700,1278
+عمرو شعبان عبد الرحيم||TextView|32,1148,353,1208
+Singer · tap for songs||TextView|32,1208,264,1258
+|Favourite singer|View|536,1155,614,1251
+|Play|View|614,1155,710,1251
+||View|20,1278,700,1430
+خليفة فى قلوبنا - مع احمد جمال وعمرو مصطفى||TextView|32,1298,469,1410
+|Favourite song|View|461,1306,539,1402
+|Play|View|539,1306,621,1402
+||View|621,1306,717,1402
+＋||TextView|655,1328,682,1380
+||View|20,1430,700,1518
+خلي عينك وسط راسك - مع عمرو المصرى وابو صدام||TextView|32,1450,469,1470
+|Favourite song|View|461,1458,539,1518
+|Play|View|539,1458,621,1496
+||View|621,1458,717,1518
+||View|16,1496,128,1592
+Player||TextView|28,1513,116,1573
+||View|140,1496,256,1592
+Library||TextView|151,1513,246,1573
+||View|268,1496,380,1592
+Sound||TextView|280,1513,368,1573
+||View|392,1496,508,1592
+Online||TextView|405,1513,495,1573
+||View|520,1496,704,1592
+Appearance||TextView|530,1513,695,1573

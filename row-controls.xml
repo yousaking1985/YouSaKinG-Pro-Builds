@@ -1,0 +1,71 @@
+||FrameLayout|0,0,720,1600
+||LinearLayout|0,0,720,1600
+||FrameLayout|0,0,720,1600
+||ComposeView|0,0,720,1600
+||View|0,0,720,1600
+YouSaKinG||TextView|92,122,338,208
+||View|424,125,518,221
+||View|518,125,612,219
+||View|612,125,708,221
+عربي||TextView|633,149,688,197
+||View|30,219,240,315
+Songs||TextView|93,237,178,297
+||View|256,219,465,315
+Radio||TextView|321,237,400,297
+||View|481,219,690,315
+Library||TextView|538,237,633,297
+||View|20,309,164,399
+Search||TextView|50,331,134,383
+||View|168,307,260,399
+||View|260,307,356,399
+عمرو||EditText|380,309,680,399
+||View|20,399,700,1470
+||View|20,399,700,549
+عمرو دياب||TextView|32,419,177,479
+Singer · tap for songs||TextView|32,479,264,529
+|Favourite singer|View|536,426,614,522
+|Play|View|614,426,710,522
+||View|20,549,700,699
+عمرو مصطفي||TextView|32,569,237,629
+Singer · tap for songs||TextView|32,629,264,679
+|Favourite singer|View|536,576,614,672
+|Play|View|614,576,710,672
+||View|20,699,700,849
+عمرو الجزار||TextView|32,719,183,779
+Singer · tap for songs||TextView|32,779,264,829
+|Favourite singer|View|536,726,614,822
+|Play|View|614,726,710,822
+||View|20,849,700,999
+عمرو جبيلى||TextView|32,869,191,929
+Singer · tap for songs||TextView|32,929,264,979
+|Favourite singer|View|536,876,614,972
+|Play|View|614,876,710,972
+||View|20,999,700,1149
+عمرو المصرى||TextView|32,1019,221,1079
+Singer · tap for songs||TextView|32,1079,264,1129
+|Favourite singer|View|536,1026,614,1122
+|Play|View|614,1026,710,1122
+||View|20,1149,700,1299
+عمرو ربيع||TextView|32,1169,165,1229
+Singer · tap for songs||TextView|32,1229,264,1279
+|Favourite singer|View|536,1176,614,1272
+|Play|View|614,1176,710,1272
+||View|20,1299,700,1449
+عمرو جابر||TextView|32,1319,163,1379
+Singer · tap for songs||TextView|32,1379,264,1429
+|Favourite singer|View|536,1326,614,1422
+|Play|View|614,1326,710,1422
+||View|20,1449,700,1518
+عمرو شعبان عبد الرحيم||TextView|32,1469,353,1470
+|Favourite singer|View|536,1476,614,1496
+|Play|View|614,1476,710,1518
+||View|16,1496,128,1592
+Player||TextView|28,1513,116,1573
+||View|140,1496,256,1592
+Library||TextView|151,1513,246,1573
+||View|268,1496,380,1592
+Sound||TextView|280,1513,368,1573
+||View|392,1496,508,1592
+Online||TextView|405,1513,495,1573
+||View|520,1496,704,1592
+Appearance||TextView|530,1513,695,1573
