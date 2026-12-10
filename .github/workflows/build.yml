@@ -1,1633 +1,1346 @@
+
 name: Build APK
 # v2.29: the shots job re-reads the UI before every tab tap and closes the first-run folder picker.
 
 on:
-  push:
-  workflow_dispatch:
+ push:
+ workflow_dispatch:
 
 permissions:
-  contents: write
+ contents: write
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+ build:
+ runs-on: ubuntu-latest
+ steps:
+ - uses: actions/checkout@v4
 
-      - name: Unpack project
-        env:
-          SRC_KEY: ${{ secrets.SRC_KEY }}
-        run: |
-          cat src.enc.a? > /tmp/src.enc.b64
-          openssl enc -d -aes-256-cbc -pbkdf2 -a -in /tmp/src.enc.b64 -out /tmp/project.zip -pass env:SRC_KEY
-          unzip -q /tmp/project.zip -d src
-          base64 -d fonts.b64 > /tmp/fonts.zip
-          unzip -q -o /tmp/fonts.zip -d src
+ - name: Unpack project
+ env:
+ SRC_KEY: ${{ secrets.SRC_KEY }}
+ run: |
+ cat src.enc.a? > /tmp/src.enc.b64
+ openssl enc -d -aes-256-cbc -pbkdf2 -a -in /tmp/src.enc.b64 -out /tmp/project.zip -pass env:SRC_KEY
+ unzip -q /tmp/project.zip -d src
+ base64 -d fonts.b64 > /tmp/fonts.zip
+ unzip -q -o /tmp/fonts.zip -d src
 
-      - name: Use the permanent signing key
-        run: |
-          if [ -n "${{ secrets.PRO_KS_B64 }}" ]; then
-            printf '%s' "${{ secrets.PRO_KS_B64 }}" | base64 -d > "$RUNNER_TEMP/pro.keystore"
-            PASS="${{ secrets.PRO_KS_PASS }}"
-            echo "Using the permanent signing key"
-          else
-            PASS=$(openssl rand -hex 16)
-            keytool -genkeypair -v -storetype PKCS12 -keystore "$RUNNER_TEMP/pro.keystore" \
-              -storepass "$PASS" -keypass "$PASS" -alias pro -keyalg RSA -keysize 2048 -validity 3650 \
-              -dname "CN=YouSaKinG Pro Test, O=Test, C=EG"
-            echo "WARNING: no permanent signing key secret; using a temporary one"
-          fi
-          echo "PRO_KS_PATH=$RUNNER_TEMP/pro.keystore" >> "$GITHUB_ENV"
-          echo "PRO_KS_PASS=$PASS" >> "$GITHUB_ENV"
-          keytool -list -keystore "$RUNNER_TEMP/pro.keystore" -storepass "$PASS" | grep -i "SHA-256" || true
+ - name: Use the permanent signing key
+ run: |
+ if [ -n "${{ secrets.PRO_KS_B64 }}" ]; then
+ printf '%s' "${{ secrets.PRO_KS_B64 }}" | base64 -d > "$RUNNER_TEMP/pro.keystore"
+ PASS="${{ secrets.PRO_KS_PASS }}"
+ echo "Using the permanent signing key"
+ else
+ PASS=$(openssl rand -hex 16)
+ keytool -genkeypair -v -storetype PKCS12 -keystore "$RUNNER_TEMP/pro.keystore" \
+ -storepass "$PASS" -keypass "$PASS" -alias pro -keyalg RSA -keysize 2048 -validity 3650 \
+ -dname "CN=YouSaKinG Pro Test, O=Test, C=EG"
+ echo "WARNING: no permanent signing key secret; using a temporary one"
+ fi
+ echo "PRO_KS_PATH=$RUNNER_TEMP/pro.keystore" >> "$GITHUB_ENV"
+ echo "PRO_KS_PASS=$PASS" >> "$GITHUB_ENV"
+ keytool -list -keystore "$RUNNER_TEMP/pro.keystore" -storepass "$PASS" | grep -i "SHA-256" || true
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+ - uses: actions/setup-java@v4
+ with:
+ distribution: temurin
+ java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+ - uses: gradle/actions/setup-gradle@v4
+ with:
+ gradle-version: '8.9'
 
-      - name: Build debug APK
-        working-directory: src
-        run: |
-          set +e
-          gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace > /tmp/build.log 2>&1
-          code=$?
-          echo '----- ERRORS -----'
-          grep -nE '^e: |error:|FAILURE:|What went wrong|Caused by|Execution failed' /tmp/build.log | head -40
-          echo '----- TAIL -----'
-          tail -30 /tmp/build.log
-          exit $code
+ - name: Build debug APK
+ working-directory: src
+ run: |
+ set +e
+ gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace > /tmp/build.log 2>&1
+ code=$?
+ echo '----- ERRORS -----'
+ grep -nE '^e: |error:|FAILURE:|What went wrong|Caused by|Execution failed' /tmp/build.log | head -40
+ echo '----- TAIL -----'
+ tail -30 /tmp/build.log
+ exit $code
 
-      - name: Publish the build log when it fails
-        if: failure()
-        run: |
-          mkdir -p /tmp/logpub
-          cp /tmp/build.log /tmp/logpub/build.log || echo "no build.log" > /tmp/logpub/build.log
-          cd /tmp/logpub && git init -q && git checkout -q -b logs && git config user.email a@b.c && git config user.name ci
-          git add . && git commit -q -m "build log ${{ github.sha }}" || true
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" logs || true
+ - name: Publish the build log when it fails
+ if: failure()
+ run: |
+ mkdir -p /tmp/logpub
+ cp /tmp/build.log /tmp/logpub/build.log || echo "no build.log" > /tmp/logpub/build.log
+ cd /tmp/logpub && git init -q && git checkout -q -b logs && git config user.email a@b.c && git config user.name ci
+ git add . && git commit -q -m "build log ${{ github.sha }}" || true
+ git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" logs || true
 
-      - name: Name the APK by version
-        working-directory: src
-        run: |
-          VN=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
-          VC=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | head -1 | sed -E 's/[^0-9]//g')
-          echo "version=$VN code=$VC"
-          mkdir -p "$GITHUB_WORKSPACE/apkout"
-          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/apkout/YouSaKinG-Pro-v${VN}-${VC}-debug.apk"
-          ls -l "$GITHUB_WORKSPACE/apkout"
+ - name: Name the APK by version
+ working-directory: src
+ run: |
+ VN=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+ VC=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | head -1 | sed -E 's/[^0-9]//g')
+ echo "version=$VN code=$VC"
+ mkdir -p "$GITHUB_WORKSPACE/apkout"
+ cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/apkout/YouSaKinG-Pro-v${VN}-${VC}-debug.apk"
+ ls -l "$GITHUB_WORKSPACE/apkout"
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: YouSaKinG-Pro-debug
-          path: apkout/*.apk
+ - uses: actions/upload-artifact@v4
+ with:
+ name: YouSaKinG-Pro-debug
+ path: apkout/*.apk
 
-  apk:
-    needs: build
-    if: contains(github.event.head_commit.message, '[apk]')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: YouSaKinG-Pro-debug
-          path: apk
-      - name: Publish the test APK to the apk branch
-        run: |
-          mkdir -p /tmp/apkpub
-          cp apk/*.apk /tmp/apkpub/
-          # keep the previous builds on the branch so old download links stay alive (newest 6 only)
-          git clone -q --depth 1 --branch apk "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/apkold 2>/dev/null || true
-          if [ -d /tmp/apkold ]; then cp /tmp/apkold/*.apk /tmp/apkpub/ 2>/dev/null || true; fi
-          ls -t /tmp/apkpub/*.apk | tail -n +7 | xargs -r rm -f
-          ls -l /tmp/apkpub
-          NAME=$(ls -t /tmp/apkpub/*.apk | head -1 | xargs -r basename)
-          cd /tmp/apkpub && git init -q && git checkout -q -b apk && git config user.email a@b.c && git config user.name ci
-          git add . && git commit -q -m "Pro test apk $NAME ${{ github.sha }}" || true
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk || true
+ apk:
+ needs: build
+ if: contains(github.event.head_commit.message, '[apk]')
+ runs-on: ubuntu-latest
+ steps:
+ - uses: actions/download-artifact@v4
+ with:
+ name: YouSaKinG-Pro-debug
+ path: apk
+ - name: Publish the test APK to the apk branch
+ run: |
+ mkdir -p /tmp/apkpub
+ cp apk/*.apk /tmp/apkpub/
+ # keep the previous builds on the branch so old download links stay alive (newest 6 only)
+ git clone -q --depth 1 --branch apk "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/apkold 2>/dev/null || echo "no existing apk branch to clone"
+ if [ -d /tmp/apkold ]; then cp /tmp/apkold/*.apk /tmp/apkpub/ 2>/dev/null || true; fi
+ ls -t /tmp/apkpub/*.apk | tail -n +5 | xargs -r rm -f
+ ls -l /tmp/apkpub
+ NAME=$(ls -t /tmp/apkpub/*.apk | head -1 | xargs -r basename)
+ cd /tmp/apkpub && git init -q && git checkout -q -b apk && git config user.email a@b.c && git config user.name ci
+ git add . && git commit -q -m "Pro test apk $NAME ${{ github.sha }}" || true
+ if ! git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk; then echo "PUSH TO apk BRANCH FAILED"; exit 1; fi
+ echo "pushed $NAME to the apk branch"
 
-  video:
-    needs: build
-    if: contains(github.event.head_commit.message, '[video]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: YouSaKinG-Pro-debug
-          path: apk
+ video:
+ needs: build
+ if: contains(github.event.head_commit.message, '[video]')
+ runs-on: ubuntu-24.04
+ timeout-minutes: 40
+ steps:
+ - uses: actions/download-artifact@v4
+ with:
+ name: YouSaKinG-Pro-debug
+ path: apk
 
-      - name: Free emulator disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
-          df -h /
+ - name: Free emulator disk space
+ run: |
+ sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+ df -h /
 
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+ - name: Enable KVM
+ run: |
+ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+ sudo udevadm control --reload-rules
+ sudo udevadm trigger --name-match=kvm
 
-      - name: Write demo scripts
-        run: |
-          cat > nav.py <<'PYEOF'
-          import subprocess, re, sys
-          names = [["Player","المشغل"],["Library","المكتبة"],["Sound","الصوت"],["Online","أونلاين"],["Appearance","المظهر"],["Stats","الإحصائيات"],["Songs","أغاني"],["Radio","راديو"],["Library","مكتبة"]]
-          i = int(sys.argv[1])
-          xml = subprocess.run(["adb","exec-out","uiautomator","dump","/dev/tty"],capture_output=True,text=True).stdout
-          best = None
-          for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-              t = m.group(1)
-              if t in names[i]:
-                  x1,y1,x2,y2 = map(int, m.groups()[1:])
-                  if best is None or y1 > best[1]:
-                      best = ((x1+x2)//2, (y1+y2)//2)
-          print("tap", names[i][0], best)
-          if best:
-              subprocess.run(["adb","shell","input","tap",str(best[0]),str(best[1])],check=True)
-          else:
-              raise RuntimeError("Missing navigation target " + names[i][0])
-          PYEOF
-          cat > lang.py <<'PYEOF'
-          import subprocess, re, sys, time
-          def dump():
-              return subprocess.run(["adb","exec-out","uiautomator","dump","/dev/tty"],capture_output=True,text=True).stdout
-          want = sys.argv[1] if len(sys.argv) > 1 else "Player"
-          for attempt in range(4):
-              xml = dump()
-              best = None
-              for m in re.finditer(r'<node[^>]*?clickable="true"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-                  x1,y1,x2,y2 = map(int, m.groups())
-                  if y1 < 260 and (best is None or x1 > best[0]):
-                      best = (x1, y1, x2, y2)
-              if best:
-                  cx = (best[0]+best[2])//2; cy = (best[1]+best[3])//2
-                  print("lang tap", cx, cy)
-                  subprocess.run(["adb","shell","input","tap",str(cx),str(cy)])
-              time.sleep(3)
-              if want in dump():
-                  print("lang switched OK")
-                  sys.exit(0)
-              print("lang retry", attempt)
-          print("LANG_SWITCH_FAILED")
-          sys.exit(0)
-          PYEOF
-          cat > smoke.py <<'SMOKEEOF'
-          import os,subprocess,xml.etree.ElementTree as ET,time,re,json,wave,math,struct
+ - name: Write demo scripts
+ run: |
+ cat > nav.py <<'PYEOF'
+ import subprocess, re, sys
+ names = [["Player","المشغل"],["Library","المكتبة"],["Sound","الصوت"],["Online","أونلاين"],["Appearance","المظهر"],["Stats","الإحصائيات"],["Songs","أغاني"],["Radio","راديو"],["Library","مكتبة"]]
+ i = int(sys.argv[1])
+ xml = subprocess.run(["adb","exec-out","uiautomator","dump","/dev/tty"],capture_output=True,text=True).stdout
+ best = None
+ for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+ t = m.group(1)
+ if t in names[i]:
+ x1,y1,x2,y2 = map(int, m.groups()[1:])
+ if best is None or y1 > best[1]:
+ best = ((x1+x2)//2, (y1+y2)//2)
+ print("tap", names[i][0], best)
+ if best:
+ subprocess.run(["adb","shell","input","tap",str(best[0]),str(best[1])],check=True)
+ else:
+ raise RuntimeError("Missing navigation target " + names[i][0])
+ PYEOF
+ cat > lang.py <<'PYEOF'
+ import subprocess, re, sys, time
+ def dump():
+ return subprocess.run(["adb","exec-out","uiautomator","dump","/dev/tty"],capture_output=True,text=True).stdout
+ want = sys.argv[1] if len(sys.argv) > 1 else "Player"
+ for attempt in range(4):
+ xml = dump()
+ best = None
+ for m in re.finditer(r'<node[^>]*?clickable="true"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+ x1,y1,x2,y2 = map(int, m.groups())
+ if y1 < 260 and (best is None or x1 > best[0]):
+ best = (x1, y1, x2, y2)
+ if best:
+ cx = (best[0]+best[2])//2; cy = (best[1]+best[3])//2
+ print("lang tap", cx, cy)
+ subprocess.run(["adb","shell","input","tap",str(cx),str(cy)])
+ time.sleep(3)
+ if want in dump():
+ print("lang switched OK")
+ sys.exit(0)
+ print("lang retry", attempt)
+ print("LANG_SWITCH_FAILED")
+ sys.exit(0)
+ PYEOF
+ cat > smoke.py <<'SMOKEEOF'
+ import os,subprocess,xml.etree.ElementTree as ET,time,re,json,wave,math,struct
 
-          def adb(*args):
-              return subprocess.check_output(['adb',*args],text=True)
-          def norm(t): return re.sub(r'[\s_.]+',' ',(t or '')).lower().strip()
-          def tap(label,sub=False):
-              for _ in range(3):
-                  raw=''
-                  for _r in range(10):
-                      raw=adb('exec-out','uiautomator','dump','/dev/tty')
-                      if '<?xml' in raw: break
-                      time.sleep(3)
-                  if 'isn' in raw and 'responding' in raw and 'text="Wait"' in raw:
-                      m=re.search(r'text="Wait"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',raw)
-                      if m:
-                          x1,y1,x2,y2=map(int,m.groups());adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(3);continue
-                  break
-              xml=raw[raw.index('<?xml'):raw.rindex('>')+1]
-              open('last-smoke-ui.xml','w').write(xml)
-              root=ET.fromstring(xml)
-              want=norm(label)
-              for n in root.iter('node'):
-                  for v in (n.get('text'),n.get('content-desc')):
-                      if v and (norm(v)==want or (sub and want in norm(v))):
-                          x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')))
-                          adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return
-              print('UI_TEXTS',[ (n.get('text') or n.get('content-desc')) for n in root.iter('node') if (n.get('text') or n.get('content-desc'))])
-              raise RuntimeError('Missing control '+label)
-          def state():
-              s=adb('shell','dumpsys','media_session')
-              open('media-session-latest.txt','w').write(s)
-              at=s.find('com.yousaking.pro.debug')
-              assert at>=0,'No Pro media session'
-              sub=s[at:]
-              m=re.search(r'state=PlaybackState \{state=(\d+), position=(\d+)',sub)
-              if not m: m=re.search(r'PlaybackState \{state=(\d+), position=(\d+)',sub)
-              assert m,'No playback state'
-              return tuple(map(int,m.groups()))
-          report={}
-          tap('المكتبة')
-          for attempt in range(8):
-              try:
-                  tap('pro test tone 440hz',True)
-                  break
-              except RuntimeError:
-                  if attempt == 7: raise
-                  time.sleep(5)
-                  try: tap('المكتبة')
-                  except RuntimeError: pass
-                  time.sleep(2)
-                  try:
-                      tap('⋮');tap('إعادة فحص')
-                  except RuntimeError: pass
+ def adb(*args):
+ return subprocess.check_output(['adb',*args],text=True)
+ def norm(t): return re.sub(r'[\s_.]+',' ',(t or '')).lower().strip()
+ def tap(label,sub=False):
+ for _ in range(3):
+ raw=''
+ for _r in range(10):
+ raw=adb('exec-out','uiautomator','dump','/dev/tty')
+ if ' ]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',raw)
+ if m:
+ x1,y1,x2,y2=map(int,m.groups());adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(3);continue
+ break
+ xml=raw[raw.index(' ')+1]
+ open('last-smoke-ui.xml','w').write(xml)
+ root=ET.fromstring(xml)
+ want=norm(label)
+ for n in root.iter('node'):
+ for v in (n.get('text'),n.get('content-desc')):
+ if v and (norm(v)==want or (sub and want in norm(v))):
+ x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')))
+ adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return
+ print('UI_TEXTS',[ (n.get('text') or n.get('content-desc')) for n in root.iter('node') if (n.get('text') or n.get('content-desc'))])
+ raise RuntimeError('Missing control '+label)
+ def state():
+ s=adb('shell','dumpsys','media_session')
+ open('media-session-latest.txt','w').write(s)
+ at=s.find('com.yousaking.pro.debug')
+ assert at>=0,'No Pro media session'
+ sub=s[at:]
+ m=re.search(r'state=PlaybackState \{state=(\d+), position=(\d+)',sub)
+ if not m: m=re.search(r'PlaybackState \{state=(\d+), position=(\d+)',sub)
+ assert m,'No playback state'
+ return tuple(map(int,m.groups()))
+ report={}
+ tap('المكتبة')
+ for attempt in range(8):
+ try:
+ tap('pro test tone 440hz',True)
+ break
+ except RuntimeError:
+ if attempt == 7: raise
+ time.sleep(5)
+ try: tap('المكتبة')
+ except RuntimeError: pass
+ time.sleep(2)
+ try:
+ tap('⋮');tap('إعادة فحص')
+ except RuntimeError: pass
 
-          time.sleep(4)
-          a=state();time.sleep(3);b=state()
-          report['playing_states']=[a,b]
-          assert a[0]==3 and b[0]==3,'Expected playing'
-          # Session positions can be timestamp-based, so check UI progress separately below.
-          adb('shell','input','keyevent','127');time.sleep(2)
-          p=state();report['pause_state']=p;assert p[0]==2,'Pause failed'
-          assert p[1]>2000,'Position did not advance'
-          time.sleep(2);p2=state();report['paused_position_later']=p2;assert abs(p2[1]-p[1])<500,'Position advanced while paused'
-          adb('shell','input','keyevent','126');time.sleep(2)
-          report['resume_state']=state();assert report['resume_state'][0]==3,'Resume failed'
-          adb('shell','input','keyevent','3');time.sleep(5)
-          report['background_state']=state();assert report['background_state'][0]==3,'Background playback failed'
-          # stability: lock/unlock while playing
-          adb('shell','input','keyevent','26');time.sleep(4)
-          report['locked_state']=state();assert report['locked_state'][0]==3,'Playback stopped when screen locked'
-          adb('shell','input','keyevent','224');time.sleep(1)
-          adb('shell','wm','dismiss-keyguard');adb('shell','input','swipe','540','1800','540','600');time.sleep(2)
-          adb('shell','am','start','-n','com.yousaking.pro.debug/com.yousaking.pro.MainActivity');time.sleep(3)
-          subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/after-unlock.png','wb'),check=True)
-          sz=os.path.getsize('screenshots/after-unlock.png');report['after_unlock_png_bytes']=sz
-          assert sz>30000,'Screen looks black after unlock'
-          report['after_unlock_state']=state();assert report['after_unlock_state'][0]==3,'Playback not playing after unlock'
-          # stability: media volume keys (report-only)
-          try:
-              v0=adb('shell','cmd','media_session','volume','--stream','3','--get')
-              adb('shell','input','keyevent','25');time.sleep(1)
-              v1=adb('shell','cmd','media_session','volume','--stream','3','--get')
-              report['volume_music_before_after']=[v0.strip()[-80:],v1.strip()[-80:]]
-          except Exception as e: report['volume_error']=str(e)[:120]
-          adb('shell','input','keyevent','127');time.sleep(2)
-          st=adb('shell','run-as','com.yousaking.pro.debug','cat','shared_prefs/stats.xml')
-          open('stats-prefs.xml','w').write(st)
-          m=re.search(r'name="days">(.*?)</string>',st,re.S)
-          report['stats_days_raw']=(m.group(1)[:160] if m else None)
-          assert m and re.search(r'&quot;\d{4}-\d\d-\d\d&quot;:(\d+)',m.group(1)) and int(re.search(r'&quot;\d{4}-\d\d-\d\d&quot;:(\d+)',m.group(1)).group(1))>=10000,'Stats did not count from background service'
-          adb('shell','am','start','-n','com.yousaking.pro.debug/com.yousaking.pro.MainActivity');time.sleep(3)
-          tap('المشغل')
-          subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/functional-player.png','wb'),check=True)
-          open('functional-report.json','w').write(json.dumps(report,indent=2))
-          print(json.dumps(report))
-          SMOKEEOF
-          cat > crossfade-smoke.py <<'CROSSPY'
-          import subprocess,time,json,re,xml.etree.ElementTree as ET
-          def adb(*a): return subprocess.check_output(['adb',*a],text=True)
-          def tap(text):
-              raw=''
-              for _r in range(10):
-                  raw=adb('exec-out','uiautomator','dump','/dev/tty')
-                  if '<?xml' in raw: break
-                  time.sleep(3)
-              root=ET.fromstring(raw[raw.index('<?xml'):raw.rindex('>')+1])
-              for exact in (True,False):
-                for n in root.iter('node'):
-                  vals=[n.get('text') or '',n.get('content-desc') or '']
-                  if any((v==text) if exact else (text in v) for v in vals):
-                      x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return
-              print('XF_UI',[n.get('text') or n.get('content-desc') for n in root.iter('node') if (n.get('text') or n.get('content-desc'))])
-              raise RuntimeError('Missing '+text)
-          adb('shell','am','force-stop','com.yousaking.pro.debug')
-          open('crossfade.xml','w').write('<?xml version="1.0" encoding="utf-8"?><map><int name="seconds" value="3" /></map>')
-          subprocess.check_call(['adb','push','crossfade.xml','/data/local/tmp/pro-crossfade.xml'])
-          adb('shell','run-as','com.yousaking.pro.debug','cp','/data/local/tmp/pro-crossfade.xml','shared_prefs/crossfade.xml')
-          adb('shell','am','start','-n','com.yousaking.pro.debug/com.yousaking.pro.MainActivity');time.sleep(20)
-          adb('shell','settings','put','secure','immersive_mode_confirmations','confirmed')
-          adb('shell','input','tap','590','378');time.sleep(1)
-          tap('المكتبة')
-          for attempt in range(10):
-              try:
-                  tap('Pro_Test_Tone_660Hz');break
-              except RuntimeError:
-                  if attempt==9:raise
-                  time.sleep(5)
-                  try: tap('المكتبة')
-                  except RuntimeError: pass
-                  time.sleep(2)
-                  try:
-                      tap('⋮');tap('إعادة فحص')
-                  except RuntimeError: pass
-          tap('المشغل')
-          # Player seek track, measured against the tested720x1280 layout.
-          adb('shell','input','tap','580','420');time.sleep(22)
-          log=adb('logcat','-d','-s','ProCrossfade:I','*:S')
-          open('crossfade-log.txt','w').write(log)
-          report={k:k in log for k in ['overlap_prepare','overlap_playing','handoff_seek','handoff_complete']}
-          open('crossfade-report.json','w').write(json.dumps(report,indent=2));print(json.dumps(report))
-          assert all(report.values()),'Crossfade transition did not complete'
-          adb('shell','input','keyevent','127')
-          CROSSPY
-          cat > online-smoke.py <<'ONLINEPY'
-          import subprocess,time,json,re,xml.etree.ElementTree as ET
-          def adb(*a): return subprocess.check_output(['adb',*a],text=True)
-          def ui():
-              raw=''
-              for _r in range(10):
-                  raw=adb('exec-out','uiautomator','dump','/dev/tty')
-                  if '<?xml' in raw: break
-                  time.sleep(3)
-              return ET.fromstring(raw[raw.index('<?xml'):raw.rindex('>')+1])
-          def center(n):
-              x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));return (x1+x2)//2,(y1+y2)//2
-          def tap_text(text,exact=True,last=False):
-              hits=[]
-              for n in ui().iter('node'):
-                  for v in (n.get('text') or '',n.get('content-desc') or ''):
-                      if v and ((v==text) if exact else (text in v)): hits.append(n);break
-              if not hits: raise RuntimeError('Missing '+text)
-              x,y=center(hits[-1] if last else hits[0]);adb('shell','input','tap',str(x),str(y));time.sleep(2)
-          def session():
-              s=adb('shell','dumpsys','media_session');at=s.find('com.yousaking.pro.debug');sub=s[at:] if at>=0 else ''
-              m=re.search(r'PlaybackState \{state=(\d+), position=(\d+)',sub)
-              d=re.search(r'description=([^\n]*)',sub)
-              return (int(m.group(1)),int(m.group(2))) if m else None,(d.group(1)[:120] if d else '')
-          report={}
-          try:
-              adb('shell','input','keyevent','127');time.sleep(1)
-              try: tap_text('أونلاين')
-              except RuntimeError: tap_text('Online')
-              time.sleep(2)
-              try: tap_text('بحث موسيقى',exact=False)
-              except RuntimeError: tap_text('Music search',exact=False)
-              time.sleep(1)
-              root=ui()
-              edit=[n for n in root.iter('node') if 'EditText' in (n.get('class') or '')]
-              report['has_input']=bool(edit)
-              x,y=center(edit[0]);adb('shell','input','tap',str(x),str(y));time.sleep(1)
-              adb('shell','input','text','lofi')
-              time.sleep(1)
-              adb('shell','input','keyevent','66')
-              found=None
-              for _ in range(12):
-                  time.sleep(3)
-                  r=ui()
-                  texts=[(n.get('text') or '') for n in r.iter('node')]
-                  report['sample_texts']=[t for t in texts if t][:25]
-                  for n in r.iter('node'):
-                      if 'Audius' in (n.get('text') or '') and '·' in (n.get('text') or ''):
-                          found=n;break
-                  if found is not None: break
-              report['audius_result_found']=found is not None
-              if found is not None:
-                  report['row_text']=found.get('text')
-                  x,y=center(found);adb('shell','input','tap',str(x),str(y))
-                  time.sleep(15)
-                  a=session();time.sleep(4);b=session()
-                  report['before_after']=[a,b]
-                  st=b[0]
-                  report['playing']=bool(st and st[0]==3)
-                  report['position_advanced']=bool(a[0] and st and st[1]>a[0][1])
-                  report['not_test_tone']='Pro_Test_Tone' not in b[1]
-          except Exception as e:
-              report['error']=str(e)[:300]
-          open('online-report.json','w').write(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
-          ONLINEPY
-          cat > folders-demo.py <<'FDEOF'
-          import subprocess,time,re,xml.etree.ElementTree as ET
-          def adb(*a): return subprocess.check_output(['adb',*a],text=True)
-          def dump():
-              raw=''
-              for _r in range(12):
-                  try: raw=adb('exec-out','uiautomator','dump','/dev/tty')
-                  except Exception: raw=''
-                  if '<?xml' in raw: return raw
-                  try:
-                      adb('shell','uiautomator','dump','/sdcard/u.xml')
-                      raw=adb('exec-out','cat','/sdcard/u.xml')
-                      if '<?xml' in raw: return raw
-                  except Exception: pass
-                  time.sleep(2)
-              return raw
-          def ui():
-              raw=dump()
-              if '<?xml' not in raw:
-                  print('FD_DUMP_BAD',repr(raw[:200]));return None
-              return ET.fromstring(raw[raw.index('<?xml'):raw.rindex('>')+1])
-          def find(names,timeout=45):
-              last=None;t=time.time()
-              while time.time()-t<timeout:
-                  last=ui()
-                  if last is not None:
-                      for n in last.iter('node'):
-                          for v in (n.get('text') or '',n.get('content-desc') or ''):
-                              if v in names: return last,n
-                  time.sleep(2)
-              return last,None
-          def tap(names,timeout=45):
-              r,n=find(names,timeout)
-              if n is None:
-                  print('FD_UI',[x.get('text') or x.get('content-desc') for x in (r.iter('node') if r is not None else []) if (x.get('text') or x.get('content-desc'))])
-                  raise RuntimeError('Missing '+str(names))
-              x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return n
-          def shot(i):
-              subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/folders-%d.png'%i,'wb'),check=True)
-          shot(0)
-          tap(['المكتبة','Library']);time.sleep(2)
-          shot(9)
-          tap(['⋮']);time.sleep(1);shot(1)
-          tap(['اختيار المجلدات','Select folders']);time.sleep(2);shot(2)
-          def swipe(prefix):
-              r=ui()
-              if r is None: return
-              for n in r.iter('node'):
-                  v=n.get('text') or ''
-                  if v.startswith(prefix):
-                      x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));cy=(y1+y2)//2
-                      adb('shell','input','swipe',str(x2-40),str(cy),str(x1+40),str(cy),'400');time.sleep(1);return
-              print('FD_UI',[n.get('text') for n in r.iter('node') if n.get('text')])
-          tap(['fold:Music']);time.sleep(1);shot(3)
-          swipe('Tafaseel');time.sleep(1);shot(4)
-          tap(['حفظ وإضافة','Save and add']);time.sleep(2);shot(5)
-          tap(['libhandle']);time.sleep(1);shot(6)
-          tap(['libhandle']);time.sleep(1);shot(7)
-          FDEOF
-          cat > demo.sh <<'SHEOF'
-          set -euxo pipefail
-          mkdir -p screenshots
-          trap 'adb exec-out screencap -p > screenshots/final.png; adb logcat -d -t 1000 > logcat.txt' EXIT
-          adb shell input keyevent 82
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
-          adb install -r apk/*.apk
-          for p in POST_NOTIFICATIONS READ_MEDIA_AUDIO; do adb shell pm grant com.yousaking.pro.debug android.permission.$p; done
-          python3 - <<'TONEEOF'
-          import wave,math,struct
-          with wave.open('tone.wav','wb') as f:
-              f.setparams((1,2,22050,0,'NONE','not compressed'))
-              f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*440*i/22050))) for i in range(22050*60)))
-          TONEEOF
-          adb shell mkdir -p /sdcard/Music
-          adb push tone.wav /sdcard/Music/Pro_Test_Tone_440Hz.wav
-          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/Pro_Test_Tone_440Hz.wav
-          adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_440Hz.wav || true
-          sleep 4
-          adb shell content query --uri content://media/external/audio/media --projection _id:_display_name:duration:is_music || true
-          python3 - <<'TONE2EOF'
-          import wave,math,struct
-          with wave.open('tone660.wav','wb') as f:
-              f.setparams((1,2,22050,0,'NONE','not compressed'))
-              f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*660*i/22050))) for i in range(22050*60)))
-          TONE2EOF
-          adb push tone660.wav /sdcard/Music/Pro_Test_Tone_660Hz.wav
-          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/Pro_Test_Tone_660Hz.wav
-          adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
-          sleep 4
-          adb shell wm size 720x1280
-          adb shell wm density 240
-          adb shell settings put secure immersive_mode_confirmations confirmed
-          adb shell settings put global hide_error_dialogs 1
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
-          for p in READ_MEDIA_AUDIO READ_EXTERNAL_STORAGE POST_NOTIFICATIONS; do adb shell pm grant com.yousaking.pro.debug android.permission.$p || true; done
-          adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
-          sleep 20
-          adb shell input tap 590 378
-          sleep 2
-          adb shell pidof com.yousaking.pro.debug
-          python3 smoke.py || echo SMOKE_FAILED
-          python3 crossfade-smoke.py || echo CROSSFADE_SMOKE_FAILED
-          python3 online-smoke.py || echo ONLINE_SMOKE_FAILED
-          adb shell wm size 720x1600
-          adb shell wm density 320
-          sleep 6
-          adb exec-out screencap -p > screenshots/online-search.png
-          adb shell "screenrecord --size 720x1600 --bit-rate 1500000 --time-limit 90 /sdcard/demo.mp4" &
-          REC=$!
-          sleep 2
-          if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent 4; sleep 2; fi
-          for i in 0 1 2 3 4 0; do
-            python3 nav.py $i || true
-            sleep 4
-            adb exec-out screencap -p > screenshots/tab-$i.png || true
-            adb exec-out uiautomator dump /dev/tty > screenshots/tab-$i.xml || true
-            if [ $i = 3 ]; then
-              for j in 6 7 8; do
-                python3 nav.py $j
-                sleep 3
-                adb exec-out screencap -p > screenshots/online-$j.png
-              done
-            fi
-            if [ $i = 2 ] || [ $i = 4 ]; then
-              adb shell input swipe 360 1050 360 400 600 || true
-              sleep 2
-              adb exec-out screencap -p > screenshots/tab-$i-scrolled.png || true
-              adb shell input swipe 360 400 360 1050 600 || true
-              sleep 1
-            fi
-          done
-          sleep 2
-          adb shell input keyevent 4 || true
-          cat > measure.py <<'PYEOF'
-          import sys, re, xml.etree.ElementTree as ET
-          for f in sys.argv[1:]:
-              try:
-                  root = ET.parse(f).getroot()
-              except Exception:
-                  print("M|%s|PARSE-FAIL" % f); continue
-              for n in root.iter('node'):
-                  t = (n.get('text') or '').strip()
-                  d = (n.get('content-desc') or '').strip()
-                  if not (t or d): continue
-                  m = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', n.get('bounds') or '')
-                  if not m: continue
-                  x1,y1,x2,y2 = map(int, m.groups())
-                  lab = (t or d)[:36].replace('|','/').replace('\n',' ')
-                  print("M|%s|%s|%s|%dx%d|%dx%d@%d,%d|%dx%d@%d,%d" % (f.split('/')[-1], lab, n.get('class','').split('.')[-1], x2-x1, y2-y1, (x2-x1)//2, (y2-y1)//2, x1//2, y1//2, x1, y1, x2, y2))
-          PYEOF
-          adb shell wm size || true
-          adb shell wm density || true
-          echo "===MEASURE-BEGIN"
-          python3 measure.py screenshots/tab-0.xml screenshots/tab-1.xml screenshots/tab-2.xml screenshots/tab-3.xml screenshots/tab-4.xml || echo MEASURE_FAILED
-          echo "===MEASURE-END"
-          python3 lang.py Player
-          sleep 4
-          for i in 0 1 2 3 4; do
-            python3 nav.py $i || true
-            sleep 4
-            adb exec-out screencap -p > screenshots/tab-en-$i.png || true
-            adb exec-out uiautomator dump /dev/tty > screenshots/tab-en-$i.xml || true
-          done
-          python3 lang.py المشغل
-          sleep 4
-          adb exec-out uiautomator dump /dev/tty > last.xml || true
-          cat last.xml || true
-          adb shell pidof com.yousaking.pro.debug || true
-          wait $REC || true
-          sleep 2
-          adb pull /sdcard/demo.mp4 demo.mp4 || true
-          adb exec-out screencap -p > last.png || true
-          adb shell am force-stop com.yousaking.pro.debug || true
-          adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p files && touch files/demo_folders'" || true
-          adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez demo_folders true || true
-          sleep 12
-          adb shell "screenrecord --size 720x1280 --bit-rate 1500000 --time-limit 45 /sdcard/folders.mp4" &
-          FREC=$!
-          sleep 1
-          python3 -u folders-demo.py > folders-demo.log 2>&1 || echo FOLDERS_DEMO_FAILED; tail -n 40 folders-demo.log || true
-          sleep 2
-          adb shell pkill -2 screenrecord || true
-          wait $FREC || true
-          sleep 2
-          adb pull /sdcard/folders.mp4 folders.mp4 || true
-          adb shell am force-stop com.yousaking.pro.debug
-          printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><set name="excluded"><string>x|primary:Music</string></set></map>' > f.xml
-          adb push f.xml /data/local/tmp/f.xml
-          adb shell "run-as com.yousaking.pro.debug sh -c 'rm -f files/demo_folders; mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml'" || true
-          adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
-          sleep 15
-          python3 nav.py 1 || true
-          sleep 4
-          adb exec-out screencap -p > screenshots/tab-1-excluded.png || true
-          SHEOF
+ time.sleep(4)
+ a=state();time.sleep(3);b=state()
+ report['playing_states']=[a,b]
+ assert a[0]==3 and b[0]==3,'Expected playing'
+ # Session positions can be timestamp-based, so check UI progress separately below.
+ adb('shell','input','keyevent','127');time.sleep(2)
+ p=state();report['pause_state']=p;assert p[0]==2,'Pause failed'
+ assert p[1]>2000,'Position did not advance'
+ time.sleep(2);p2=state();report['paused_position_later']=p2;assert abs(p2[1]-p[1])<500,'Position advanced while paused'
+ adb('shell','input','keyevent','126');time.sleep(2)
+ report['resume_state']=state();assert report['resume_state'][0]==3,'Resume failed'
+ adb('shell','input','keyevent','3');time.sleep(5)
+ report['background_state']=state();assert report['background_state'][0]==3,'Background playback failed'
+ # stability: lock/unlock while playing
+ adb('shell','input','keyevent','26');time.sleep(4)
+ report['locked_state']=state();assert report['locked_state'][0]==3,'Playback stopped when screen locked'
+ adb('shell','input','keyevent','224');time.sleep(1)
+ adb('shell','wm','dismiss-keyguard');adb('shell','input','swipe','540','1800','540','600');time.sleep(2)
+ adb('shell','am','start','-n','com.yousaking.pro.debug/com.yousaking.pro.MainActivity');time.sleep(3)
+ subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/after-unlock.png','wb'),check=True)
+ sz=os.path.getsize('screenshots/after-unlock.png');report['after_unlock_png_bytes']=sz
+ assert sz>30000,'Screen looks black after unlock'
+ report['after_unlock_state']=state();assert report['after_unlock_state'][0]==3,'Playback not playing after unlock'
+ # stability: media volume keys (report-only)
+ try:
+ v0=adb('shell','cmd','media_session','volume','--stream','3','--get')
+ adb('shell','input','keyevent','25');time.sleep(1)
+ v1=adb('shell','cmd','media_session','volume','--stream','3','--get')
+ report['volume_music_before_after']=[v0.strip()[-80:],v1.strip()[-80:]]
+ except Exception as e: report['volume_error']=str(e)[:120]
+ adb('shell','input','keyevent','127');time.sleep(2)
+ st=adb('shell','run-as','com.yousaking.pro.debug','cat','shared_prefs/stats.xml')
+ open('stats-prefs.xml','w').write(st)
+ m=re.search(r'name="days">(.*?) ',st,re.S)
+ report['stats_days_raw']=(m.group(1)[:160] if m else None)
+ assert m and re.search(r'"\d{4}-\d\d-\d\d":(\d+)',m.group(1)) and int(re.search(r'"\d{4}-\d\d-\d\d":(\d+)',m.group(1)).group(1))>=10000,'Stats did not count from background service'
+ adb('shell','am','start','-n','com.yousaking.pro.debug/com.yousaking.pro.MainActivity');time.sleep(3)
+ tap('المشغل')
+ subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/functional-player.png','wb'),check=True)
+ open('functional-report.json','w').write(json.dumps(report,indent=2))
+ print(json.dumps(report))
+ SMOKEEOF
+ cat > crossfade-smoke.py <<'CROSSPY'
+ import subprocess,time,json,re,xml.etree.ElementTree as ET
+ def adb(*a): return subprocess.check_output(['adb',*a],text=True)
+ def tap(text):
+ raw=''
+ for _r in range(10):
+ raw=adb('exec-out','uiautomator','dump','/dev/tty')
+ if ' ')+1])
+ for exact in (True,False):
+ for n in root.iter('node'):
+ vals=[n.get('text') or '',n.get('content-desc') or '']
+ if any((v==text) if exact else (text in v) for v in vals):
+ x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return
+ print('XF_UI',[n.get('text') or n.get('content-desc') for n in root.iter('node') if (n.get('text') or n.get('content-desc'))])
+ raise RuntimeError('Missing '+text)
+ adb('shell','am','force-stop','com.yousaking.pro.debug')
+ open('crossfade.xml','w').write(' ')
+ subprocess.check_call(['adb','push','crossfade.xml','/data/local/tmp/pro-crossfade.xml'])
+ adb('shell','run-as','com.yousaking.pro.debug','cp','/data/local/tmp/pro-crossfade.xml','shared_prefs/crossfade.xml')
+ adb('shell','am','start','-n','com.yousaking.pro.debug/com.yousaking.pro.MainActivity');time.sleep(20)
+ adb('shell','settings','put','secure','immersive_mode_confirmations','confirmed')
+ adb('shell','input','tap','590','378');time.sleep(1)
+ tap('المكتبة')
+ for attempt in range(10):
+ try:
+ tap('Pro_Test_Tone_660Hz');break
+ except RuntimeError:
+ if attempt==9:raise
+ time.sleep(5)
+ try: tap('المكتبة')
+ except RuntimeError: pass
+ time.sleep(2)
+ try:
+ tap('⋮');tap('إعادة فحص')
+ except RuntimeError: pass
+ tap('المشغل')
+ # Player seek track, measured against the tested720x1280 layout.
+ adb('shell','input','tap','580','420');time.sleep(22)
+ log=adb('logcat','-d','-s','ProCrossfade:I','*:S')
+ open('crossfade-log.txt','w').write(log)
+ report={k:k in log for k in ['overlap_prepare','overlap_playing','handoff_seek','handoff_complete']}
+ open('crossfade-report.json','w').write(json.dumps(report,indent=2));print(json.dumps(report))
+ assert all(report.values()),'Crossfade transition did not complete'
+ adb('shell','input','keyevent','127')
+ CROSSPY
+ cat > online-smoke.py <<'ONLINEPY'
+ import subprocess,time,json,re,xml.etree.ElementTree as ET
+ def adb(*a): return subprocess.check_output(['adb',*a],text=True)
+ def ui():
+ raw=''
+ for _r in range(10):
+ raw=adb('exec-out','uiautomator','dump','/dev/tty')
+ if ' ')+1])
+ def center(n):
+ x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));return (x1+x2)//2,(y1+y2)//2
+ def tap_text(text,exact=True,last=False):
+ hits=[]
+ for n in ui().iter('node'):
+ for v in (n.get('text') or '',n.get('content-desc') or ''):
+ if v and ((v==text) if exact else (text in v)): hits.append(n);break
+ if not hits: raise RuntimeError('Missing '+text)
+ x,y=center(hits[-1] if last else hits[0]);adb('shell','input','tap',str(x),str(y));time.sleep(2)
+ def session():
+ s=adb('shell','dumpsys','media_session');at=s.find('com.yousaking.pro.debug');sub=s[at:] if at>=0 else ''
+ m=re.search(r'PlaybackState \{state=(\d+), position=(\d+)',sub)
+ d=re.search(r'description=([^\n]*)',sub)
+ return (int(m.group(1)),int(m.group(2))) if m else None,(d.group(1)[:120] if d else '')
+ report={}
+ try:
+ adb('shell','input','keyevent','127');time.sleep(1)
+ try: tap_text('أونلاين')
+ except RuntimeError: tap_text('Online')
+ time.sleep(2)
+ try: tap_text('بحث موسيقى',exact=False)
+ except RuntimeError: tap_text('Music search',exact=False)
+ time.sleep(1)
+ root=ui()
+ edit=[n for n in root.iter('node') if 'EditText' in (n.get('class') or '')]
+ report['has_input']=bool(edit)
+ x,y=center(edit[0]);adb('shell','input','tap',str(x),str(y));time.sleep(1)
+ adb('shell','input','text','lofi')
+ time.sleep(1)
+ adb('shell','input','keyevent','66')
+ found=None
+ for _ in range(12):
+ time.sleep(3)
+ r=ui()
+ texts=[(n.get('text') or '') for n in r.iter('node')]
+ report['sample_texts']=[t for t in texts if t][:25]
+ for n in r.iter('node'):
+ if 'Audius' in (n.get('text') or '') and '·' in (n.get('text') or ''):
+ found=n;break
+ if found is not None: break
+ report['audius_result_found']=found is not None
+ if found is not None:
+ report['row_text']=found.get('text')
+ x,y=center(found);adb('shell','input','tap',str(x),str(y))
+ time.sleep(15)
+ a=session();time.sleep(4);b=session()
+ report['before_after']=[a,b]
+ st=b[0]
+ report['playing']=bool(st and st[0]==3)
+ report['position_advanced']=bool(a[0] and st and st[1]>a[0][1])
+ report['not_test_tone']='Pro_Test_Tone' not in b[1]
+ except Exception as e:
+ report['error']=str(e)[:300]
+ open('online-report.json','w').write(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
+ ONLINEPY
+ cat > folders-demo.py <<'FDEOF'
+ import subprocess,time,re,xml.etree.ElementTree as ET
+ def adb(*a): return subprocess.check_output(['adb',*a],text=True)
+ def dump():
+ raw=''
+ for _r in range(12):
+ try: raw=adb('exec-out','uiautomator','dump','/dev/tty')
+ except Exception: raw=''
+ if ' ')+1])
+ def find(names,timeout=45):
+ last=None;t=time.time()
+ while time.time()-t  demo.sh <<'SHEOF'
+ set -euxo pipefail
+ mkdir -p screenshots
+ trap 'adb exec-out screencap -p > screenshots/final.png; adb logcat -d -t 1000 > logcat.txt' EXIT
+ adb shell input keyevent 82
+ adb shell settings put global window_animation_scale 0
+ adb shell settings put global transition_animation_scale 0
+ adb shell settings put global animator_duration_scale 0
+ adb install -r apk/*.apk
+ for p in POST_NOTIFICATIONS READ_MEDIA_AUDIO; do adb shell pm grant com.yousaking.pro.debug android.permission.$p; done
+ python3 - <<'TONEEOF'
+ import wave,math,struct
+ with wave.open('tone.wav','wb') as f:
+ f.setparams((1,2,22050,0,'NONE','not compressed'))
+ f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*440*i/22050))) for i in range(22050*60)))
+ TONEEOF
+ adb shell mkdir -p /sdcard/Music
+ adb push tone.wav /sdcard/Music/Pro_Test_Tone_440Hz.wav
+ adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/Pro_Test_Tone_440Hz.wav
+ adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_440Hz.wav || true
+ sleep 4
+ adb shell content query --uri content://media/external/audio/media --projection _id:_display_name:duration:is_music || true
+ python3 - <<'TONE2EOF'
+ import wave,math,struct
+ with wave.open('tone660.wav','wb') as f:
+ f.setparams((1,2,22050,0,'NONE','not compressed'))
+ f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*660*i/22050))) for i in range(22050*60)))
+ TONE2EOF
+ adb push tone660.wav /sdcard/Music/Pro_Test_Tone_660Hz.wav
+ adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/Pro_Test_Tone_660Hz.wav
+ adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
+ sleep 4
+ adb shell wm size 720x1280
+ adb shell wm density 240
+ adb shell settings put secure immersive_mode_confirmations confirmed
+ adb shell settings put global hide_error_dialogs 1
+ adb shell settings put global window_animation_scale 0
+ adb shell settings put global transition_animation_scale 0
+ adb shell settings put global animator_duration_scale 0
+ for p in READ_MEDIA_AUDIO READ_EXTERNAL_STORAGE POST_NOTIFICATIONS; do adb shell pm grant com.yousaking.pro.debug android.permission.$p || true; done
+ adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+ sleep 20
+ adb shell input tap 590 378
+ sleep 2
+ adb shell pidof com.yousaking.pro.debug
+ python3 smoke.py || echo SMOKE_FAILED
+ python3 crossfade-smoke.py || echo CROSSFADE_SMOKE_FAILED
+ python3 online-smoke.py || echo ONLINE_SMOKE_FAILED
+ adb shell wm size 720x1600
+ adb shell wm density 320
+ sleep 6
+ adb exec-out screencap -p > screenshots/online-search.png
+ adb shell "screenrecord --size 720x1600 --bit-rate 1500000 --time-limit 90 /sdcard/demo.mp4" &
+ REC=$!
+ sleep 2
+ if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent 4; sleep 2; fi
+ for i in 0 1 2 3 4 0; do
+ python3 nav.py $i || true
+ sleep 4
+ adb exec-out screencap -p > screenshots/tab-$i.png || true
+ adb exec-out uiautomator dump /dev/tty > screenshots/tab-$i.xml || true
+ if [ $i = 3 ]; then
+ for j in 6 7 8; do
+ python3 nav.py $j
+ sleep 3
+ adb exec-out screencap -p > screenshots/online-$j.png
+ done
+ fi
+ if [ $i = 2 ] || [ $i = 4 ]; then
+ adb shell input swipe 360 1050 360 400 600 || true
+ sleep 2
+ adb exec-out screencap -p > screenshots/tab-$i-scrolled.png || true
+ adb shell input swipe 360 400 360 1050 600 || true
+ sleep 1
+ fi
+ done
+ sleep 2
+ adb shell input keyevent 4 || true
+ cat > measure.py <<'PYEOF'
+ import sys, re, xml.etree.ElementTree as ET
+ for f in sys.argv[1:]:
+ try:
+ root = ET.parse(f).getroot()
+ except Exception:
+ print("M|%s|PARSE-FAIL" % f); continue
+ for n in root.iter('node'):
+ t = (n.get('text') or '').strip()
+ d = (n.get('content-desc') or '').strip()
+ if not (t or d): continue
+ m = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', n.get('bounds') or '')
+ if not m: continue
+ x1,y1,x2,y2 = map(int, m.groups())
+ lab = (t or d)[:36].replace('|','/').replace('\n',' ')
+ print("M|%s|%s|%s|%dx%d|%dx%d@%d,%d|%dx%d@%d,%d" % (f.split('/')[-1], lab, n.get('class','').split('.')[-1], x2-x1, y2-y1, (x2-x1)//2, (y2-y1)//2, x1//2, y1//2, x1, y1, x2, y2))
+ PYEOF
+ adb shell wm size || true
+ adb shell wm density || true
+ echo "===MEASURE-BEGIN"
+ python3 measure.py screenshots/tab-0.xml screenshots/tab-1.xml screenshots/tab-2.xml screenshots/tab-3.xml screenshots/tab-4.xml || echo MEASURE_FAILED
+ echo "===MEASURE-END"
+ python3 lang.py Player
+ sleep 4
+ for i in 0 1 2 3 4; do
+ python3 nav.py $i || true
+ sleep 4
+ adb exec-out screencap -p > screenshots/tab-en-$i.png || true
+ adb exec-out uiautomator dump /dev/tty > screenshots/tab-en-$i.xml || true
+ done
+ python3 lang.py المشغل
+ sleep 4
+ adb exec-out uiautomator dump /dev/tty > last.xml || true
+ cat last.xml || true
+ adb shell pidof com.yousaking.pro.debug || true
+ wait $REC || true
+ sleep 2
+ adb pull /sdcard/demo.mp4 demo.mp4 || true
+ adb exec-out screencap -p > last.png || true
+ adb shell am force-stop com.yousaking.pro.debug || true
+ adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p files && touch files/demo_folders'" || true
+ adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez demo_folders true || true
+ sleep 12
+ adb shell "screenrecord --size 720x1280 --bit-rate 1500000 --time-limit 45 /sdcard/folders.mp4" &
+ FREC=$!
+ sleep 1
+ python3 -u folders-demo.py > folders-demo.log 2>&1 || echo FOLDERS_DEMO_FAILED; tail -n 40 folders-demo.log || true
+ sleep 2
+ adb shell pkill -2 screenrecord || true
+ wait $FREC || true
+ sleep 2
+ adb pull /sdcard/folders.mp4 folders.mp4 || true
+ adb shell am force-stop com.yousaking.pro.debug
+ printf '%s' ' x|primary:Music ' > f.xml
+ adb push f.xml /data/local/tmp/f.xml
+ adb shell "run-as com.yousaking.pro.debug sh -c 'rm -f files/demo_folders; mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml'" || true
+ adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+ sleep 15
+ python3 nav.py 1 || true
+ sleep 4
+ adb exec-out screencap -p > screenshots/tab-1-excluded.png || true
+ SHEOF
 
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disk-size: 2048M
-          emulator-boot-timeout: 180
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072
-          disable-animations: true
-          script: bash demo.sh 2>&1 | tee demo.log
+ - uses: reactivecircus/android-emulator-runner@v2
+ with:
+ api-level: 33
+ target: google_apis
+ arch: x86_64
+ profile: pixel_5
+ disk-size: 2048M
+ emulator-boot-timeout: 180
+ emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072
+ disable-animations: true
+ script: bash demo.sh 2>&1 | tee demo.log
 
-      - name: Show demo log tail
-        if: always()
-        run: |
-          echo "===DEMOLOG-BEGIN"
-          tail -n 150 demo.log || echo NO_DEMO_LOG
-          echo "===DEMOLOG-END"
-          ls -l screenshots 2>/dev/null | tail -30 || echo NO_SHOTS_DIR
-          {
-            echo "### Folders demo log"
-            echo '```'
-            tail -n 60 folders-demo.log 2>/dev/null || echo NO_FOLDERS_LOG
-            echo '```'
-            echo "### screenshots dir"
-            echo '```'
-            ls -l screenshots 2>/dev/null | tail -40 || echo NO_SHOTS_DIR
-            echo '```'
-          } >> $GITHUB_STEP_SUMMARY || true
+ - name: Show demo log tail
+ if: always()
+ run: |
+ echo "===DEMOLOG-BEGIN"
+ tail -n 150 demo.log || echo NO_DEMO_LOG
+ echo "===DEMOLOG-END"
+ ls -l screenshots 2>/dev/null | tail -30 || echo NO_SHOTS_DIR
+ {
+ echo "### Folders demo log"
+ echo '```'
+ tail -n 60 folders-demo.log 2>/dev/null || echo NO_FOLDERS_LOG
+ echo '```'
+ echo "### screenshots dir"
+ echo '```'
+ ls -l screenshots 2>/dev/null | tail -40 || echo NO_SHOTS_DIR
+ echo '```'
+ } >> $GITHUB_STEP_SUMMARY || true
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Pro-demo-video
-          path: |
-            demo.mp4
-            folders.mp4
-            last.png
-            last.xml
-            screenshots/
-            logcat.txt
-            crossfade-report.json
-            online-report.json
-            folders-demo.log
-            crossfade-log.txt
-            functional-report.json
-            last-smoke-ui.xml
+ - uses: actions/upload-artifact@v4
+ if: always()
+ with:
+ name: Pro-demo-video
+ path: |
+ demo.mp4
+ folders.mp4
+ last.png
+ last.xml
+ screenshots/
+ logcat.txt
+ crossfade-report.json
+ online-report.json
+ folders-demo.log
+ crossfade-log.txt
+ functional-report.json
+ last-smoke-ui.xml
 
-      - name: Publish screenshots to private branch
-        if: always()
-        run: |
-          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
-          cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
+ - name: Publish screenshots to private branch
+ if: always()
+ run: |
+ mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
+ cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
 # rerun 1796095033
 
-  shots:
-    needs: build
-    if: contains(github.event.head_commit.message, '[shots]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 75
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: YouSaKinG-Pro-debug
-          path: apk
-      - name: Free emulator disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
-          df -h /
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Write shots script
-        run: |
-          cat > shots.py <<'PYEOF'
-          import subprocess, re, time, os, xml.etree.ElementTree as ET
-          os.makedirs("screenshots", exist_ok=True)
-          def sh(*a):
-              return subprocess.run(a, capture_output=True, text=True)
-          PKG = "com.yousaking.pro.debug"
-          def focus_line():
-              r = sh("adb","shell","dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
-              return (r.stdout or "").strip().replace("\n", " ")[:160]
-          def ensure_app(tag):
-              for _ in range(4):
-                  fl = focus_line()
-                  if PKG in fl:
-                      return True
-                  print("FOCUS_OTHER", tag, fl)
-                  if (fl == "") or ("launcher" in fl) or ("documentsui" in fl):
-                      sh("adb","shell","am","start","-n",PKG+"/com.yousaking.pro.MainActivity")
-                  else:
-                      sh("adb","shell","input","keyevent","KEYCODE_BACK")
-                  time.sleep(3)
-              print("FOCUS_STUCK", tag)
-              return False
-          def wake():
-              sh("adb","shell","input","keyevent","KEYCODE_WAKEUP")
-          def raw_dump():
-              for _ in range(4):
-                  wake()
-                  r = sh("adb","exec-out","uiautomator","dump","/dev/tty").stdout
-                  if "<?xml" in r:
-                      return r[r.index("<?xml"):r.rindex(">")+1]
-                  time.sleep(2)
-              return ""
-          def nodes(xml):
-              try:
-                  root = ET.fromstring(xml)
-              except Exception:
-                  return []
-              out = []
-              for n in root.iter("node"):
-                  m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", n.get("bounds") or "")
-                  if not m:
-                      continue
-                  x1,y1,x2,y2 = map(int, m.groups())
-                  out.append(dict(t=(n.get("text") or "").strip(), d=(n.get("content-desc") or "").strip(),
-                                  c=n.get("clickable") == "true", cls=(n.get("class") or "").split(".")[-1],
-                                  x1=x1,y1=y1,x2=x2,y2=y2))
-              return out
-          def tap(n):
-              sh("adb","shell","input","tap",str((n["x1"]+n["x2"])//2),str((n["y1"]+n["y2"])//2))
-          def is_anr(ns):
-              return any(n["t"] in ("Wait", "\u0627\u0646\u062a\u0638\u0627\u0631", "Close app", "\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u062a\u0637\u0628\u064a\u0642") for n in ns)
-          def dump():
-              for _ in range(10):
-                  ns = nodes(raw_dump())
-                  if is_anr(ns):
-                      print("ANR_DIALOG")
-                      sh("adb","shell","am","broadcast","-a","android.intent.action.CLOSE_SYSTEM_DIALOGS")
-                      hit = [n for n in ns if n["c"] and n["t"] in ("Wait", "\u0627\u0646\u062a\u0638\u0627\u0631")]
-                      if hit:
-                          tap(hit[0])
-                      time.sleep(4)
-                      continue
-                  if ns and any((n["t"] or "").startswith(("CREATE NEW FOLDER", "Can\u2019t use this folder", "Files on ")) for n in ns):
-                      print("SYS_PICKER")
-                      sh("adb","shell","input","keyevent","KEYCODE_BACK")
-                      time.sleep(2)
-                      continue
-                  if ns:
-                      return ns
-                  time.sleep(2)
-              return []
-          def measure(ns, tag):
-              print("===MEASURE-BEGIN", tag)
-              for n in sorted(ns, key=lambda z: (z["y1"], z["x1"])):
-                  lab = (n["t"] or n["d"])
-                  if not lab:
-                      continue
-                  w = (n["x2"]-n["x1"])/2.0; h = (n["y2"]-n["y1"])/2.0
-                  print("M|%s|%s|%s|%gx%g|%.1f,%.1f" % (tag, lab[:36], n["cls"], w, h, n["x1"]/2.0, n["y1"]/2.0))
-              print("===MEASURE-END", tag)
-          def shoot(name):
-              png = "screenshots/%s.png" % name
-              data = b""
-              for _ in range(4):
-                  wake()
-                  data = subprocess.run(["adb","exec-out","screencap","-p"], capture_output=True).stdout
-                  if len(data) > 5000:
-                      break
-                  time.sleep(3)
-              open(png, "wb").write(data)
-              ns = dump()
-              open("screenshots/%s.xml" % name, "w").write("\n".join(
-                  "%s|%s|%s|%d,%d,%d,%d" % (n["t"], n["d"], n["cls"], n["x1"], n["y1"], n["x2"], n["y2"]) for n in ns))
-              print("SHOT", name, "png", len(data), "nodes", len(ns))
-              if len(data) < 5000:
-                  print("EMPTY_SHOT", name)
-              measure(ns, name)
-          def wait_ui(labels, secs):
-              end = time.time() + secs
-              while time.time() < end:
-                  ns = dump()
-                  if any(n["t"] in labels or n["d"] in labels for n in ns):
-                      return True
-                  time.sleep(3)
-              return False
-          def set_lang(labels, want):
-              for _ in range(5):
-                  ensure_app("lang")
-                  ns = dump()
-                  hdr = [n for n in ns if n["c"] and n["y2"] < 420]
-                  if not hdr:
-                      time.sleep(2)
-                      continue
-                  tap(max(hdr, key=lambda z: z["x1"]))
-                  time.sleep(4)
-                  if wait_ui([want], 25):
-                      print("LANG_OK", want)
-                      return True
-                  print("LANG_RETRY", want)
-              print("LANG_FAILED", want)
-              return False
-          AR = ["\u0627\u0644\u0645\u0634\u063a\u0644", "\u0627\u0644\u0645\u0643\u062a\u0628\u0629", "\u0627\u0644\u0635\u0648\u062a", "\u0623\u0648\u0646\u0644\u0627\u064a\u0646", "\u0627\u0644\u0645\u0638\u0647\u0631"]
-          EN = ["Player", "Library", "Sound", "Online", "Appearance"]
-          def pass_tabs(labels, prefix):
-              for i, lab in enumerate(labels):
-                  ensure_app("pre-%d" % i)
-                  ns = dump()
-                  hits = [n for n in ns if n["t"] == lab or n["d"] == lab]
-                  if not hits:
-                      time.sleep(2)
-                      ns = dump()
-                      hits = [n for n in ns if n["t"] == lab or n["d"] == lab]
-                  if hits:
-                      tap(sorted(hits, key=lambda z: -z["y1"])[0])
-                      time.sleep(3)
-                      ensure_app("post-%d" % i)
-                      ns = dump()
-                      if not any(n["t"] == lab or n["d"] == lab for n in ns):
-                          print("NAV_LOST", lab)
-                  else:
-                      print("NAV_MISS", lab)
-                  shoot("%s-%d" % (prefix, i))
-          def dismiss_welcome():
-              for _ in range(30):
-                  ns = dump()
-                  w = [n for n in ns if n["t"] in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start") or n["d"] in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start")]
-                  if w:
-                      tap(w[0]); time.sleep(2); print("WELCOME_DISMISSED"); return
-                  if any(n["t"] in AR or n["d"] in AR for n in ns):
-                      return
-                  time.sleep(3)
-          dismiss_welcome()
-          print("WAIT_UI", wait_ui(AR, 180))
-          ensure_app("start")
-          pass_tabs(AR, "tab")
-          # dialogs: the customize sheet and its custom-colour picker (never captured before)
-          ns = dump()
-          ap = [n for n in ns if n["t"] == AR[4] or n["d"] == AR[4]]
-          if ap:
-              tap(sorted(ap, key=lambda z: -z["y1"])[0]); time.sleep(3)
-              ns = dump()
-              row = [n for n in ns if "\u062a\u062e\u0635\u064a\u0635" in (n["t"] or "") or "Customize" in (n["t"] or "")]
-              if row:
-                  tap(row[0]); time.sleep(3)
-                  shoot("dialog-customize")
-                  ns2 = dump()
-                  cs = [n for n in ns2 if (n["t"] or "").strip() in ("\u0645\u062e\u0635\u0635", "Custom")]
-                  if cs:
-                      tap(cs[0]); time.sleep(3)
-                      shoot("dialog-custom")
-                      sh("adb","shell","input","keyevent","4"); time.sleep(1)
-                  sh("adb","shell","input","keyevent","4"); time.sleep(2)
-              else:
-                  print("DIALOG_ROW_MISS", [n["t"] for n in ns if n["t"]][:25])
-          else:
-              print("DIALOG_NAV_MISS")
-          # Arabic radio + Quran library shots so they can be compared with the main 5.3.3 renders
-          ns = dump()
-          on = [n for n in ns if n["t"] == "\u0623\u0648\u0646\u0644\u0627\u064a\u0646" or n["d"] == "\u0623\u0648\u0646\u0644\u0627\u064a\u0646"]
-          if on:
-              tap(sorted(on, key=lambda z: -z["y1"])[0]); time.sleep(3)
-              ns = dump()
-              r = [n for n in ns if n["t"] in ("\u0631\u0627\u062f\u064a\u0648", "Radio") or n["d"] in ("\u0631\u0627\u062f\u064a\u0648", "Radio")]
-              if r:
-                  tap(r[0]); time.sleep(4); shoot("radio-ar")
-                  # v2.34: the new kids category, opened, so its icon and rows can be compared with main 5.3.5
-                  k = [n for n in dump() if n["t"] == "\u0623\u0637\u0641\u0627\u0644" or n["d"] == "\u0623\u0637\u0641\u0627\u0644"]
-                  if k:
-                      tap(k[0]); time.sleep(4); shoot("radio-kids-ar")
-                      k2 = [n for n in dump() if n["t"] == "\u0623\u0637\u0641\u0627\u0644" or n["d"] == "\u0623\u0637\u0641\u0627\u0644"]
-                      if k2:
-                          tap(k2[0]); time.sleep(3)
-                  q = [n for n in dump() if n["t"] in ("\u0642\u0631\u0622\u0646", "Quran") or n["d"] in ("\u0642\u0631\u0622\u0646", "Quran")]
-                  if q:
-                      tap(q[0]); time.sleep(4); shoot("radio-ar-quran")
-              lb = [n for n in ns if n["t"] in ("\u0645\u0643\u062a\u0628\u0629", "Library") or n["d"] in ("\u0645\u0643\u062a\u0628\u0629", "Library")]
-              if lb:
-                  tap(lb[0]); time.sleep(5); shoot("qlib-ar")
-          if set_lang(AR, "Player"):
-              pass_tabs(EN, "tab-en")
-          sh("adb","shell","am","force-stop","com.yousaking.pro.debug")
-          print("DONE")
-          PYEOF
-      - name: Write theme shots script
-        run: |
-          cat > theme_shots.py <<'PYEOF'
-          import subprocess, re, time, os, xml.etree.ElementTree as ET
-          os.makedirs("screenshots", exist_ok=True)
-          PKG = "com.yousaking.pro.debug"
-          # percent-encoded Arabic query (single word): albumaty answers it with 12 singers + 20 songs
-          Q = "%D8%B9%D9%85%D8%B1%D9%88"
+ shots:
+ needs: build
+ if: contains(github.event.head_commit.message, '[shots]')
+ runs-on: ubuntu-24.04
+ timeout-minutes: 75
+ steps:
+ - uses: actions/download-artifact@v4
+ with:
+ name: YouSaKinG-Pro-debug
+ path: apk
+ - name: Free emulator disk space
+ run: |
+ sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+ df -h /
+ - name: Enable KVM
+ run: |
+ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+ sudo udevadm control --reload-rules
+ sudo udevadm trigger --name-match=kvm
+ - name: Write shots script
+ run: |
+ cat > shots.py <<'PYEOF'
+ import subprocess, re, time, os, xml.etree.ElementTree as ET
+ os.makedirs("screenshots", exist_ok=True)
+ def sh(*a):
+ return subprocess.run(a, capture_output=True, text=True)
+ PKG = "com.yousaking.pro.debug"
+ def focus_line():
+ r = sh("adb","shell","dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
+ return (r.stdout or "").strip().replace("\n", " ")[:160]
+ def ensure_app(tag):
+ for _ in range(4):
+ fl = focus_line()
+ if PKG in fl:
+ return True
+ print("FOCUS_OTHER", tag, fl)
+ if (fl == "") or ("launcher" in fl) or ("documentsui" in fl):
+ sh("adb","shell","am","start","-n",PKG+"/com.yousaking.pro.MainActivity")
+ else:
+ sh("adb","shell","input","keyevent","KEYCODE_BACK")
+ time.sleep(3)
+ print("FOCUS_STUCK", tag)
+ return False
+ def wake():
+ sh("adb","shell","input","keyevent","KEYCODE_WAKEUP")
+ def raw_dump():
+ for _ in range(4):
+ wake()
+ r = sh("adb","exec-out","uiautomator","dump","/dev/tty").stdout
+ if " ")+1]
+ time.sleep(2)
+ return ""
+ def nodes(xml):
+ try:
+ root = ET.fromstring(xml)
+ except Exception:
+ return []
+ out = []
+ for n in root.iter("node"):
+ m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", n.get("bounds") or "")
+ if not m:
+ continue
+ x1,y1,x2,y2 = map(int, m.groups())
+ out.append(dict(t=(n.get("text") or "").strip(), d=(n.get("content-desc") or "").strip(),
+ c=n.get("clickable") == "true", cls=(n.get("class") or "").split(".")[-1],
+ x1=x1,y1=y1,x2=x2,y2=y2))
+ return out
+ def tap(n):
+ sh("adb","shell","input","tap",str((n["x1"]+n["x2"])//2),str((n["y1"]+n["y2"])//2))
+ def is_anr(ns):
+ return any(n["t"] in ("Wait", "\u0627\u0646\u062a\u0638\u0627\u0631", "Close app", "\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u062a\u0637\u0628\u064a\u0642") for n in ns)
+ def dump():
+ for _ in range(10):
+ ns = nodes(raw_dump())
+ if is_anr(ns):
+ print("ANR_DIALOG")
+ sh("adb","shell","am","broadcast","-a","android.intent.action.CLOSE_SYSTEM_DIALOGS")
+ hit = [n for n in ns if n["c"] and n["t"] in ("Wait", "\u0627\u0646\u062a\u0638\u0627\u0631")]
+ if hit:
+ tap(hit[0])
+ time.sleep(4)
+ continue
+ if ns and any((n["t"] or "").startswith(("CREATE NEW FOLDER", "Can\u2019t use this folder", "Files on ")) for n in ns):
+ print("SYS_PICKER")
+ sh("adb","shell","input","keyevent","KEYCODE_BACK")
+ time.sleep(2)
+ continue
+ if ns:
+ return ns
+ time.sleep(2)
+ return []
+ def measure(ns, tag):
+ print("===MEASURE-BEGIN", tag)
+ for n in sorted(ns, key=lambda z: (z["y1"], z["x1"])):
+ lab = (n["t"] or n["d"])
+ if not lab:
+ continue
+ w = (n["x2"]-n["x1"])/2.0; h = (n["y2"]-n["y1"])/2.0
+ print("M|%s|%s|%s|%gx%g|%.1f,%.1f" % (tag, lab[:36], n["cls"], w, h, n["x1"]/2.0, n["y1"]/2.0))
+ print("===MEASURE-END", tag)
+ def shoot(name):
+ png = "screenshots/%s.png" % name
+ data = b""
+ for _ in range(4):
+ wake()
+ data = subprocess.run(["adb","exec-out","screencap","-p"], capture_output=True).stdout
+ if len(data) > 5000:
+ break
+ time.sleep(3)
+ open(png, "wb").write(data)
+ ns = dump()
+ open("screenshots/%s.xml" % name, "w").write("\n".join(
+ "%s|%s|%s|%d,%d,%d,%d" % (n["t"], n["d"], n["cls"], n["x1"], n["y1"], n["x2"], n["y2"]) for n in ns))
+ print("SHOT", name, "png", len(data), "nodes", len(ns))
+ if len(data) < 5000:
+ print("EMPTY_SHOT", name)
+ measure(ns, name)
+ def wait_ui(labels, secs):
+ end = time.time() + secs
+ while time.time() < end:
+ ns = dump()
+ if any(n["t"] in labels or n["d"] in labels for n in ns):
+ return True
+ time.sleep(3)
+ return False
+ def set_lang(labels, want):
+ for _ in range(5):
+ ensure_app("lang")
+ ns = dump()
+ hdr = [n for n in ns if n["c"] and n["y2"] < 420]
+ if not hdr:
+ time.sleep(2)
+ continue
+ tap(max(hdr, key=lambda z: z["x1"]))
+ time.sleep(4)
+ if wait_ui([want], 25):
+ print("LANG_OK", want)
+ return True
+ print("LANG_RETRY", want)
+ print("LANG_FAILED", want)
+ return False
+ AR = ["\u0627\u0644\u0645\u0634\u063a\u0644", "\u0627\u0644\u0645\u0643\u062a\u0628\u0629", "\u0627\u0644\u0635\u0648\u062a", "\u0623\u0648\u0646\u0644\u0627\u064a\u0646", "\u0627\u0644\u0645\u0638\u0647\u0631"]
+ EN = ["Player", "Library", "Sound", "Online", "Appearance"]
+ def pass_tabs(labels, prefix):
+ for i, lab in enumerate(labels):
+ ensure_app("pre-%d" % i)
+ ns = dump()
+ hits = [n for n in ns if n["t"] == lab or n["d"] == lab]
+ if not hits:
+ time.sleep(2)
+ ns = dump()
+ hits = [n for n in ns if n["t"] == lab or n["d"] == lab]
+ if hits:
+ tap(sorted(hits, key=lambda z: -z["y1"])[0])
+ time.sleep(3)
+ ensure_app("post-%d" % i)
+ ns = dump()
+ if not any(n["t"] == lab or n["d"] == lab for n in ns):
+ print("NAV_LOST", lab)
+ else:
+ print("NAV_MISS", lab)
+ shoot("%s-%d" % (prefix, i))
+ def dismiss_welcome():
+ for _ in range(30):
+ ns = dump()
+ w = [n for n in ns if n["t"] in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start") or n["d"] in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start")]
+ if w:
+ tap(w[0]); time.sleep(2); print("WELCOME_DISMISSED"); return
+ if any(n["t"] in AR or n["d"] in AR for n in ns):
+ return
+ time.sleep(3)
+ dismiss_welcome()
+ print("WAIT_UI", wait_ui(AR, 180))
+ ensure_app("start")
+ pass_tabs(AR, "tab")
+ # dialogs: the customize sheet and its custom-colour picker (never captured before)
+ ns = dump()
+ ap = [n for n in ns if n["t"] == AR[4] or n["d"] == AR[4]]
+ if ap:
+ tap(sorted(ap, key=lambda z: -z["y1"])[0]); time.sleep(3)
+ ns = dump()
+ row = [n for n in ns if "\u062a\u062e\u0635\u064a\u0635" in (n["t"] or "") or "Customize" in (n["t"] or "")]
+ if row:
+ tap(row[0]); time.sleep(3)
+ shoot("dialog-customize")
+ ns2 = dump()
+ cs = [n for n in ns2 if (n["t"] or "").strip() in ("\u0645\u062e\u0635\u0635", "Custom")]
+ if cs:
+ tap(cs[0]); time.sleep(3)
+ shoot("dialog-custom")
+ sh("adb","shell","input","keyevent","4"); time.sleep(1)
+ sh("adb","shell","input","keyevent","4"); time.sleep(2)
+ else:
+ print("DIALOG_ROW_MISS", [n["t"] for n in ns if n["t"]][:25])
+ else:
+ print("DIALOG_NAV_MISS")
+ # Arabic radio + Quran library shots so they can be compared with the main 5.3.3 renders
+ ns = dump()
+ on = [n for n in ns if n["t"] == "\u0623\u0648\u0646\u0644\u0627\u064a\u0646" or n["d"] == "\u0623\u0648\u0646\u0644\u0627\u064a\u0646"]
+ if on:
+ tap(sorted(on, key=lambda z: -z["y1"])[0]); time.sleep(3)
+ ns = dump()
+ r = [n for n in ns if n["t"] in ("\u0631\u0627\u062f\u064a\u0648", "Radio") or n["d"] in ("\u0631\u0627\u062f\u064a\u0648", "Radio")]
+ if r:
+ tap(r[0]); time.sleep(4); shoot("radio-ar")
+ # v2.34: the new kids category, opened, so its icon and rows can be compared with main 5.3.5
+ k = [n for n in dump() if n["t"] == "\u0623\u0637\u0641\u0627\u0644" or n["d"] == "\u0623\u0637\u0641\u0627\u0644"]
+ if k:
+ tap(k[0]); time.sleep(4); shoot("radio-kids-ar")
+ k2 = [n for n in dump() if n["t"] == "\u0623\u0637\u0641\u0627\u0644" or n["d"] == "\u0623\u0637\u0641\u0627\u0644"]
+ if k2:
+ tap(k2[0]); time.sleep(3)
+ q = [n for n in dump() if n["t"] in ("\u0642\u0631\u0622\u0646", "Quran") or n["d"] in ("\u0642\u0631\u0622\u0646", "Quran")]
+ if q:
+ tap(q[0]); time.sleep(4); shoot("radio-ar-quran")
+ lb = [n for n in ns if n["t"] in ("\u0645\u0643\u062a\u0628\u0629", "Library") or n["d"] in ("\u0645\u0643\u062a\u0628\u0629", "Library")]
+ if lb:
+ tap(lb[0]); time.sleep(5); shoot("qlib-ar")
+ if set_lang(AR, "Player"):
+ pass_tabs(EN, "tab-en")
+ sh("adb","shell","am","force-stop","com.yousaking.pro.debug")
+ print("DONE")
+ PYEOF
+ - name: Write theme shots script
+ run: |
+ cat > theme_shots.py <<'PYEOF'
+ import subprocess, re, time, os, xml.etree.ElementTree as ET
+ os.makedirs("screenshots", exist_ok=True)
+ PKG = "com.yousaking.pro.debug"
+ # percent-encoded Arabic query (single word): albumaty answers it with 12 singers + 20 songs
+ Q = "%D8%B9%D9%85%D8%B1%D9%88"
 
-          def sh(*a):
-              return subprocess.run(a, capture_output=True, text=True)
+ def sh(*a):
+ return subprocess.run(a, capture_output=True, text=True)
 
-          def focus_line():
-              r = sh("adb","shell","dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
-              return (r.stdout or "").strip().replace("\n", " ")[:160]
+ def focus_line():
+ r = sh("adb","shell","dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
+ return (r.stdout or "").strip().replace("\n", " ")[:160]
 
-          def ensure_app(tag):
-              for _ in range(4):
-                  fl = focus_line()
-                  if PKG in fl:
-                      return True
-                  print("FOCUS_OTHER", tag, fl)
-                  if (fl == "") or ("launcher" in fl) or ("documentsui" in fl):
-                      sh("adb","shell","am","start","-n",PKG+"/com.yousaking.pro.MainActivity")
-                  else:
-                      sh("adb","shell","input","keyevent","KEYCODE_BACK")
-                  time.sleep(3)
-              print("FOCUS_STUCK", tag)
-              return False
+ def ensure_app(tag):
+ for _ in range(4):
+ fl = focus_line()
+ if PKG in fl:
+ return True
+ print("FOCUS_OTHER", tag, fl)
+ if (fl == "") or ("launcher" in fl) or ("documentsui" in fl):
+ sh("adb","shell","am","start","-n",PKG+"/com.yousaking.pro.MainActivity")
+ else:
+ sh("adb","shell","input","keyevent","KEYCODE_BACK")
+ time.sleep(3)
+ print("FOCUS_STUCK", tag)
+ return False
 
-          def wake():
-              sh("adb","shell","input","keyevent","KEYCODE_WAKEUP")
+ def wake():
+ sh("adb","shell","input","keyevent","KEYCODE_WAKEUP")
 
-          def raw_dump():
-              for _ in range(4):
-                  wake()
-                  r = sh("adb","exec-out","uiautomator","dump","/dev/tty").stdout
-                  if "<?xml" in r:
-                      return r[r.index("<?xml"):r.rindex(">")+1]
-                  time.sleep(2)
-              return ""
+ def raw_dump():
+ for _ in range(4):
+ wake()
+ r = sh("adb","exec-out","uiautomator","dump","/dev/tty").stdout
+ if " ")+1]
+ time.sleep(2)
+ return ""
 
-          def nodes(xml):
-              try:
-                  root = ET.fromstring(xml)
-              except Exception:
-                  return []
-              out = []
-              for n in root.iter("node"):
-                  m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", n.get("bounds") or "")
-                  if not m:
-                      continue
-                  x1, y1, x2, y2 = map(int, m.groups())
-                  out.append(dict(t=(n.get("text") or "").strip(), d=(n.get("content-desc") or "").strip(),
-                                  c=n.get("clickable") == "true", cls=(n.get("class") or "").split(".")[-1],
-                                  x1=x1, y1=y1, x2=x2, y2=y2))
-              return out
+ def nodes(xml):
+ try:
+ root = ET.fromstring(xml)
+ except Exception:
+ return []
+ out = []
+ for n in root.iter("node"):
+ m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", n.get("bounds") or "")
+ if not m:
+ continue
+ x1, y1, x2, y2 = map(int, m.groups())
+ out.append(dict(t=(n.get("text") or "").strip(), d=(n.get("content-desc") or "").strip(),
+ c=n.get("clickable") == "true", cls=(n.get("class") or "").split(".")[-1],
+ x1=x1, y1=y1, x2=x2, y2=y2))
+ return out
 
-          ANR = ("Wait", "\u0627\u0646\u062a\u0638\u0627\u0631", "Close app", "\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u062a\u0637\u0628\u064a\u0642")
+ ANR = ("Wait", "\u0627\u0646\u062a\u0638\u0627\u0631", "Close app", "\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u062a\u0637\u0628\u064a\u0642")
 
-          def dump():
-              for _ in range(10):
-                  ns = nodes(raw_dump())
-                  hit = [n for n in ns if n["t"] in ANR]
-                  if hit:
-                      print("ANR_DIALOG")
-                      sh("adb", "shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
-                      tap(hit[0])
-                      time.sleep(4)
-                      continue
-                  if ns and any((n["t"] or "").startswith(("CREATE NEW FOLDER", "Can\u2019t use this folder", "Files on ")) for n in ns):
-                      print("SYS_PICKER")
-                      sh("adb","shell","input","keyevent","KEYCODE_BACK")
-                      time.sleep(2)
-                      continue
-                  if ns:
-                      return ns
-                  time.sleep(2)
-              return []
+ def dump():
+ for _ in range(10):
+ ns = nodes(raw_dump())
+ hit = [n for n in ns if n["t"] in ANR]
+ if hit:
+ print("ANR_DIALOG")
+ sh("adb", "shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
+ tap(hit[0])
+ time.sleep(4)
+ continue
+ if ns and any((n["t"] or "").startswith(("CREATE NEW FOLDER", "Can\u2019t use this folder", "Files on ")) for n in ns):
+ print("SYS_PICKER")
+ sh("adb","shell","input","keyevent","KEYCODE_BACK")
+ time.sleep(2)
+ continue
+ if ns:
+ return ns
+ time.sleep(2)
+ return []
 
-          def tap(n):
-              sh("adb", "shell", "input", "tap", str((n["x1"] + n["x2"]) // 2), str((n["y1"] + n["y2"]) // 2))
+ def tap(n):
+ sh("adb", "shell", "input", "tap", str((n["x1"] + n["x2"]) // 2), str((n["y1"] + n["y2"]) // 2))
 
-          def find(ns, labels):
-              for n in ns:
-                  for v in (n["t"], n["d"]):
-                      if v and v in labels:
-                          return n
-              return None
+ def find(ns, labels):
+ for n in ns:
+ for v in (n["t"], n["d"]):
+ if v and v in labels:
+ return n
+ return None
 
-          def by_desc(ns, desc):
-              return sorted([n for n in ns if n["d"] == desc], key=lambda z: z["y1"])
+ def by_desc(ns, desc):
+ return sorted([n for n in ns if n["d"] == desc], key=lambda z: z["y1"])
 
-          def texts(ns):
-              return [n["t"] for n in ns if n["t"] and n["cls"] in ("TextView", "EditText")][:14]
+ def texts(ns):
+ return [n["t"] for n in ns if n["t"] and n["cls"] in ("TextView", "EditText")][:14]
 
-          def shot(name):
-              data = b""
-              for _ in range(4):
-                  wake()
-                  data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
-                  if len(data) > 5000:
-                      break
-                  time.sleep(3)
-              open("screenshots/%s.png" % name, "wb").write(data)
-              ns = dump()
-              open("screenshots/%s.xml" % name, "w").write("\n".join(
-                  "%s|%s|%s|%d,%d,%d,%d" % (n["t"], n["d"], n["cls"], n["x1"], n["y1"], n["x2"], n["y2"]) for n in ns))
-              print("SHOT", name, "png", len(data), "nodes", len(ns))
-              return ns
+ def shot(name):
+ data = b""
+ for _ in range(4):
+ wake()
+ data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+ if len(data) > 5000:
+ break
+ time.sleep(3)
+ open("screenshots/%s.png" % name, "wb").write(data)
+ ns = dump()
+ open("screenshots/%s.xml" % name, "w").write("\n".join(
+ "%s|%s|%s|%d,%d,%d,%d" % (n["t"], n["d"], n["cls"], n["x1"], n["y1"], n["x2"], n["y2"]) for n in ns))
+ print("SHOT", name, "png", len(data), "nodes", len(ns))
+ return ns
 
-          NAV = {"appearance": ("Appearance", "\u0627\u0644\u0645\u0638\u0647\u0631"),
-                 "online": ("Online", "\u0623\u0648\u0646\u0644\u0627\u064a\u0646"),
-                 "songs": ("Songs", "\u0623\u063a\u0627\u0646\u064a")}
-          FAV = ("My favourites", "\u0627\u0644\u0645\u0641\u0636\u0644\u0629")
-          HEART_SING = "Favourite singer"
-          HEART_SONG = "Favourite song"
-          REMOVE = "Remove from favourites"
+ NAV = {"appearance": ("Appearance", "\u0627\u0644\u0645\u0638\u0647\u0631"),
+ "online": ("Online", "\u0623\u0648\u0646\u0644\u0627\u064a\u0646"),
+ "songs": ("Songs", "\u0623\u063a\u0627\u0646\u064a")}
+ FAV = ("My favourites", "\u0627\u0644\u0645\u0641\u0636\u0644\u0629")
+ HEART_SING = "Favourite singer"
+ HEART_SONG = "Favourite song"
+ REMOVE = "Remove from favourites"
 
-          def launch(q=None):
-              for attempt in range(3):
-                  sh("adb", "shell", "am", "force-stop", PKG)
-                  sh("adb", "logcat", "-c")
-                  time.sleep(1)
-                  args = ["adb", "shell", "am", "start", "-n", PKG + "/com.yousaking.pro.MainActivity"]
-                  if q:
-                      args += ["--es", "ykq", q]
-                  r = sh(*args)
-                  if q:
-                      print("AM_OUT", (r.stdout or "").strip().replace("\n", " ")[:120], (r.stderr or "").strip()[:120])
-                  for _ in range(8):
-                      time.sleep(3)
-                      ensure_app("launch")
-                      ns = dump()
-                      wel = [n for n in ns if n["t"] in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start") or n["d"] in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start")]
-                      if wel:
-                          tap(wel[0]); time.sleep(2)
-                          print("WELCOME_DISMISSED")
-                          ns = dump()
-                      if any(n["t"] in NAV["appearance"] or n["d"] in NAV["appearance"] for n in ns):
-                          print("APP_UP", attempt, "q" if q else "")
-                          return True
-              print("APP_DOWN")
-              return False
+ def launch(q=None):
+ for attempt in range(3):
+ sh("adb", "shell", "am", "force-stop", PKG)
+ sh("adb", "logcat", "-c")
+ time.sleep(1)
+ args = ["adb", "shell", "am", "start", "-n", PKG + "/com.yousaking.pro.MainActivity"]
+ if q:
+ args += ["--es", "ykq", q]
+ r = sh(*args)
+ if q:
+ print("AM_OUT", (r.stdout or "").strip().replace("\n", " ")[:120], (r.stderr or "").strip()[:120])
+ for _ in range(8):
+ time.sleep(3)
+ ensure_app("launch")
+ ns = dump()
+ wel = [n for n in ns if n["t"] in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start") or n["d"] in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start")]
+ if wel:
+ tap(wel[0]); time.sleep(2)
+ print("WELCOME_DISMISSED")
+ ns = dump()
+ if any(n["t"] in NAV["appearance"] or n["d"] in NAV["appearance"] for n in ns):
+ print("APP_UP", attempt, "q" if q else "")
+ return True
+ print("APP_DOWN")
+ return False
 
-          def goto_nav(key):
-              labels = NAV[key]
-              for _ in range(6):
-                  ns = dump()
-                  cand = [n for n in ns if n["t"] in labels or n["d"] in labels]
-                  if cand:
-                      tap(sorted(cand, key=lambda z: -z["y1"])[0])
-                      time.sleep(3)
-                      return True
-                  time.sleep(2)
-              print("NAV_MISS", key)
-              return False
+ def goto_nav(key):
+ labels = NAV[key]
+ for _ in range(6):
+ ns = dump()
+ cand = [n for n in ns if n["t"] in labels or n["d"] in labels]
+ if cand:
+ tap(sorted(cand, key=lambda z: -z["y1"])[0])
+ time.sleep(3)
+ return True
+ time.sleep(2)
+ print("NAV_MISS", key)
+ return False
 
-          def online_tab():
-              if not goto_nav("online"):
-                  return False
-              ns = dump()
-              if not find(ns, set(FAV)):
-                  n = find(ns, set(NAV["songs"]))
-                  if n:
-                      tap(n)
-                      time.sleep(3)
-              return True
+ def online_tab():
+ if not goto_nav("online"):
+ return False
+ ns = dump()
+ if not find(ns, set(FAV)):
+ n = find(ns, set(NAV["songs"]))
+ if n:
+ tap(n)
+ time.sleep(3)
+ return True
 
-          def open_fav():
-              ns = dump()
-              n = find(ns, set(FAV))
-              if not n:
-                  print("FAV_MISS")
-                  return False
-              tap(n)
-              time.sleep(2)
-              return True
+ def open_fav():
+ ns = dump()
+ n = find(ns, set(FAV))
+ if not n:
+ print("FAV_MISS")
+ return False
+ tap(n)
+ time.sleep(2)
+ return True
 
-          def rows(ns):
-              r = [(n["d"], n["y1"]) for n in by_desc(ns, REMOVE)]
-              print("SECTION_HEARTS", r)
-              return r
+ def rows(ns):
+ r = [(n["d"], n["y1"]) for n in by_desc(ns, REMOVE)]
+ print("SECTION_HEARTS", r)
+ return r
 
-          def ykq_log():
-              r = sh("adb", "logcat", "-d", "-s", "YKQ")
-              for line in (r.stdout or "").splitlines():
-                  if "YKQ" in line:
-                      print("LOGCAT", line.strip()[:160])
+ def ykq_log():
+ r = sh("adb", "logcat", "-d", "-s", "YKQ")
+ for line in (r.stdout or "").splitlines():
+ if "YKQ" in line:
+ print("LOGCAT", line.strip()[:160])
 
-          def wait_hearts(secs=24):
-              for i in range(secs // 4):
-                  ns = dump()
-                  hs, hg = by_desc(ns, HEART_SING), by_desc(ns, HEART_SONG)
-                  if hs or hg:
-                      return ns, hs, hg
-                  time.sleep(4)
-              return dump(), [], []
+ def wait_hearts(secs=24):
+ for i in range(secs // 4):
+ ns = dump()
+ hs, hg = by_desc(ns, HEART_SING), by_desc(ns, HEART_SONG)
+ if hs or hg:
+ return ns, hs, hg
+ time.sleep(4)
+ return dump(), [], []
 
-          if launch():
-              # 1) empty favourites box, before anything is added
-              if online_tab() and open_fav():
-                  shot("fav-before")
-                  ns = dump()
-                  n = find(ns, set(FAV))
-                  if n:
-                      tap(n)
-                      time.sleep(2)
-              # 2) real Albumaty search (Arabic query handed over as a debug intent extra), tap a singer heart and a song heart
-              if launch(Q) and online_tab():
-                  time.sleep(4)
-                  ykq_log()
-                  ns, hs, hg = wait_hearts(24)
-                  if not hs and not hg:
-                      print("NO_HEARTS texts=", texts(ns))
-                      ed = [n for n in ns if n["cls"] == "EditText"]
-                      if ed:
-                          tap(ed[0]); time.sleep(1)
-                          sh("adb", "shell", "input", "text", "amr")
-                          time.sleep(1)
-                          sh("adb", "shell", "input", "keyevent", "66")
-                          ns, hs, hg = wait_hearts(24)
-                          print("FALLBACK texts=", texts(ns))
-                  print("HEARTS_FOUND singer", len(hs), "song", len(hg))
-                  if hs:
-                      tap(hs[0]); time.sleep(2)
-                  if not hg:
-                      # singers come first in the list: scroll down to reach the song rows
-                      for _ in range(3):
-                          sh("adb", "shell", "input", "swipe", "360", "1250", "360", "550", "260")
-                          time.sleep(2)
-                          ns2 = dump()
-                          hg = by_desc(ns2, HEART_SONG)
-                          print("SCROLL_HEARTS song", len(hg))
-                          if hg:
-                              break
-                  if hg:
-                      tap(hg[0]); time.sleep(2)
-                  shot("fav-heart-on")
-                  # scroll back up so the singer rows (and their hearts) are on screen again
-                  for _ in range(3):
-                      sh("adb", "shell", "input", "swipe", "360", "600", "360", "1300", "220")
-                      time.sleep(2)
-                  # 2b) v5.0 result rows carry a heart + play circle + ＋; opening a singer shows #on-artist-nav.
-                  ns = dump()
-                  hs = by_desc(ns, HEART_SING)
-                  if hs:
-                      shot("row-controls")
-                      h = hs[0]
-                      ty = (h["y1"] + h["y2"]) // 2
-                      sh("adb", "shell", "input", "tap", str(min(h["x2"] + 120, 700)), str(ty))
-                      time.sleep(5)
-                      ns2 = dump()
-                      print("SINGER_NAV_HEARTS", [(n["x1"], n["y1"], n["x2"], n["y2"]) for n in by_desc(ns2, HEART_SING)])
-                      print("SINGER_NAV_TEXTS", texts(ns2))
-                      shot("singer-nav")
-                      backn = find(ns2, {"\u0646\u062a\u0627\u0626\u062c \u0627\u0644\u0628\u062d\u062b", "Search results"})
-                      print("BACK_OK" if backn else "BACK_MISS")
-                      if backn:
-                          tap(backn); time.sleep(3)
-              # 3) both sections populated
-              if online_tab() and open_fav():
-                  rows(dump())
-                  shot("fav-open-1")
-              # 4) restart -> still there
-              if launch(Q) and online_tab() and open_fav():
-                  rows(dump())
-                  shot("fav-open-2")
-                  # 5) remove the song from inside the songs section (lower heart)
-                  r = by_desc(dump(), REMOVE)
-                  if len(r) >= 2:
-                      tap(r[-1]); time.sleep(2)
-                      rows(dump())
-                      shot("fav-open-3")
-                  else:
-                      print("REMOVE_SONG_MISS", len(r))
-              # 6) restart -> the removal persisted, the singer stays
-              if launch(Q) and online_tab() and open_fav():
-                  rows(dump())
-                  shot("fav-open-4")
-                  # 7) remove the singer too -> both sections empty again
-                  r = by_desc(dump(), REMOVE)
-                  if r:
-                      tap(r[0]); time.sleep(2)
-                      rows(dump())
-                      shot("fav-open-5")
-          # 8) player: play/pause glow, and the queue sheet pulled up by its handle/title
-          if launch():
-              ns = dump()
-              shot("player-closed")
-              # full-resolution crop of the bottom bar so thin lines can be judged
-              try:
-                  from PIL import Image
-                  im = Image.open("screenshots/player-closed.png")
-                  w, h = im.size
-                  im.crop((0, h - 150, w, h)).resize((w * 2, 300), Image.NEAREST).save("screenshots/nav-zoom.png")
-                  print("NAV_ZOOM", w, h)
-              except Exception as e:
-                  print("NAV_ZOOM_FAIL", e)
-              q = None
-              for n in ns:
-                  if n["t"] and ("Queue" in n["t"] or "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631" in n["t"]):
-                      q = n; break
-              if q:
-                  x = 360; y = q["y1"]
-                  sh("adb", "shell", "input", "swipe", str(x), str(y), str(x), str(y - 340), "400")
-                  time.sleep(2)
-                  ns2 = dump()
-                  print("SHEET_AFTER", [(n["t"], n["y1"]) for n in ns2 if n["t"] and ("Queue" in n["t"] or "\u0642\u0627\u0626\u0645\u0629" in n["t"])][:3])
-                  shot("player-open")
-              else:
-                  print("QUEUE_TITLE_MISS", texts(ns))
-          # 9) radio tab: no group open on open, then the Quran group opened
-          if launch() and goto_nav("online"):
-              ns = dump()
-              r = find(ns, {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
-              if r:
-                  tap(r); time.sleep(3)
-                  shot("radio-closed")
-                  g = find(dump(), {"\u0642\u0631\u0622\u0646", "Quran"})
-                  if g:
-                      tap(g); time.sleep(3)
-                      shot("radio-open")
-                  # 5.2 radio buttons: last 5 / favourites
-                  try:
-                      if launch() and goto_nav("online"):
-                          rr = find(dump(), {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
-                          if rr:
-                              tap(rr); time.sleep(3)
-                              shot("radio-btns")
-                              fv = find(dump(), {"\u0627\u0644\u0645\u0641\u0636\u0644\u0629"})
-                              if fv:
-                                  tap(fv); time.sleep(2)
-                                  shot("radio-fav-dlg")
-                  except Exception as _e:
-                      print("RADIO_BTN_FAIL", _e)
-                  # 5.2 radio check: every category opens alone, and the Quran sub-groups show once each
-                  for tag, names in [("cat-quran", {"\u0642\u0631\u0622\u0646", "Quran"}),
-                                     ("cat-music", {"\u0645\u0648\u0633\u064a\u0642\u0649 \u0648\u0645\u0646\u0648\u0639\u0627\u062a", "Music and variety"}),
-                                     ("cat-singers", {"\u0645\u0637\u0631\u0628\u064a\u0646", "Singers"}),
-                                     ("cat-drama", {"\u062f\u0631\u0627\u0645\u0627", "Drama"}),
-                                     ("cat-foreign", {"\u0623\u062c\u0646\u0628\u064a", "Foreign"}),
-                                     ("cat-sports", {"\u0631\u064a\u0627\u0636\u0629", "Sports"}),
-                                     ("cat-news", {"\u0623\u062e\u0628\u0627\u0631", "News"})]:
-                      if launch() and goto_nav("online"):
-                          rr = find(dump(), {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
-                          if not rr:
-                              print("RADIO_TAB_MISS", tag); continue
-                          tap(rr); time.sleep(3)
-                          gg = find(dump(), names)
-                          if not gg:
-                              for _si in range(3):
-                                  sh("adb", "shell", "input", "swipe", "360", "1250", "360", "650", "300")
-                                  time.sleep(1.5)
-                                  gg = find(dump(), names)
-                                  if gg: break
-                          if not gg:
-                              print("RADIO_GROUP_MISS", tag); continue
-                          tap(gg); time.sleep(4)
-                          shot(tag)
-                  for tag, sub in [("sub-quran-a", "\u0625\u0630\u0627\u0639\u0627\u062a \u0627\u0644\u0642\u0631\u0622\u0646"),
-                                   ("sub-quran-b", "\u0625\u0630\u0627\u0639\u0627\u062a \u0627\u0644\u0642\u0631\u0651\u0627\u0621"),
-                                   ("sub-quran-c", "\u0642\u0646\u0648\u0627\u062a \u0648\u0645\u0648\u0636\u0648\u0639\u0627\u062a")]:
-                      if launch() and goto_nav("online"):
-                          rr = find(dump(), {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
-                          if not rr:
-                              continue
-                          tap(rr); time.sleep(3)
-                          gg = find(dump(), {"\u0642\u0631\u0622\u0646", "Quran"})
-                          if not gg:
-                              continue
-                          tap(gg); time.sleep(3)
-                          ss = find(dump(), {sub})
-                          if not ss:
-                              print("SUB_MISS", tag); continue
-                          tap(ss); time.sleep(4)
-                          shot(tag)
-          # 5.3 reciter library: list with hearts, favourites button next to search
-          if launch() and goto_nav("online"):
-              lb = find(dump(), {"\u0645\u0643\u062a\u0628\u0629", "Library"})
-              if lb:
-                  tap(lb); time.sleep(3)
-                  shot("lib-list")
-                  print("LIB_DONE")
-          sh("adb", "shell", "am", "force-stop", PKG)
-          print("HEARTS_DONE")
-          PYEOF
+ if launch():
+ # 1) empty favourites box, before anything is added
+ if online_tab() and open_fav():
+ shot("fav-before")
+ ns = dump()
+ n = find(ns, set(FAV))
+ if n:
+ tap(n)
+ time.sleep(2)
+ # 2) real Albumaty search (Arabic query handed over as a debug intent extra), tap a singer heart and a song heart
+ if launch(Q) and online_tab():
+ time.sleep(4)
+ ykq_log()
+ ns, hs, hg = wait_hearts(24)
+ if not hs and not hg:
+ print("NO_HEARTS texts=", texts(ns))
+ ed = [n for n in ns if n["cls"] == "EditText"]
+ if ed:
+ tap(ed[0]); time.sleep(1)
+ sh("adb", "shell", "input", "text", "amr")
+ time.sleep(1)
+ sh("adb", "shell", "input", "keyevent", "66")
+ ns, hs, hg = wait_hearts(24)
+ print("FALLBACK texts=", texts(ns))
+ print("HEARTS_FOUND singer", len(hs), "song", len(hg))
+ if hs:
+ tap(hs[0]); time.sleep(2)
+ if not hg:
+ # singers come first in the list: scroll down to reach the song rows
+ for _ in range(3):
+ sh("adb", "shell", "input", "swipe", "360", "1250", "360", "550", "260")
+ time.sleep(2)
+ ns2 = dump()
+ hg = by_desc(ns2, HEART_SONG)
+ print("SCROLL_HEARTS song", len(hg))
+ if hg:
+ break
+ if hg:
+ tap(hg[0]); time.sleep(2)
+ shot("fav-heart-on")
+ # scroll back up so the singer rows (and their hearts) are on screen again
+ for _ in range(3):
+ sh("adb", "shell", "input", "swipe", "360", "600", "360", "1300", "220")
+ time.sleep(2)
+ # 2b) v5.0 result rows carry a heart + play circle + ＋; opening a singer shows #on-artist-nav.
+ ns = dump()
+ hs = by_desc(ns, HEART_SING)
+ if hs:
+ shot("row-controls")
+ h = hs[0]
+ ty = (h["y1"] + h["y2"]) // 2
+ sh("adb", "shell", "input", "tap", str(min(h["x2"] + 120, 700)), str(ty))
+ time.sleep(5)
+ ns2 = dump()
+ print("SINGER_NAV_HEARTS", [(n["x1"], n["y1"], n["x2"], n["y2"]) for n in by_desc(ns2, HEART_SING)])
+ print("SINGER_NAV_TEXTS", texts(ns2))
+ shot("singer-nav")
+ backn = find(ns2, {"\u0646\u062a\u0627\u0626\u062c \u0627\u0644\u0628\u062d\u062b", "Search results"})
+ print("BACK_OK" if backn else "BACK_MISS")
+ if backn:
+ tap(backn); time.sleep(3)
+ # 3) both sections populated
+ if online_tab() and open_fav():
+ rows(dump())
+ shot("fav-open-1")
+ # 4) restart -> still there
+ if launch(Q) and online_tab() and open_fav():
+ rows(dump())
+ shot("fav-open-2")
+ # 5) remove the song from inside the songs section (lower heart)
+ r = by_desc(dump(), REMOVE)
+ if len(r) >= 2:
+ tap(r[-1]); time.sleep(2)
+ rows(dump())
+ shot("fav-open-3")
+ else:
+ print("REMOVE_SONG_MISS", len(r))
+ # 6) restart -> the removal persisted, the singer stays
+ if launch(Q) and online_tab() and open_fav():
+ rows(dump())
+ shot("fav-open-4")
+ # 7) remove the singer too -> both sections empty again
+ r = by_desc(dump(), REMOVE)
+ if r:
+ tap(r[0]); time.sleep(2)
+ rows(dump())
+ shot("fav-open-5")
+ # 8) player: play/pause glow, and the queue sheet pulled up by its handle/title
+ if launch():
+ ns = dump()
+ shot("player-closed")
+ # full-resolution crop of the bottom bar so thin lines can be judged
+ try:
+ from PIL import Image
+ im = Image.open("screenshots/player-closed.png")
+ w, h = im.size
+ im.crop((0, h - 150, w, h)).resize((w * 2, 300), Image.NEAREST).save("screenshots/nav-zoom.png")
+ print("NAV_ZOOM", w, h)
+ except Exception as e:
+ print("NAV_ZOOM_FAIL", e)
+ q = None
+ for n in ns:
+ if n["t"] and ("Queue" in n["t"] or "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631" in n["t"]):
+ q = n; break
+ if q:
+ x = 360; y = q["y1"]
+ sh("adb", "shell", "input", "swipe", str(x), str(y), str(x), str(y - 340), "400")
+ time.sleep(2)
+ ns2 = dump()
+ print("SHEET_AFTER", [(n["t"], n["y1"]) for n in ns2 if n["t"] and ("Queue" in n["t"] or "\u0642\u0627\u0626\u0645\u0629" in n["t"])][:3])
+ shot("player-open")
+ else:
+ print("QUEUE_TITLE_MISS", texts(ns))
+ # 9) radio tab: no group open on open, then the Quran group opened
+ if launch() and goto_nav("online"):
+ ns = dump()
+ r = find(ns, {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
+ if r:
+ tap(r); time.sleep(3)
+ shot("radio-closed")
+ g = find(dump(), {"\u0642\u0631\u0622\u0646", "Quran"})
+ if g:
+ tap(g); time.sleep(3)
+ shot("radio-open")
+ # 5.2 radio buttons: last 5 / favourites
+ try:
+ if launch() and goto_nav("online"):
+ rr = find(dump(), {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
+ if rr:
+ tap(rr); time.sleep(3)
+ shot("radio-btns")
+ fv = find(dump(), {"\u0627\u0644\u0645\u0641\u0636\u0644\u0629"})
+ if fv:
+ tap(fv); time.sleep(2)
+ shot("radio-fav-dlg")
+ except Exception as _e:
+ print("RADIO_BTN_FAIL", _e)
+ # 5.2 radio check: every category opens alone, and the Quran sub-groups show once each
+ for tag, names in [("cat-quran", {"\u0642\u0631\u0622\u0646", "Quran"}),
+ ("cat-music", {"\u0645\u0648\u0633\u064a\u0642\u0649 \u0648\u0645\u0646\u0648\u0639\u0627\u062a", "Music and variety"}),
+ ("cat-singers", {"\u0645\u0637\u0631\u0628\u064a\u0646", "Singers"}),
+ ("cat-drama", {"\u062f\u0631\u0627\u0645\u0627", "Drama"}),
+ ("cat-foreign", {"\u0623\u062c\u0646\u0628\u064a", "Foreign"}),
+ ("cat-sports", {"\u0631\u064a\u0627\u0636\u0629", "Sports"}),
+ ("cat-news", {"\u0623\u062e\u0628\u0627\u0631", "News"})]:
+ if launch() and goto_nav("online"):
+ rr = find(dump(), {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
+ if not rr:
+ print("RADIO_TAB_MISS", tag); continue
+ tap(rr); time.sleep(3)
+ gg = find(dump(), names)
+ if not gg:
+ for _si in range(3):
+ sh("adb", "shell", "input", "swipe", "360", "1250", "360", "650", "300")
+ time.sleep(1.5)
+ gg = find(dump(), names)
+ if gg: break
+ if not gg:
+ print("RADIO_GROUP_MISS", tag); continue
+ tap(gg); time.sleep(4)
+ shot(tag)
+ for tag, sub in [("sub-quran-a", "\u0625\u0630\u0627\u0639\u0627\u062a \u0627\u0644\u0642\u0631\u0622\u0646"),
+ ("sub-quran-b", "\u0625\u0630\u0627\u0639\u0627\u062a \u0627\u0644\u0642\u0631\u0651\u0627\u0621"),
+ ("sub-quran-c", "\u0642\u0646\u0648\u0627\u062a \u0648\u0645\u0648\u0636\u0648\u0639\u0627\u062a")]:
+ if launch() and goto_nav("online"):
+ rr = find(dump(), {"\u0631\u0627\u062f\u064a\u0648", "Radio"})
+ if not rr:
+ continue
+ tap(rr); time.sleep(3)
+ gg = find(dump(), {"\u0642\u0631\u0622\u0646", "Quran"})
+ if not gg:
+ continue
+ tap(gg); time.sleep(3)
+ ss = find(dump(), {sub})
+ if not ss:
+ print("SUB_MISS", tag); continue
+ tap(ss); time.sleep(4)
+ shot(tag)
+ # 5.3 reciter library: list with hearts, favourites button next to search
+ if launch() and goto_nav("online"):
+ lb = find(dump(), {"\u0645\u0643\u062a\u0628\u0629", "Library"})
+ if lb:
+ tap(lb); time.sleep(3)
+ shot("lib-list")
+ print("LIB_DONE")
+ sh("adb", "shell", "am", "force-stop", PKG)
+ print("HEARTS_DONE")
+ PYEOF
 
-      - name: Seed test audio and first-run prefs
-        run: |
-          python3 - <<'TONE'
-          import wave, math, struct
-          for hz, nm in ((440,'Pro_Tone_440'),(523,'Pro_Tone_523'),(659,'Pro_Tone_659'),(784,'Pro_Tone_784')):
-              with wave.open('/tmp/'+nm+'.wav','wb') as f:
-                  f.setparams((1,2,22050,0,'NONE','not compressed'))
-                  f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*i/22050))) for i in range(22050*20)))
-          TONE
-          cat > f.xml <<'XEOF'
-          <?xml version='1.0' encoding='utf-8' standalone='no' ?>
-          <map>
-              <boolean name="auto_picked" value="true" />
-          </map>
-          XEOF
-          ls -l /tmp/Pro_Tone_440.wav f.xml
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disk-size: 2048M
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
-          disable-animations: true
-          script: |
-            adb shell settings put system screen_off_timeout 1800000
-            adb shell svc power stayon true || true
-            adb shell input keyevent KEYCODE_WAKEUP || true
-            adb install -r apk/*.apk
-            adb shell wm size 720x1600
-            adb shell wm density 320
-            adb shell settings put global window_animation_scale 0
-            adb shell settings put global transition_animation_scale 0
-            adb shell settings put global animator_duration_scale 0
-            adb shell pm grant com.yousaking.pro.debug android.permission.POST_NOTIFICATIONS || true
-            adb shell pm grant com.yousaking.pro.debug android.permission.READ_MEDIA_AUDIO || true
-            adb shell settings put global hide_error_dialogs 1 || true
-            adb shell mkdir -p /sdcard/Music/AlbumA /sdcard/Music/AlbumB || true
-            adb push /tmp/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_440.wav || true
-            adb push /tmp/Pro_Tone_523.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav || true
-            adb push /tmp/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav || true
-            adb push /tmp/Pro_Tone_784.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav || true
-            for f in /sdcard/Music/AlbumA/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav; do adb shell content call --uri content://media --method scan_file --arg $f || true; done
-            adb push f.xml /data/local/tmp/f.xml || true
-            adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml'" || true
-            adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
-            python3 shots.py 2>&1 | tee shots.log
-            python3 -m pip install --quiet pillow || true
-            timeout 1500 python3 theme_shots.py 2>&1 | tee -a shots.log || true
+ - name: Seed test audio and first-run prefs
+ run: |
+ python3 - <<'TONE'
+ import wave, math, struct
+ for hz, nm in ((440,'Pro_Tone_440'),(523,'Pro_Tone_523'),(659,'Pro_Tone_659'),(784,'Pro_Tone_784')):
+ with wave.open('/tmp/'+nm+'.wav','wb') as f:
+ f.setparams((1,2,22050,0,'NONE','not compressed'))
+ f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*i/22050))) for i in range(22050*20)))
+ TONE
+ cat > f.xml <<'XEOF'
+ 
+ 
+ 
+ 
+ XEOF
+ ls -l /tmp/Pro_Tone_440.wav f.xml
+ - uses: reactivecircus/android-emulator-runner@v2
+ with:
+ api-level: 33
+ target: google_apis
+ arch: x86_64
+ profile: pixel_5
+ disk-size: 2048M
+ emulator-boot-timeout: 600
+ emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+ disable-animations: true
+ script: |
+ adb shell settings put system screen_off_timeout 1800000
+ adb shell svc power stayon true || true
+ adb shell input keyevent KEYCODE_WAKEUP || true
+ adb install -r apk/*.apk
+ adb shell wm size 720x1600
+ adb shell wm density 320
+ adb shell settings put global window_animation_scale 0
+ adb shell settings put global transition_animation_scale 0
+ adb shell settings put global animator_duration_scale 0
+ adb shell pm grant com.yousaking.pro.debug android.permission.POST_NOTIFICATIONS || true
+ adb shell pm grant com.yousaking.pro.debug android.permission.READ_MEDIA_AUDIO || true
+ adb shell settings put global hide_error_dialogs 1 || true
+ adb shell mkdir -p /sdcard/Music/AlbumA /sdcard/Music/AlbumB || true
+ adb push /tmp/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_440.wav || true
+ adb push /tmp/Pro_Tone_523.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav || true
+ adb push /tmp/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav || true
+ adb push /tmp/Pro_Tone_784.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav || true
+ for f in /sdcard/Music/AlbumA/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav; do adb shell content call --uri content://media --method scan_file --arg $f || true; done
+ adb push f.xml /data/local/tmp/f.xml || true
+ adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml'" || true
+ adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+ python3 shots.py 2>&1 | tee shots.log
+ python3 -m pip install --quiet pillow || true
+ timeout 1500 python3 theme_shots.py 2>&1 | tee -a shots.log || true
 
-      - name: Show shots log tail
-        if: always()
-        run: |
-          echo "===SHOTSLOG-BEGIN"
-          df -h / /home/runner 2>/dev/null || true
-          free -m || true
-          tail -n 80 shots.log || echo NO_SHOTS_LOG
-          ls -l screenshots | tail -30 || echo NO_SHOTS_DIR
-          echo "===SHOTSLOG-END"
-      - name: Publish screenshots to private branch
-        if: always()
-        run: |
-          mkdir -p /tmp/shots && cp screenshots/*.png screenshots/*.xml /tmp/shots/ 2>/dev/null || true
-          cp shots.log /tmp/shots/ 2>/dev/null || true
-          find /tmp/shots -type f -size -5k -name '*.png' -delete || true
-          cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
+ - name: Show shots log tail
+ if: always()
+ run: |
+ echo "===SHOTSLOG-BEGIN"
+ df -h / /home/runner 2>/dev/null || true
+ free -m || true
+ tail -n 80 shots.log || echo NO_SHOTS_LOG
+ ls -l screenshots | tail -30 || echo NO_SHOTS_DIR
+ echo "===SHOTSLOG-END"
+ - name: Publish screenshots to private branch
+ if: always()
+ run: |
+ mkdir -p /tmp/shots && cp screenshots/*.png screenshots/*.xml /tmp/shots/ 2>/dev/null || true
+ cp shots.log /tmp/shots/ 2>/dev/null || true
+ find /tmp/shots -type f -size -5k -name '*.png' -delete || true
+ cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
 
-  mainshots:
-    if: contains(github.event.head_commit.message, '[mainshots]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - name: Free emulator disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Download main app
-        run: |
-          mkdir -p mainapk screenshots
-          curl -sL -o mainapk/main.apk https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.3.5-b104/YouSaKinG-5.3.5.apk
-          ls -l mainapk
-      - name: Write main shots script
-        run: |
-          cat > mainshots.py <<'PYEOF'
-          import subprocess, time, os
-          os.makedirs("screenshots", exist_ok=True)
-          PKG = "com.YouSaKinG.app"
-          def sh(*a):
-              return subprocess.run(a, capture_output=True, text=True)
-          def shot(name):
-              path = "screenshots/%s.png" % name
-              data = b""
-              for i in range(6):
-                  sh("adb", "shell", "input", "keyevent", "KEYCODE_WAKEUP")
-                  sh("adb", "shell", "wm", "dismiss-keyguard")
-                  r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True)
-                  data = r.stdout
-                  print("CAP", i, len(data), r.returncode, (r.stderr or b"")[:120], flush=True)
-                  if len(data) > 5000:
-                      break
-                  sh("adb", "shell", "screencap", "-p", "/sdcard/s.png")
-                  sh("adb", "pull", "/sdcard/s.png", path)
-                  try:
-                      data = open(path, "rb").read()
-                  except Exception:
-                      data = b""
-                  print("PULL", len(data), flush=True)
-                  if len(data) > 5000:
-                      break
-                  time.sleep(3)
-              open(path, "wb").write(data)
-              print("SHOT", name, len(data), flush=True)
-          print("FOCUS", sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus|mFocusedApp\'").stdout.strip()[:200], flush=True)
-          def tap(x, y, wait=3):
-              sh("adb", "shell", "input", "tap", str(x), str(y))
-              time.sleep(wait)
-          print("VER", sh("adb", "shell", "dumpsys package %s | grep -i versionName" % PKG).stdout.strip(), flush=True)
-          sh("adb", "shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-          sh("adb", "shell", "am", "force-stop", PKG)
-          sh("adb", "shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-          time.sleep(25)
-          shot("main-boot")
-          print("FOCUS2", sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus\'").stdout.strip()[:160], flush=True)
-          shot("main-ready")
-          for x, tag in [(648, "player"), (504, "library"), (360, "sound"), (216, "online"), (72, "appearance")]:
-              f = sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus\'").stdout
-              if PKG not in f:
-                  print("RELAUNCH", tag, flush=True)
-                  sh("adb", "shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-                  time.sleep(15)
-              tap(x, 1550, 4)
-              shot("main-" + tag)
-          tap(216, 1550, 4)
-          shot("main-online-songs")
-          print("MAIN_DONE", flush=True)
-          PYEOF
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disk-size: 2048M
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
-          disable-animations: true
-          script: |
-            adb shell settings put system screen_off_timeout 1800000
-            adb shell svc power stayon true || true
-            adb shell input keyevent KEYCODE_WAKEUP || true
-            adb install -r mainapk/main.apk || adb install -r -t mainapk/main.apk
-            adb shell pm list packages | grep -i yousa || true
-            adb shell wm size 720x1600
-            adb shell wm density 320
-            adb shell settings put global window_animation_scale 0
-            adb shell settings put global transition_animation_scale 0
-            adb shell settings put global animator_duration_scale 0
-            timeout 1500 python3 -u mainshots.py 2>&1 | tee mainshots.log
-      - name: Publish main shots to branch mainshots
-        if: always()
-        run: |
-          mkdir -p /tmp/ms && cp screenshots/*.png screenshots/*.xml /tmp/ms/ 2>/dev/null || true
-          cp mainshots.log /tmp/ms/ 2>/dev/null || true
-          find /tmp/ms -type f -size -5k -name '*.png' -delete || true
-          cd /tmp/ms && git init -q && git checkout -q -b mainshots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "mainshots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" mainshots || true
-
-  folders:
-    needs: build
-    if: contains(github.event.head_commit.message, '[folders]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: YouSaKinG-Pro-debug
-          path: apk
-      - name: Free emulator disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
-          df -h /
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Write folders scripts
-        run: |
-          cat > folders-demo.py <<'FDEOF'
-          import subprocess,time,re,xml.etree.ElementTree as ET
-          def adb(*a): return subprocess.check_output(['adb',*a],text=True)
-          def dump():
-              raw=''
-              for _r in range(12):
-                  try: raw=adb('exec-out','uiautomator','dump','/dev/tty')
-                  except Exception: raw=''
-                  if '<?xml' in raw: return raw
-                  try:
-                      adb('shell','uiautomator','dump','/sdcard/u.xml')
-                      raw=adb('exec-out','cat','/sdcard/u.xml')
-                      if '<?xml' in raw: return raw
-                  except Exception: pass
-                  time.sleep(2)
-              return raw
-          def ui():
-              raw=dump()
-              if '<?xml' not in raw:
-                  print('FD_DUMP_BAD',repr(raw[:200]));return None
-              return ET.fromstring(raw[raw.index('<?xml'):raw.rindex('>')+1])
-          def find(names,timeout=45):
-              last=None;t=time.time()
-              while time.time()-t<timeout:
-                  last=ui()
-                  if last is not None:
-                      for n in last.iter('node'):
-                          for v in (n.get('text') or '',n.get('content-desc') or ''):
-                              if v in names: return last,n
-                  time.sleep(2)
-              return last,None
-          def tap(names,timeout=45):
-              r,n=find(names,timeout)
-              if n is None:
-                  print('FD_UI',[x.get('text') or x.get('content-desc') for x in (r.iter('node') if r is not None else []) if (x.get('text') or x.get('content-desc'))])
-                  raise RuntimeError('Missing '+str(names))
-              x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(2);return n
-          def rects(names):
-              r=ui()
-              if r is None: return None
-              par={c:pp for pp in r.iter() for c in pp}
-              for n in r.iter('node'):
-                  for v in (n.get('text') or '',n.get('content-desc') or ''):
-                      if v in names:
-                          out=[];a=n
-                          for _ in range(7):
-                              if a is None: break
-                              out.append(a.get('bounds'));a=par.get(a)
-                          return out
-              return None
-          def shot(i):
-              subprocess.run(['adb','exec-out','screencap','-p'],stdout=open('screenshots/folders-%d.png'%i,'wb'),check=True)
-          def swipe(prefix,times=1,back=False):
-              r=ui()
-              if r is None: return
-              for n in r.iter('node'):
-                  v=n.get('text') or ''
-                  if v.startswith(prefix):
-                      x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')));cy=(y1+y2)//2
-                      print('FD_SWIPE',v[:40],n.get('bounds'),'times',times,'back',back)
-                      for _ in range(times):
-                          if back: adb('shell','input','swipe',str(x2-30),str(cy),str(x1+30),str(cy),'700')
-                          else: adb('shell','input','swipe',str(x1+30),str(cy),str(x2-30),str(cy),'700')
-                          time.sleep(1)
-                      return
-              print('FD_SWIPE_MISS',prefix)
-          shot(0)
-          if find(['يلا نبدأ',"Let's start"],8)[1] is not None:
-              print('FD_WELCOME_SEEN')
-              tap(['يلا نبدأ',"Let's start"]);time.sleep(2)
-          shot(10)
-          tap(['المكتبة','Library']);time.sleep(2);shot(1)
-          if find(['اختار المجلدات','اختيار المجلدات'],6)[1] is None:
-              tap(['\u22ee']);time.sleep(1)
-              tap(['اختار المجلدات','اختيار المجلدات']);time.sleep(2)
-          print('FD_SCREEN',adb('shell','wm','size').strip(),adb('shell','wm','density').strip())
-          print('FD_RECTS',rects(['اختار المجلدات','اختيار المجلدات']))
-          shot(2)
-          tap(['fold:Music']);time.sleep(1);shot(3)
-          print('FD_CHILD_RECTS',rects(['Tafaseel']))
-          swipe('Tafaseel',times=3);shot(4)
-          swipe('Tafaseel',times=6,back=True);shot(11)
-          def count():
-              r=ui()
-              if r is None: return None
-              for n in r.iter('node'):
-                  t=n.get('text') or ''
-                  if t.endswith('أغنية') or t.endswith('songs') or t.endswith('song'): return t
-              return None
-          tap(['حفظ وإضافة','Save and add']);time.sleep(4);shot(5)
-          print('FD_COUNT_AFTER_SAVE',count())
-          tap(['libhandle']);time.sleep(1);shot(6)
-          print('FD_COUNT_EXPANDED',count())
-          adb('shell','input','swipe','360','900','360','520','500');time.sleep(1);shot(7)
-          tap(['libhandle']);time.sleep(1);shot(8)
-          tap(['\u22ee']);time.sleep(1)
-          tap(['إعادة فحص','Rescan']);time.sleep(1)
-          tap(['\u22ee']);time.sleep(1)
-          tap(['إعادة فحص','Rescan']);time.sleep(1)
-          tap(['\u22ee']);time.sleep(1)
-          tap(['إعادة فحص','Rescan']);time.sleep(6)
-          shot(9)
-          print('FD_COUNT_AFTER_RESCANS',count())
-          FDEOF
-          cat > folders.sh <<'SHEOF'
-          set -x
-          mkdir -p screenshots
-          trap 'adb exec-out screencap -p > screenshots/final.png 2>/dev/null; adb logcat -d -t 800 > logcat.txt 2>/dev/null' EXIT
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
-          adb install -r apk/*.apk
-          for p in READ_MEDIA_AUDIO POST_NOTIFICATIONS READ_EXTERNAL_STORAGE; do adb shell pm grant com.yousaking.pro.debug android.permission.$p || true; done
-          adb shell wm size 720x1280
-          adb shell wm density 240
-          adb shell settings put global hide_error_dialogs 1
-          adb shell settings put secure immersive_mode_confirmations confirmed || true
-          python3 - <<'TONE1'
-          import wave,math,struct
-          for hz,nm in ((440,'Pro_Test_Tone_440Hz'),(660,'Pro_Test_Tone_660Hz')):
-              with wave.open('/tmp/'+nm+'.wav','wb') as f:
-                  f.setparams((1,2,22050,0,'NONE','not compressed'))
-                  f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*i/22050))) for i in range(22050*30)))
-          TONE1
-          adb shell mkdir -p /sdcard/Music
-          adb push /tmp/Pro_Test_Tone_440Hz.wav /sdcard/Music/Pro_Test_Tone_440Hz.wav || true
-          adb push /tmp/Pro_Test_Tone_660Hz.wav /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
-          adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_440Hz.wav || true
-          adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Test_Tone_660Hz.wav || true
-          python3 - <<'TONE2'
-          import wave,math,struct
-          for i in range(1,31):
-              hz=300+i*10
-              with wave.open('/tmp/T%02d.wav'%i,'wb') as f:
-                  f.setparams((1,2,22050,0,'NONE','not compressed'))
-                  f.writeframes(b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*j/22050))) for j in range(22050*(2+i%5))))
-          TONE2
-          for i in $(seq -w 1 30); do adb push /tmp/T$i.wav /sdcard/Music/Pro_Tone_$i.wav >/dev/null 2>&1 || true; adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/Pro_Tone_$i.wav >/dev/null 2>&1 || true; done
-          LONGDIR="Tafaseel_Long_Folder_Name_For_Drag_Test_ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789"
-          adb shell mkdir -p "/sdcard/Music/$LONGDIR"
-          adb push /tmp/Pro_Test_Tone_660Hz.wav "/sdcard/Music/$LONGDIR/Pro_Test_Tone_660Hz.wav" || true
-          adb shell content call --uri content://media --method scan_file --arg "/sdcard/Music/$LONGDIR/Pro_Test_Tone_660Hz.wav" || true
-          sleep 5
-          adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p files && touch files/demo_folders'" || true
-          adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez demo_folders true
-          sleep 18
-          adb shell pidof com.yousaking.pro.debug || true
-          python3 -u folders-demo.py > folders-demo.log 2>&1 || echo FOLDERS_DEMO_FAILED
-          tail -n 60 folders-demo.log || true
-          adb shell am force-stop com.yousaking.pro.debug || true
-          SHEOF
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disk-size: 2048M
-          emulator-boot-timeout: 420
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072
-          disable-animations: true
-          script: bash folders.sh 2>&1 | tee folders.log
-      - name: Summary and publish
-        if: always()
-        run: |
-          {
-            echo "### folders demo"
-            echo '```'
-            tail -n 80 folders-demo.log 2>/dev/null || echo NO_FOLDERS_LOG
-            echo '```'
-            ls -l screenshots 2>/dev/null || echo NO_SHOTS
-          } >> $GITHUB_STEP_SUMMARY || true
-          rm -rf /tmp/shotsrepo
-          git clone -q --depth 1 -b shots "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/shotsrepo || true
-          cp screenshots/folders-*.png /tmp/shotsrepo/ 2>/dev/null || true
-          cp logcat.txt /tmp/shotsrepo/folders-logcat.txt 2>/dev/null || true
-          cd /tmp/shotsrepo && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "folders shots ${{ github.sha }}" || true
-          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:shots || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Pro-folders
-          path: |
-            screenshots/
-            folders-demo.log
-            folders.log
-            logcat.txt
+ mainshots:
+ if: contains(github.event.head_commit.message, '[mainshots]')
+ runs-on: ubuntu-24.04
+ timeout-minutes: 40
+ steps:
+ - name: Free emulator disk space
+ run: |
+ sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+ - name: Enable KVM
+ run: |
+ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+ sudo udevadm control --reload-rules
+ sudo udevadm trigger --name-match=kvm
+ - name: Download main app
+ run: |
+ mkdir -p mainapk screenshots
+ curl -sL -o mainapk/main.apk https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.3.5-b104/YouSaKinG-5.3.5.apk
+ ls -l mainapk
+ - name: Write main shots script
+ run: |
+ cat > mainshots.py <<'PYEOF'
+ import subprocess, time, os
+ os.makedirs("screenshots", exist_ok=True)
+ PKG = "com.YouSaKinG.app"
+ def sh(*a):
+ return subprocess.run(a, capture_output=True, text=True)
+ def shot(name):
+ path = "screenshots/%s.png" % name
+ data = b""
+ for i in range(6):
+ sh("adb", "shell", "input", "keyevent", "KEYCODE_WAKEUP")
+ sh("adb", "shell", "wm", "dismiss-keyguard")
+ r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True)
+ data = r.stdout
+ print("CAP", i, len(data), r.returncode, (r.stderr or b"")[:120], flush=True)
+ if len(data) > 5000:
+ break
+ sh("adb", "shell", "screencap", "-p", "/sdcard/s.png")
+ sh("adb", "pull", "/sdcard/s.png", path)
+ try:
+ data = open(path, "rb").read()
+ except Exception:
+ data = b""
+ print("PULL", len(data), flush=True)
+ if len(data) > 5000:
+ break
+ time.sleep(3)
+ open(path, "wb").write(data)
+ print("SHOT", name, len(data), flush=True)
+ print("FOCUS", sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus|mFocusedApp\'").stdout.strip()[:200], flush=True)
+ def tap(x, y, wait=3):
+ sh("adb", "shell", "input", "tap", str(x), str(y))
+ time.sleep(wait)
+ print("VER", sh("adb", "shell", "dumpsys package %s | grep -i versionName" % PKG).stdout.strip(), flush=True)
+ sh("adb", "shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+ sh("adb", "shell", "am", "force-stop", PKG)
+ sh("adb", "shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+ time.sleep(25)
+ shot("main-boot")
+ print("FOCUS2", sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus\'").stdout.strip()[:160], flush=True)
+ shot("main-ready")
+ for x, tag in [(648, "player"), (504, "library"), (360, "sound"), (216, "online"), (72, "appearance")]:
+ f = sh("adb", "shell", "dumpsys window | grep -E \'mCurrentFocus\'").stdout
+ if PKG not in f:
+ print("RELAUNCH", tag, flush=True)
+ sh("adb", "shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+ time.sleep(15)
+ tap(x, 1550, 4)
+ shot("main-" + tag)
+ tap(216, 1550, 4)
+ shot("main-online-songs")
+ print("MAIN_DONE", flush=True)
+ PYEOF
+ - uses: reactivecircus/android-emulator-runner@v2
+ with:
+ api-level: 33
+ target: google_apis
+ arch: x86_64
+ profil
