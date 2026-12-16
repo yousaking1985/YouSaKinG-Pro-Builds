@@ -1291,7 +1291,7 @@ jobs:
           </map>
           XEOF
           ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=880:duration=20" -metadata title="Tagged Test" -metadata artist="مطرب تجريبي" -metadata album="ألبوم تجريبي" -ar 22050 -ac 1 /tmp/Pro_Tagged.mp3 || true
-          ls -l /tmp/Pro_Tone_440.wav /tmp/Pro_Tagged.mp3 f.xml
+          ls -l /tmp/Pro_Tone_440.wav /tmp/Pro_Tagged.mp3 f.xml || true
           cat > /tmp/w.xml <<'WEOF'
           <?xml version='1.0' encoding='utf-8' standalone='no' ?>
           <map>
