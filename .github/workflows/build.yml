@@ -671,16 +671,16 @@ jobs:
               r = sh("adb","shell","dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
               return (r.stdout or "").strip().replace("\n", " ")[:160]
           def ensure_app(tag):
-              for _ in range(4):
+              # The main app (com.YouSaKinG.app) is driven earlier in this job and keeps the foreground;
+              # BACK does not move it, so force-stop it and start Pro explicitly every time.
+              for _ in range(3):
                   fl = focus_line()
                   if PKG in fl:
                       return True
                   print("FOCUS_OTHER", tag, fl)
-                  if (fl == "") or ("launcher" in fl) or ("documentsui" in fl):
-                      sh("adb","shell","am","start","-n",PKG+"/com.yousaking.pro.MainActivity")
-                  else:
-                      sh("adb","shell","input","keyevent","KEYCODE_BACK")
-                  time.sleep(3)
+                  sh("adb","shell","am","force-stop","com.YouSaKinG.app")
+                  sh("adb","shell","am","start","-n",PKG+"/com.yousaking.pro.MainActivity")
+                  time.sleep(4)
               print("FOCUS_STUCK", tag)
               return False
           def wake():
@@ -836,31 +836,6 @@ jobs:
           print("WAIT_UI", wait_ui(AR, 180))
           ensure_app("start")
           pass_tabs(AR, "tab")
-          # v3.74: capture the two library states that had no shot yet — the row options popup landing on
-          # its own button, and the list expanded over the bottom bar.
-          ns = dump()
-          lib = [n for n in ns if n["t"] == AR[1] or n["d"] == AR[1]]
-          if lib:
-              tap(sorted(lib, key=lambda z: -z["y1"])[0]); time.sleep(3)
-          got = False
-          for _ in range(3):
-              ns = dump()
-              ob = [n for n in ns if (n["d"] or "") in ("\u062e\u064a\u0627\u0631\u0627\u062a \u0627\u0644\u0623\u063a\u0646\u064a\u0629", "Song options")]
-              if ob:
-                  tap(ob[0]); time.sleep(2); shoot("lib-rowmenu"); got = True; break
-              print("ROWMENU_MISS", [n["d"] for n in ns if n["d"]][:15])
-              time.sleep(3)
-          if not got:
-              print("ROWMENU_FAILED")
-          sh("adb","shell","input","keyevent","4"); time.sleep(2)
-          hs = [n for n in dump() if (n["d"] or "") in ("\u062a\u0643\u0628\u064a\u0631 \u0623\u0648 \u062a\u0635\u063a\u064a\u0631 \u0627\u0644\u0642\u0627\u0626\u0645\u0629", "Expand or collapse the list")]
-          if hs:
-              h = hs[0]
-              cx = (h["x1"] + h["x2"]) // 2; cy = (h["y1"] + h["y2"]) // 2
-              sh("adb","shell","input","swipe",str(cx),str(cy),str(cx),str(max(240,int(cy*0.42))),"400")
-              time.sleep(3); shoot("lib-big")
-          else:
-              print("HANDLE_MISS")
           # dialogs: the customize sheet and its custom-colour picker (never captured before)
           ns = dump()
           ap = [n for n in ns if n["t"] == AR[4] or n["d"] == AR[4]]
@@ -1615,6 +1590,9 @@ jobs:
             echo PHASE_CAPTURES_END
             adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music:relative_path >> shots.log 2>&1 || true
             adb shell ls -l /sdcard/Music/AlbumB >> shots.log 2>&1 || true
+            adb shell am force-stop com.YouSaKinG.app || true
+            adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity || true
+            sleep 4
             python3 shots.py 2>&1 | tee -a shots.log || true
             python3 -m pip install --quiet pillow || true
             echo 'theme shots skipped in this run (script time cap)' | tee -a shots.log || true
