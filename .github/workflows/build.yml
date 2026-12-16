@@ -850,15 +850,23 @@ jobs:
           pass_tabs(AR, "tab")
           # the two library states that had no shot yet: the row options popup landing on its own button,
           # and the list expanded over the bottom bar.
-          # input y runs ~60-100px lower than the screenshot y: 1538 opened recents and 1500 the home
-          # screen, so walk up until the library answers.
-          for ly in (1470, 1455, 1440, 1425, 1410, 1395):
-              tapxy(NAVXY[1][0], ly); time.sleep(4)
-              ns = dump()
-              rows = len([n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")])
-              print("LIB_ROWS", ly, rows, [n["t"] for n in ns if n["t"]][:8])
-              if rows:
+          # Taps on the bottom nav never reach the app (1538/1520 open recents and 1500 the home screen),
+          # so walk the focus with TAB and press ENTER only when المكتبة holds focus.
+          def focused_labels():
+              try:
+                  root = ET.fromstring(raw_dump())
+              except Exception:
+                  return []
+              return [(n.get("text") or "") for n in root.iter("node") if n.get("focused") == "true"]
+          for k in range(30):
+              fl = focused_labels()
+              print("FOCUSED", k, fl)
+              if any(t in ("المكتبة", "Library") for t in fl):
+                  sh("adb","shell","input","keyevent","KEYCODE_DPAD_CENTER"); time.sleep(4)
                   break
+              sh("adb","shell","input","keyevent","KEYCODE_TAB"); time.sleep(0.4)
+          ns = dump()
+          print("LIB_ROWS", len([n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")]), [n["t"] for n in ns if n["t"]][:8])
           got = False
           for _ in range(3):
               ns = dump()
