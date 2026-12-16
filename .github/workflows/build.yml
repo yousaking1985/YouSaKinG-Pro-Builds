@@ -859,6 +859,13 @@ jobs:
           sh("adb","shell","am","start","-n","com.yousaking.pro.debug/com.yousaking.pro.MainActivity","--es","tab","library")
           time.sleep(7)
           ensure_app("lib")
+          # the first library open asks for media access; allow it before capturing
+          for _ in range(5):
+              ns = dump()
+              al = [n for n in ns if (n["t"] or "") in ("Allow", "السماح", "While using the app", "أثناء استخدام التطبيق")]
+              if not al:
+                  break
+              tap(al[0]); time.sleep(3); print("PERM_TAPPED", al[0]["t"])
           ns = dump()
           rows = [n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")]
           print("LIB_ROWS", len(rows), [n["t"] for n in ns if n["t"]][:8])
@@ -1487,6 +1494,9 @@ jobs:
             adb shell settings put global animator_duration_scale 0
             adb shell pm grant com.yousaking.pro.debug android.permission.POST_NOTIFICATIONS || true
             adb shell pm grant com.yousaking.pro.debug android.permission.READ_MEDIA_AUDIO || true
+            adb shell pm grant com.yousaking.pro.debug android.permission.READ_MEDIA_IMAGES || true
+            adb shell pm grant com.yousaking.pro.debug android.permission.READ_MEDIA_VIDEO || true
+            adb shell pm grant com.yousaking.pro.debug android.permission.READ_EXTERNAL_STORAGE || true
             adb shell settings put global hide_error_dialogs 1 || true
             adb shell mkdir -p /sdcard/Music/AlbumA /sdcard/Music/AlbumB /sdcard/Music/AlbumC || true
             # One song at a time, each scanned before the next arrives, so MediaStore gives every one a
