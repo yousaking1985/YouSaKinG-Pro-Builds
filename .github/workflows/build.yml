@@ -636,7 +636,7 @@ jobs:
       - name: Publish screenshots to private branch
         if: always()
         run: |
-          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml screenshots/lib-*.png screenshots/lib-*.xml screenshots/queue-*.png screenshots/main-*.png screenshots/pro-*.png screenshots/pro-*.xml /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
+          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml screenshots/lib-*.png screenshots/lib-*.xml screenshots/queue-*.png screenshots/main-*.png screenshots/main-*.xml screenshots/pro-*.png screenshots/pro-*.xml /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
           cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
 # rerun 1796095033
 
@@ -1422,16 +1422,22 @@ jobs:
             adb shell input tap 360 875 || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-1.png || true
-            adb shell input tap 360 1130 || true
-            sleep 5
+            adb shell input swipe 360 1145 360 1145 120 || true
+            sleep 2
+            adb shell input swipe 360 1160 360 1160 120 || true
+            sleep 4
             adb exec-out screencap -p > screenshots/main-2.png || true
-            adb shell input tap 487 1535 || true
-            sleep 5
+            adb shell input swipe 487 1535 487 1535 120 || true
+            sleep 2
+            adb shell input swipe 487 1530 487 1530 120 || true
+            sleep 4
             adb exec-out screencap -p > screenshots/main-lib-closed.png || true
-            adb shell input tap 360 630 || true
+            adb shell input swipe 360 630 360 630 140 || true
             sleep 4
             adb exec-out screencap -p > screenshots/main-lib-open.png || true
-            adb shell input tap 200 780 || true
+            adb shell uiautomator dump /sdcard/ml.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ml.xml screenshots/main-lib-open.xml || true
+            adb shell input swipe 200 780 200 780 140 || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-row-menu.png || true
             for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 360 1250 360 400 110 || true; sleep 1; done
