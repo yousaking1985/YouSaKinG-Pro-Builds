@@ -585,12 +585,6 @@ jobs:
           adb exec-out screencap -p > screenshots/tab-1-excluded.png || true
           SHEOF
 
-      - name: Fetch the published الأساسي APK
-        run: |
-          url=$(curl -sSL https://api.github.com/repos/yousaking1985/YouSaKinG-Updates/releases/latest | python3 -c "import sys,json;d=json.load(sys.stdin);print([a['browser_download_url'] for a in d.get('assets',[]) if a['name'].lower().endswith('.apk')][0])")
-          echo "$url"
-          curl -sSL -o main.apk "$url"
-          ls -l main.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -1315,6 +1309,12 @@ jobs:
           </map>
           AEOF
           ls -l /tmp/w.xml /tmp/a.xml
+      - name: Fetch the published الأساسي APK
+        run: |
+          url=$(curl -sSL https://api.github.com/repos/yousaking1985/YouSaKinG-Updates/releases/latest | python3 -c "import sys,json;d=json.load(sys.stdin);print([a['browser_download_url'] for a in d.get('assets',[]) if a['name'].lower().endswith('.apk')][0])")
+          echo "$url"
+          curl -sSL -o main.apk "$url"
+          ls -l main.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -1407,7 +1407,7 @@ jobs:
             adb exec-out screencap -p > screenshots/lib-bottom.png || true
             adb shell uiautomator dump /sdcard/lb.xml >/dev/null 2>&1 || true
             adb pull /sdcard/lb.xml screenshots/lib-bottom.xml || true
-            adb install -r main.apk || true
+            adb install -r main.apk >> shots.log 2>&1 || true
             adb shell input keyevent KEYCODE_HOME || true
             sleep 1
             adb shell pm list packages | grep -i yousaking >> shots.log 2>&1 || true
