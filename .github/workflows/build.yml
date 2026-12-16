@@ -1422,6 +1422,17 @@ jobs:
             adb shell input tap 360 875 || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-1.png || true
+            adb root >> shots.log 2>&1 || true
+            sleep 3
+            adb wait-for-device || true
+            adb shell ls -lR /data/data/com.YouSaKinG.app/shared_prefs >> shots.log 2>&1 || true
+            adb shell "cat /data/data/com.YouSaKinG.app/shared_prefs/*.xml" >> shots.log 2>&1 || true
+            adb shell ls -l /data/data/com.YouSaKinG.app/app_webview >> shots.log 2>&1 || true
+            adb shell am force-stop com.YouSaKinG.app || true
+            sleep 2
+            adb shell monkey -p com.YouSaKinG.app -c android.intent.category.LAUNCHER 1 >> shots.log 2>&1 || true
+            sleep 10
+            adb exec-out screencap -p > screenshots/main-relaunch.png || true
             adb shell input tap 360 1148 || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-w1.png || true
