@@ -1438,16 +1438,22 @@ jobs:
             adb shell input keyevent KEYCODE_DPAD_CENTER || true
             sleep 4
             adb exec-out screencap -p > screenshots/main-2.png || true
-            adb shell input tap 487 1535 || true
+            adb shell input tap 487 1485 || true
             sleep 1
             adb shell input keyevent KEYCODE_DPAD_CENTER || true
-            sleep 5
-            adb exec-out screencap -p > screenshots/main-lib-closed.png || true
-            adb shell input tap 360 630 || true
-            sleep 1
-            adb shell input keyevent KEYCODE_DPAD_CENTER || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-t1.png || true
+            adb shell input tap 487 1485 || true
             sleep 4
+            adb exec-out screencap -p > screenshots/main-lib-closed.png || true
+            adb shell input tap 360 640 || true
+            sleep 1
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
+            sleep 3
             adb exec-out screencap -p > screenshots/main-lib-open.png || true
+            adb shell input tap 360 640 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-o2.png || true
             adb shell uiautomator dump /sdcard/ml.xml >/dev/null 2>&1 || true
             adb pull /sdcard/ml.xml screenshots/main-lib-open.xml || true
             adb shell input tap 200 780 || true
