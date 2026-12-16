@@ -636,7 +636,7 @@ jobs:
       - name: Publish screenshots to private branch
         if: always()
         run: |
-          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml screenshots/lib-*.png screenshots/lib-*.xml screenshots/queue-*.png screenshots/main-*.png /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
+          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml screenshots/lib-*.png screenshots/lib-*.xml screenshots/queue-*.png screenshots/main-*.png screenshots/pro-*.png screenshots/pro-*.xml /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
           cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
 # rerun 1796095033
 
@@ -1385,10 +1385,12 @@ jobs:
             adb shell input tap 433 1513 || true
             sleep 3
             adb exec-out screencap -p > screenshots/lib-handle-before.png || true
-            adb shell input tap 120 880 || true
+            adb shell input tap 120 480 || true
             sleep 3
             adb exec-out screencap -p > screenshots/pro-row-menu.png || true
-            adb shell input keyevent KEYCODE_BACK || true
+            adb shell uiautomator dump /sdcard/pm.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/pm.xml screenshots/pro-row-menu.xml || true
+            adb shell input tap 360 1300 || true
             sleep 2
             adb shell input tap 360 712 || true
             sleep 3
@@ -1420,7 +1422,7 @@ jobs:
             adb shell input tap 360 875 || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-1.png || true
-            adb shell input tap 360 1180 || true
+            adb shell input tap 360 1130 || true
             sleep 5
             adb exec-out screencap -p > screenshots/main-2.png || true
             adb shell input tap 487 1535 || true
