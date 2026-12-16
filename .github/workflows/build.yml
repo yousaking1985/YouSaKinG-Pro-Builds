@@ -1291,6 +1291,19 @@ jobs:
           </map>
           XEOF
           ls -l /tmp/Pro_Tone_440.wav f.xml
+          cat > /tmp/w.xml <<'WEOF'
+          <?xml version='1.0' encoding='utf-8' standalone='no' ?>
+          <map>
+              <boolean name="welcomed" value="true" />
+          </map>
+          WEOF
+          cat > /tmp/a.xml <<'AEOF'
+          <?xml version='1.0' encoding='utf-8' standalone='no' ?>
+          <map>
+              <boolean name="bgask" value="true" />
+          </map>
+          AEOF
+          ls -l /tmp/w.xml /tmp/a.xml
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -1329,21 +1342,9 @@ jobs:
             adb push /tmp/Pro_Tone_784.wav /sdcard/Music/AlbumB/04_fourth.wav || true
             adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumB/04_fourth.wav || true
             adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added 2>/dev/null | head -8 || true
-            cat > w.xml <<'WEOF'
-            <?xml version='1.0' encoding='utf-8' standalone='no' ?>
-            <map>
-                <boolean name="welcomed" value="true" />
-            </map>
-            WEOF
-            cat > a.xml <<'AEOF'
-            <?xml version='1.0' encoding='utf-8' standalone='no' ?>
-            <map>
-                <boolean name="bgask" value="true" />
-            </map>
-            AEOF
             adb push f.xml /data/local/tmp/f.xml || true
-            adb push w.xml /data/local/tmp/w.xml || true
-            adb push a.xml /data/local/tmp/a.xml || true
+            adb push /tmp/w.xml /data/local/tmp/w.xml || true
+            adb push /tmp/a.xml /data/local/tmp/a.xml || true
             adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml; cp /data/local/tmp/w.xml shared_prefs/welcome.xml; cp /data/local/tmp/a.xml shared_prefs/app.xml'" || true
             adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
             python3 shots.py 2>&1 | tee shots.log || true
