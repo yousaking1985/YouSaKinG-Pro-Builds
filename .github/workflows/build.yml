@@ -585,6 +585,12 @@ jobs:
           adb exec-out screencap -p > screenshots/tab-1-excluded.png || true
           SHEOF
 
+      - name: Fetch the published الأساسي APK
+        run: |
+          url=$(curl -sSL https://api.github.com/repos/yousaking1985/YouSaKinG-Updates/releases/latest | python3 -c "import sys,json;d=json.load(sys.stdin);print([a['browser_download_url'] for a in d.get('assets',[]) if a['name'].lower().endswith('.apk')][0])")
+          echo "$url"
+          curl -sSL -o main.apk "$url"
+          ls -l main.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -636,7 +642,7 @@ jobs:
       - name: Publish screenshots to private branch
         if: always()
         run: |
-          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml screenshots/lib-*.png screenshots/lib-*.xml screenshots/queue-*.png /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
+          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml screenshots/lib-*.png screenshots/lib-*.xml screenshots/queue-*.png screenshots/main-*.png /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
           cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
 # rerun 1796095033
 
@@ -1401,6 +1407,24 @@ jobs:
             adb exec-out screencap -p > screenshots/lib-bottom.png || true
             adb shell uiautomator dump /sdcard/lb.xml >/dev/null 2>&1 || true
             adb pull /sdcard/lb.xml screenshots/lib-bottom.xml || true
+            adb install -r main.apk || true
+            adb shell am force-stop com.YouSaKinG.app || true
+            adb shell am start -n com.YouSaKinG.app/com.YouSaKinG.app.MainActivity || true
+            sleep 10
+            adb exec-out screencap -p > screenshots/main-0.png || true
+            adb shell input tap 487 1535 || true
+            sleep 5
+            adb exec-out screencap -p > screenshots/main-lib-closed.png || true
+            adb shell input tap 360 630 || true
+            sleep 4
+            adb exec-out screencap -p > screenshots/main-lib-open.png || true
+            adb shell input tap 60 900 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-row-menu.png || true
+            adb shell input keyevent KEYCODE_BACK || true
+            sleep 1
+            for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 360 1250 360 400 110 || true; sleep 1; done
+            adb exec-out screencap -p > screenshots/main-lib-end.png || true
             echo PHASE_CAPTURES_END
             adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music:relative_path >> shots.log 2>&1 || true
             adb shell ls -l /sdcard/Music/AlbumB >> shots.log 2>&1 || true
