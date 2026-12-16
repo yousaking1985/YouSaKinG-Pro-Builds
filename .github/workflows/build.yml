@@ -1422,10 +1422,22 @@ jobs:
             adb shell input tap 360 875 || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-1.png || true
-            adb shell input swipe 360 1145 360 1145 120 || true
+            adb shell input tap 360 1148 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-w1.png || true
+            adb shell input swipe 360 1148 360 1148 600 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-w2.png || true
+            adb shell input tap 360 1148 || true
+            sleep 1
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-w3.png || true
+            adb shell input keyevent KEYCODE_BACK || true
             sleep 2
-            adb shell input swipe 360 1160 360 1160 120 || true
-            sleep 4
+            adb exec-out screencap -p > screenshots/main-w4.png || true
+            adb shell monkey -p com.YouSaKinG.app -c android.intent.category.LAUNCHER 1 >> shots.log 2>&1 || true
+            sleep 6
             adb exec-out screencap -p > screenshots/main-2.png || true
             adb shell input swipe 487 1535 487 1535 120 || true
             sleep 2
