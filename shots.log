@@ -1,0 +1,670 @@
+TAGGED_NO_FFMPEG
+adb: error: cannot stat '/tmp/Pro_Tagged.mp3': No such file or directory
+Result: Bundle[{android.intent.extra.STREAM=null}]
+Result: Bundle[{}]
+MUSIC_COUNT 30
+Performing Streamed Install
+Success
+package:com.YouSaKinG.app
+package:com.yousaking.pro.debug
+  bash arg: -p
+  bash arg: com.YouSaKinG.app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.YouSaKinG.app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.YouSaKinG.app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.YouSaKinG.app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=13ms (0ms mobile, 0ms wifi, 13ms not connected)
+SOCK=
+9222
+NO_HTTP
+Traceback (most recent call last):
+  File "/home/runner/work/YouSaKinG-Pro-Builds/YouSaKinG-Pro-Builds/cdpmini.py", line 94, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/YouSaKinG-Pro-Builds/YouSaKinG-Pro-Builds/cdpmini.py", line 80, in main
+    with urllib.request.urlopen('http://127.0.0.1:%d/json/list' % PORT, timeout=10) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1348, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/client.py", line 1457, in getresponse
+    response.begin()
+  File "/usr/lib/python3.12/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/client.py", line 305, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response
+restarting adbd as root
+/data/data/com.YouSaKinG.app/shared_prefs:
+total 48
+-rw-rw---- 1 u0_a168 u0_a168 577 2026-12-16 19:26 FirebaseHeartBeatW0RFRkFVTFRd+MToxMTU5MjI5NjI0NDU6YW5kcm9pZDpmNGI3YmZlYzgzODY4ODc5ZDRhZDQ0.xml
+-rw-rw---- 1 u0_a168 u0_a168 127 2026-12-16 19:26 WebViewChromiumPrefs.xml
+-rw-rw---- 1 u0_a168 u0_a168 417 2026-12-16 19:27 com.google.android.gms.appid.xml
+-rw-rw---- 1 u0_a168 u0_a168 137 2026-12-16 19:26 com.google.firebase.messaging.xml
+-rw-rw---- 1 u0_a168 u0_a168 109 2026-12-16 19:27 yk.xml
+-rw-rw---- 1 u0_a168 u0_a168 106 2026-12-16 19:27 yk_prefs.xml
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="fire-count" value="1" />
+    <string name="last-used-date">2026-12-16</string>
+    <set name="fire-installations/18.0.0 fire-transport/18.2.0 device-model/generic_x86_64_arm64 android-min-sdk/24 kotlin/1.8.22 android-installer/ device-name/sdk_gphone_x86_64 fire-core/21.0.0 fire-android/30 device-brand/google fire-core-ktx/21.0.0 android-platform/ fire-fcm/24.1.0 android-target-sdk/34">
+        <string>2026-12-16</string>
+    </set>
+    <long name="fire-global" value="1797449219707" />
+</map>
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="lastVersionCodeUsed" value="410410686" />
+</map>
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="|T|115922962445|*">{&quot;token&quot;:&quot;cMuMsRSwRM-uZqkVNKxIDX:APA91bGZ_yfLQM0pJ7i89v6kWWZ1kFtCfgbpWXBvC3ySRV11KokuW8v75Ms_xwX3gA6C3TqoazMU-RRNNmk8080uN-vnHr8I7A5e7tnpGxO3ZxP9ZfaGymI&quot;,&quot;appVersion&quot;:&quot;117&quot;,&quot;timestamp&quot;:1797449220576}</string>
+    <string name="topic_operation_queue"></string>
+</map>
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="proxy_notification_initialized" value="true" />
+</map>
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="bg">#000000</string>
+</map>
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="lang">ar</string>
+</map>
+total 36
+drwx------ 6 u0_a168 u0_a168 4096 2026-12-16 19:27 Default
+-rw------- 1 u0_a168 u0_a168  152 2026-12-16 19:27 pref_store
+-rw------- 1 u0_a168 u0_a168  157 2026-12-16 19:27 variations_seed_new
+-rw------- 1 u0_a168 u0_a168    0 2026-12-16 19:26 variations_stamp
+-rw------- 1 u0_a168 u0_a168   23 2026-12-16 19:26 webview_data.lock
+  bash arg: -p
+  bash arg: com.YouSaKinG.app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.YouSaKinG.app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.YouSaKinG.app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.YouSaKinG.app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=9ms (0ms mobile, 0ms wifi, 9ms not connected)
+0000000000000000: 00000002 00000000 00010000 0001 01 158941 @webview_devtools_remote_7799
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/lib/python3.12/http/client.py", line 1365, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1411, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1360, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1120, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.12/http/client.py", line 1064, in send
+    self.connect()
+  File "/usr/lib/python3.12/http/client.py", line 1030, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 852, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.12/socket.py", line 837, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/YouSaKinG-Pro-Builds/YouSaKinG-Pro-Builds/cdpmini.py", line 94, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/YouSaKinG-Pro-Builds/YouSaKinG-Pro-Builds/cdpmini.py", line 80, in main
+    with urllib.request.urlopen('http://127.0.0.1:%d/json/list' % PORT, timeout=10) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+Row: 0 _display_name=01_first.wav, date_added=1797449036, artist=<unknown>, is_music=1, relative_path=Music/AlbumA/
+Row: 1 _display_name=02_second.wav, date_added=1797449044, artist=<unknown>, is_music=1, relative_path=Music/AlbumA/
+Row: 2 _display_name=03_third.wav, date_added=1797449051, artist=<unknown>, is_music=1, relative_path=Music/AlbumB/
+Row: 3 _display_name=04_fourth.wav, date_added=1797449058, artist=<unknown>, is_music=1, relative_path=Music/AlbumB/
+Row: 4 _display_name=x1.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 5 _display_name=x2.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 6 _display_name=x3.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 7 _display_name=x4.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 8 _display_name=x5.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 9 _display_name=x6.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 10 _display_name=x7.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 11 _display_name=x8.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 12 _display_name=x9.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 13 _display_name=x10.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 14 _display_name=x11.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 15 _display_name=x12.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 16 _display_name=x13.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 17 _display_name=x14.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 18 _display_name=x15.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 19 _display_name=x16.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 20 _display_name=x17.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 21 _display_name=x18.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 22 _display_name=x19.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 23 _display_name=x20.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 24 _display_name=x21.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 25 _display_name=x22.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 26 _display_name=x23.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 27 _display_name=x24.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 28 _display_name=x25.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+Row: 29 _display_name=x26.wav, date_added=1797449089, artist=<unknown>, is_music=1, relative_path=Music/AlbumC/
+total 1736
+-rw------- 1 u0_a161 u0_a161 882044 2026-12-16 19:22 03_third.wav
+-rw------- 1 u0_a161 u0_a161 882044 2026-12-16 19:22 04_fourth.wav
+WAIT_UI True
+FOCUS_OTHER post-0 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-0 png 95325 nodes 49
+===MEASURE-BEGIN tab-0
+M|tab-0|المشغل|TextView|0x0|0.0,0.0
+M|tab-0|المكتبة|TextView|0x0|0.0,0.0
+M|tab-0|الصوت|TextView|0x0|0.0,0.0
+M|tab-0|أونلاين|TextView|0x0|0.0,0.0
+M|tab-0|المظهر|TextView|0x0|0.0,0.0
+M|tab-0|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-0|EN|TextView|14.5x24|323.0,101.5
+M|tab-0|اختار أغاني من المكتبة|TextView|187.5x34.5|62.5,171.5
+M|tab-0|شريط التقديم|View|308x16|26.0,226.5
+M|tab-0|0:00|TextView|25.5x26|26.0,250.0
+M|tab-0|0:00|TextView|25.5x26|308.5,250.0
+M|tab-0|السابق|View|48x48|91.0,283.0
+M|tab-0|التالي|View|48x48|221.0,283.0
+M|tab-0|50|TextView|10x24|175.0,350.0
+M|tab-0|تكرار: إيقاف|View|48x48|182.5,383.0
+M|tab-0|عشوائي|View|48x48|234.5,383.0
+M|tab-0|ضيف للمفضلة|View|48x48|286.5,383.0
+M|tab-0|نقطة B|View|47.5x38|26.0,388.0
+M|tab-0|نقطة A|View|47.5x38|78.5,388.0
+M|tab-0|السرعة ×1|View|47x38|131.0,388.0
+M|tab-0|‎×1|TextView|16x26|137.5,394.0
+M|tab-0|B|TextView|8x24.5|46.0,395.0
+M|tab-0|A|TextView|8x24.5|98.5,395.0
+M|tab-0|قائمة الانتظار (0)|TextView|308x26|26.0,486.0
+===MEASURE-END tab-0
+FOCUS_OTHER post-1 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-1 png 95325 nodes 49
+===MEASURE-BEGIN tab-1
+M|tab-1|المشغل|TextView|0x0|0.0,0.0
+M|tab-1|المكتبة|TextView|0x0|0.0,0.0
+M|tab-1|الصوت|TextView|0x0|0.0,0.0
+M|tab-1|أونلاين|TextView|0x0|0.0,0.0
+M|tab-1|المظهر|TextView|0x0|0.0,0.0
+M|tab-1|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-1|EN|TextView|14.5x24|323.0,101.5
+M|tab-1|اختار أغاني من المكتبة|TextView|187.5x34.5|62.5,171.5
+M|tab-1|شريط التقديم|View|308x16|26.0,226.5
+M|tab-1|0:00|TextView|25.5x26|26.0,250.0
+M|tab-1|0:00|TextView|25.5x26|308.5,250.0
+M|tab-1|السابق|View|48x48|91.0,283.0
+M|tab-1|التالي|View|48x48|221.0,283.0
+M|tab-1|50|TextView|10x24|175.0,350.0
+M|tab-1|تكرار: إيقاف|View|48x48|182.5,383.0
+M|tab-1|عشوائي|View|48x48|234.5,383.0
+M|tab-1|ضيف للمفضلة|View|48x48|286.5,383.0
+M|tab-1|نقطة B|View|47.5x38|26.0,388.0
+M|tab-1|نقطة A|View|47.5x38|78.5,388.0
+M|tab-1|السرعة ×1|View|47x38|131.0,388.0
+M|tab-1|‎×1|TextView|16x26|137.5,394.0
+M|tab-1|B|TextView|8x24.5|46.0,395.0
+M|tab-1|A|TextView|8x24.5|98.5,395.0
+M|tab-1|قائمة الانتظار (0)|TextView|308x26|26.0,486.0
+===MEASURE-END tab-1
+FOCUS_OTHER post-2 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-2 png 95325 nodes 49
+===MEASURE-BEGIN tab-2
+M|tab-2|المشغل|TextView|0x0|0.0,0.0
+M|tab-2|المكتبة|TextView|0x0|0.0,0.0
+M|tab-2|الصوت|TextView|0x0|0.0,0.0
+M|tab-2|أونلاين|TextView|0x0|0.0,0.0
+M|tab-2|المظهر|TextView|0x0|0.0,0.0
+M|tab-2|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-2|EN|TextView|14.5x24|323.0,101.5
+M|tab-2|اختار أغاني من المكتبة|TextView|187.5x34.5|62.5,171.5
+M|tab-2|شريط التقديم|View|308x16|26.0,226.5
+M|tab-2|0:00|TextView|25.5x26|26.0,250.0
+M|tab-2|0:00|TextView|25.5x26|308.5,250.0
+M|tab-2|السابق|View|48x48|91.0,283.0
+M|tab-2|التالي|View|48x48|221.0,283.0
+M|tab-2|50|TextView|10x24|175.0,350.0
+M|tab-2|تكرار: إيقاف|View|48x48|182.5,383.0
+M|tab-2|عشوائي|View|48x48|234.5,383.0
+M|tab-2|ضيف للمفضلة|View|48x48|286.5,383.0
+M|tab-2|نقطة B|View|47.5x38|26.0,388.0
+M|tab-2|نقطة A|View|47.5x38|78.5,388.0
+M|tab-2|السرعة ×1|View|47x38|131.0,388.0
+M|tab-2|‎×1|TextView|16x26|137.5,394.0
+M|tab-2|B|TextView|8x24.5|46.0,395.0
+M|tab-2|A|TextView|8x24.5|98.5,395.0
+M|tab-2|قائمة الانتظار (0)|TextView|308x26|26.0,486.0
+===MEASURE-END tab-2
+FOCUS_OTHER post-3 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-3 png 95185 nodes 49
+===MEASURE-BEGIN tab-3
+M|tab-3|المشغل|TextView|0x0|0.0,0.0
+M|tab-3|المكتبة|TextView|0x0|0.0,0.0
+M|tab-3|الصوت|TextView|0x0|0.0,0.0
+M|tab-3|أونلاين|TextView|0x0|0.0,0.0
+M|tab-3|المظهر|TextView|0x0|0.0,0.0
+M|tab-3|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-3|EN|TextView|14.5x24|323.0,101.5
+M|tab-3|اختار أغاني من المكتبة|TextView|187.5x34.5|62.5,171.5
+M|tab-3|شريط التقديم|View|308x16|26.0,226.5
+M|tab-3|0:00|TextView|25.5x26|26.0,250.0
+M|tab-3|0:00|TextView|25.5x26|308.5,250.0
+M|tab-3|السابق|View|48x48|91.0,283.0
+M|tab-3|التالي|View|48x48|221.0,283.0
+M|tab-3|100|TextView|15x24|250.5,350.0
+M|tab-3|تكرار: إيقاف|View|48x48|182.5,383.0
+M|tab-3|عشوائي|View|48x48|234.5,383.0
+M|tab-3|ضيف للمفضلة|View|48x48|286.5,383.0
+M|tab-3|نقطة B|View|47.5x38|26.0,388.0
+M|tab-3|نقطة A|View|47.5x38|78.5,388.0
+M|tab-3|السرعة ×1|View|47x38|131.0,388.0
+M|tab-3|‎×1|TextView|16x26|137.5,394.0
+M|tab-3|B|TextView|8x24.5|46.0,395.0
+M|tab-3|A|TextView|8x24.5|98.5,395.0
+M|tab-3|قائمة الانتظار (0)|TextView|308x26|26.0,486.0
+===MEASURE-END tab-3
+FOCUS_OTHER post-4 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-4 png 95244 nodes 49
+===MEASURE-BEGIN tab-4
+M|tab-4|المشغل|TextView|0x0|0.0,0.0
+M|tab-4|المكتبة|TextView|0x0|0.0,0.0
+M|tab-4|الصوت|TextView|0x0|0.0,0.0
+M|tab-4|أونلاين|TextView|0x0|0.0,0.0
+M|tab-4|المظهر|TextView|0x0|0.0,0.0
+M|tab-4|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-4|EN|TextView|14.5x24|323.0,101.5
+M|tab-4|اختار أغاني من المكتبة|TextView|187.5x34.5|62.5,171.5
+M|tab-4|شريط التقديم|View|308x16|26.0,226.5
+M|tab-4|0:00|TextView|25.5x26|26.0,250.0
+M|tab-4|0:00|TextView|25.5x26|308.5,250.0
+M|tab-4|السابق|View|48x48|91.0,283.0
+M|tab-4|التالي|View|48x48|221.0,283.0
+M|tab-4|100|TextView|15x24|250.5,350.0
+M|tab-4|تكرار: إيقاف|View|48x48|182.5,383.0
+M|tab-4|عشوائي|View|48x48|234.5,383.0
+M|tab-4|ضيف للمفضلة|View|48x48|286.5,383.0
+M|tab-4|نقطة B|View|47.5x38|26.0,388.0
+M|tab-4|نقطة A|View|47.5x38|78.5,388.0
+M|tab-4|السرعة ×1|View|47x38|131.0,388.0
+M|tab-4|‎×1|TextView|16x26|137.5,394.0
+M|tab-4|B|TextView|8x24.5|46.0,395.0
+M|tab-4|A|TextView|8x24.5|98.5,395.0
+M|tab-4|قائمة الانتظار (0)|TextView|308x26|26.0,486.0
+===MEASURE-END tab-4
+LIB_ROWS 5 ['YouSaKinG', 'EN', 'أضف أغاني وكلمات', 'أضف مجلد', '⋮', 'ابحث بالاسم أو الفنان أو الألبوم', 'الأحدث', 'الكل']
+SHOT lib-list png 111107 nodes 73
+===MEASURE-BEGIN lib-list
+M|lib-list|x13|TextView|0x0|0.0,0.0
+M|lib-list|خيارات الأغنية|View|0x0|0.0,0.0
+M|lib-list|ضيف للمفضلة|View|0x0|0.0,0.0
+M|lib-list|30 أغنية|TextView|0x0|0.0,0.0
+M|lib-list|المشغل|TextView|0x0|0.0,0.0
+M|lib-list|المكتبة|TextView|0x0|0.0,0.0
+M|lib-list|الصوت|TextView|0x0|0.0,0.0
+M|lib-list|أونلاين|TextView|0x0|0.0,0.0
+M|lib-list|المظهر|TextView|0x0|0.0,0.0
+M|lib-list|YouSaKinG|TextView|123x43|46.0,88.0
+M|lib-list|EN|TextView|14.5x24|323.0,101.5
+M|lib-list|⋮|TextView|4.5x39|38.0,163.0
+M|lib-list|أضف مجلد|TextView|74x30|74.0,167.5
+M|lib-list|أضف أغاني وكلمات|TextView|138x30|182.0,167.5
+M|lib-list|الأحدث|TextView|36.5x24.5|66.5,212.5
+M|lib-list|ابحث بالاسم أو الفنان أو الألبوم|TextView|175x26|149.0,216.5
+M|lib-list|القوايم|TextView|40.5x23|42.5,257.5
+M|lib-list|الفنانين|TextView|40.5x24|121.0,257.5
+M|lib-list|الألبومات|TextView|50x24|194.5,257.5
+M|lib-list|الكل|TextView|25.5x23|285.0,257.5
+M|lib-list|الأخيرة|TextView|35.5x24|58.0,292.5
+M|lib-list|الأكثر|TextView|29x24|166.0,292.5
+M|lib-list|المفضلة|TextView|46.5x24|261.5,292.5
+M|lib-list|تكبير أو تصغير القائمة|View|340x48.5|10.0,357.5
+M|lib-list|الكل (30)|TextView|56.5x26|26.0,373.5
+M|lib-list|ضيف للمفضلة|View|48x48|10.0,416.0
+M|lib-list|خيارات الأغنية|View|24x48|58.0,416.0
+M|lib-list|x1|TextView|17x26|327.0,416.0
+M|lib-list|<unknown>|TextView|65.5x21.5|278.5,442.0
+M|lib-list|ضيف للمفضلة|View|48x48|10.0,483.5
+M|lib-list|خيارات الأغنية|View|24x48|58.0,483.5
+M|lib-list|x10|TextView|26x26|318.0,483.5
+M|lib-list|<unknown>|TextView|65.5x21.5|278.5,509.5
+M|lib-list|ضيف للمفضلة|View|48x48|10.0,551.0
+M|lib-list|خيارات الأغنية|View|24x48|58.0,551.0
+M|lib-list|x11|TextView|26x26|318.0,551.0
+M|lib-list|<unknown>|TextView|65.5x21.5|278.5,577.0
+M|lib-list|ضيف للمفضلة|View|48x48|10.0,618.5
+M|lib-list|خيارات الأغنية|View|24x48|58.0,618.5
+M|lib-list|x12|TextView|26x26|318.0,618.5
+M|lib-list|<unknown>|TextView|65.5x21.5|278.5,644.5
+===MEASURE-END lib-list
+SHOT lib-rowmenu png 113945 nodes 10
+===MEASURE-BEGIN lib-rowmenu
+M|lib-rowmenu|إضافة لقايمة|View|32x32|276.0,494.5
+M|lib-rowmenu|+|TextView|10x26|287.0,494.5
+M|lib-rowmenu|حذف الأغنية|View|32x32|276.0,528.5
+M|lib-rowmenu|×|TextView|10x24|287.0,528.5
+===MEASURE-END lib-rowmenu
+HANDLE_NODES [(20, 715, 700, 812)]
+SHOT lib-big png 94918 nodes 64
+===MEASURE-BEGIN lib-big
+M|lib-big|30 أغنية|TextView|0x0|0.0,0.0
+M|lib-big|المشغل|TextView|0x0|0.0,0.0
+M|lib-big|المكتبة|TextView|0x0|0.0,0.0
+M|lib-big|الصوت|TextView|0x0|0.0,0.0
+M|lib-big|أونلاين|TextView|0x0|0.0,0.0
+M|lib-big|المظهر|TextView|0x0|0.0,0.0
+M|lib-big|YouSaKinG|TextView|123x43|46.0,88.0
+M|lib-big|EN|TextView|14.5x24|323.0,101.5
+M|lib-big|تكبير أو تصغير القائمة|View|340x48.5|10.0,150.5
+M|lib-big|الكل (30)|TextView|56.5x26|26.0,166.5
+M|lib-big|ضيف للمفضلة|View|48x48|10.0,209.0
+M|lib-big|خيارات الأغنية|View|24x48|58.0,209.0
+M|lib-big|x1|TextView|17x26|327.0,209.0
+M|lib-big|<unknown>|TextView|65.5x21.5|278.5,235.0
+M|lib-big|ضيف للمفضلة|View|48x48|10.0,276.5
+M|lib-big|خيارات الأغنية|View|24x48|58.0,276.5
+M|lib-big|x10|TextView|26x26|318.0,276.5
+M|lib-big|<unknown>|TextView|65.5x21.5|278.5,302.5
+M|lib-big|ضيف للمفضلة|View|48x48|10.0,344.0
+M|lib-big|خيارات الأغنية|View|24x48|58.0,344.0
+M|lib-big|x11|TextView|26x26|318.0,344.0
+M|lib-big|<unknown>|TextView|65.5x21.5|278.5,370.0
+M|lib-big|ضيف للمفضلة|View|48x48|10.0,411.5
+M|lib-big|خيارات الأغنية|View|24x48|58.0,411.5
+M|lib-big|x12|TextView|26x26|318.0,411.5
+M|lib-big|<unknown>|TextView|65.5x21.5|278.5,437.5
+M|lib-big|ضيف للمفضلة|View|48x48|10.0,479.0
+M|lib-big|خيارات الأغنية|View|24x48|58.0,479.0
+M|lib-big|x13|TextView|26x26|318.0,479.0
+M|lib-big|<unknown>|TextView|65.5x21.5|278.5,505.0
+M|lib-big|ضيف للمفضلة|View|48x48|10.0,546.5
+M|lib-big|خيارات الأغنية|View|24x48|58.0,546.5
+M|lib-big|x14|TextView|26x26|318.0,546.5
+M|lib-big|<unknown>|TextView|65.5x21.5|278.5,572.5
+M|lib-big|ضيف للمفضلة|View|48x48|10.0,614.0
+M|lib-big|خيارات الأغنية|View|24x48|58.0,614.0
+M|lib-big|x15|TextView|26x26|318.0,614.0
+M|lib-big|<unknown>|TextView|65.5x21.5|278.5,640.0
+M|lib-big|ضيف للمفضلة|View|48x2.5|10.0,681.5
+M|lib-big|خيارات الأغنية|View|24x2.5|58.0,681.5
+M|lib-big|x16|TextView|26x2.5|318.0,681.5
+===MEASURE-END lib-big
+DIALOG_ROW_MISS ['YouSaKinG', 'EN', 'الكل (30)', 'x1', '<unknown>', 'x10', '<unknown>', 'x11', '<unknown>', 'x12', '<unknown>', 'x13', '<unknown>', 'x14', '<unknown>', 'x15', '<unknown>', 'x16', '30 أغنية', 'المشغل', 'المكتبة', 'الصوت', 'أونلاين', 'المظهر']
+LANG_OK Player
+FOCUS_OTHER post-0 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-en-0 png 116350 nodes 73
+===MEASURE-BEGIN tab-en-0
+M|tab-en-0|x13|TextView|0x0|0.0,0.0
+M|tab-en-0|Song options|View|0x0|0.0,0.0
+M|tab-en-0|Add to favourites|View|0x0|0.0,0.0
+M|tab-en-0|30 songs|TextView|0x0|0.0,0.0
+M|tab-en-0|Player|TextView|0x0|0.0,0.0
+M|tab-en-0|Library|TextView|0x0|0.0,0.0
+M|tab-en-0|Sound|TextView|0x0|0.0,0.0
+M|tab-en-0|Online|TextView|0x0|0.0,0.0
+M|tab-en-0|Appearance|TextView|0x0|0.0,0.0
+M|tab-en-0|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-en-0|عربي|TextView|27.5x24|316.5,101.5
+M|tab-en-0|⋮|TextView|4.5x39|310.0,163.0
+M|tab-en-0|Add songs & lyrics|TextView|125.5x30|40.0,167.5
+M|tab-en-0|Add folder|TextView|71x30|199.5,167.5
+M|tab-en-0|Newest|TextView|42.5x24.5|257.0,212.5
+M|tab-en-0|Search by title, artist or album|TextView|177x26|36.0,216.5
+M|tab-en-0|All|TextView|13.5x23|56.0,257.5
+M|tab-en-0|Albums|TextView|39x24|121.0,257.5
+M|tab-en-0|Artists|TextView|35x24|201.5,257.5
+M|tab-en-0|Playlists|TextView|44x23|275.5,257.5
+M|tab-en-0|Favorites|TextView|49.5x24|51.0,292.5
+M|tab-en-0|Most played|TextView|64x24|148.0,292.5
+M|tab-en-0|Recent|TextView|37x24|266.0,292.5
+M|tab-en-0|Expand or collapse the list|View|340x48.5|10.0,357.5
+M|tab-en-0|All (30)|TextView|42.5x26|291.5,373.5
+M|tab-en-0|x1|TextView|17x26|16.0,416.0
+M|tab-en-0|Song options|View|44x48|278.0,416.0
+M|tab-en-0|Add to favourites|View|38x48|322.0,416.0
+M|tab-en-0|<unknown>|TextView|65.5x21.5|16.0,442.0
+M|tab-en-0|x10|TextView|26x26|16.0,483.5
+M|tab-en-0|Song options|View|44x48|278.0,483.5
+M|tab-en-0|Add to favourites|View|38x48|322.0,483.5
+M|tab-en-0|<unknown>|TextView|65.5x21.5|16.0,509.5
+M|tab-en-0|x11|TextView|26x26|16.0,551.0
+M|tab-en-0|Song options|View|44x48|278.0,551.0
+M|tab-en-0|Add to favourites|View|38x48|322.0,551.0
+M|tab-en-0|<unknown>|TextView|65.5x21.5|16.0,577.0
+M|tab-en-0|x12|TextView|26x26|16.0,618.5
+M|tab-en-0|Song options|View|44x48|278.0,618.5
+M|tab-en-0|Add to favourites|View|38x48|322.0,618.5
+M|tab-en-0|<unknown>|TextView|65.5x21.5|16.0,644.5
+===MEASURE-END tab-en-0
+FOCUS_OTHER post-1 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-en-1 png 116350 nodes 73
+===MEASURE-BEGIN tab-en-1
+M|tab-en-1|x13|TextView|0x0|0.0,0.0
+M|tab-en-1|Song options|View|0x0|0.0,0.0
+M|tab-en-1|Add to favourites|View|0x0|0.0,0.0
+M|tab-en-1|30 songs|TextView|0x0|0.0,0.0
+M|tab-en-1|Player|TextView|0x0|0.0,0.0
+M|tab-en-1|Library|TextView|0x0|0.0,0.0
+M|tab-en-1|Sound|TextView|0x0|0.0,0.0
+M|tab-en-1|Online|TextView|0x0|0.0,0.0
+M|tab-en-1|Appearance|TextView|0x0|0.0,0.0
+M|tab-en-1|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-en-1|عربي|TextView|27.5x24|316.5,101.5
+M|tab-en-1|⋮|TextView|4.5x39|310.0,163.0
+M|tab-en-1|Add songs & lyrics|TextView|125.5x30|40.0,167.5
+M|tab-en-1|Add folder|TextView|71x30|199.5,167.5
+M|tab-en-1|Newest|TextView|42.5x24.5|257.0,212.5
+M|tab-en-1|Search by title, artist or album|TextView|177x26|36.0,216.5
+M|tab-en-1|All|TextView|13.5x23|56.0,257.5
+M|tab-en-1|Albums|TextView|39x24|121.0,257.5
+M|tab-en-1|Artists|TextView|35x24|201.5,257.5
+M|tab-en-1|Playlists|TextView|44x23|275.5,257.5
+M|tab-en-1|Favorites|TextView|49.5x24|51.0,292.5
+M|tab-en-1|Most played|TextView|64x24|148.0,292.5
+M|tab-en-1|Recent|TextView|37x24|266.0,292.5
+M|tab-en-1|Expand or collapse the list|View|340x48.5|10.0,357.5
+M|tab-en-1|All (30)|TextView|42.5x26|291.5,373.5
+M|tab-en-1|x1|TextView|17x26|16.0,416.0
+M|tab-en-1|Song options|View|44x48|278.0,416.0
+M|tab-en-1|Add to favourites|View|38x48|322.0,416.0
+M|tab-en-1|<unknown>|TextView|65.5x21.5|16.0,442.0
+M|tab-en-1|x10|TextView|26x26|16.0,483.5
+M|tab-en-1|Song options|View|44x48|278.0,483.5
+M|tab-en-1|Add to favourites|View|38x48|322.0,483.5
+M|tab-en-1|<unknown>|TextView|65.5x21.5|16.0,509.5
+M|tab-en-1|x11|TextView|26x26|16.0,551.0
+M|tab-en-1|Song options|View|44x48|278.0,551.0
+M|tab-en-1|Add to favourites|View|38x48|322.0,551.0
+M|tab-en-1|<unknown>|TextView|65.5x21.5|16.0,577.0
+M|tab-en-1|x12|TextView|26x26|16.0,618.5
+M|tab-en-1|Song options|View|44x48|278.0,618.5
+M|tab-en-1|Add to favourites|View|38x48|322.0,618.5
+M|tab-en-1|<unknown>|TextView|65.5x21.5|16.0,644.5
+===MEASURE-END tab-en-1
+FOCUS_OTHER post-2 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-en-2 png 116350 nodes 73
+===MEASURE-BEGIN tab-en-2
+M|tab-en-2|x13|TextView|0x0|0.0,0.0
+M|tab-en-2|Song options|View|0x0|0.0,0.0
+M|tab-en-2|Add to favourites|View|0x0|0.0,0.0
+M|tab-en-2|30 songs|TextView|0x0|0.0,0.0
+M|tab-en-2|Player|TextView|0x0|0.0,0.0
+M|tab-en-2|Library|TextView|0x0|0.0,0.0
+M|tab-en-2|Sound|TextView|0x0|0.0,0.0
+M|tab-en-2|Online|TextView|0x0|0.0,0.0
+M|tab-en-2|Appearance|TextView|0x0|0.0,0.0
+M|tab-en-2|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-en-2|عربي|TextView|27.5x24|316.5,101.5
+M|tab-en-2|⋮|TextView|4.5x39|310.0,163.0
+M|tab-en-2|Add songs & lyrics|TextView|125.5x30|40.0,167.5
+M|tab-en-2|Add folder|TextView|71x30|199.5,167.5
+M|tab-en-2|Newest|TextView|42.5x24.5|257.0,212.5
+M|tab-en-2|Search by title, artist or album|TextView|177x26|36.0,216.5
+M|tab-en-2|All|TextView|13.5x23|56.0,257.5
+M|tab-en-2|Albums|TextView|39x24|121.0,257.5
+M|tab-en-2|Artists|TextView|35x24|201.5,257.5
+M|tab-en-2|Playlists|TextView|44x23|275.5,257.5
+M|tab-en-2|Favorites|TextView|49.5x24|51.0,292.5
+M|tab-en-2|Most played|TextView|64x24|148.0,292.5
+M|tab-en-2|Recent|TextView|37x24|266.0,292.5
+M|tab-en-2|Expand or collapse the list|View|340x48.5|10.0,357.5
+M|tab-en-2|All (30)|TextView|42.5x26|291.5,373.5
+M|tab-en-2|x1|TextView|17x26|16.0,416.0
+M|tab-en-2|Song options|View|44x48|278.0,416.0
+M|tab-en-2|Add to favourites|View|38x48|322.0,416.0
+M|tab-en-2|<unknown>|TextView|65.5x21.5|16.0,442.0
+M|tab-en-2|x10|TextView|26x26|16.0,483.5
+M|tab-en-2|Song options|View|44x48|278.0,483.5
+M|tab-en-2|Add to favourites|View|38x48|322.0,483.5
+M|tab-en-2|<unknown>|TextView|65.5x21.5|16.0,509.5
+M|tab-en-2|x11|TextView|26x26|16.0,551.0
+M|tab-en-2|Song options|View|44x48|278.0,551.0
+M|tab-en-2|Add to favourites|View|38x48|322.0,551.0
+M|tab-en-2|<unknown>|TextView|65.5x21.5|16.0,577.0
+M|tab-en-2|x12|TextView|26x26|16.0,618.5
+M|tab-en-2|Song options|View|44x48|278.0,618.5
+M|tab-en-2|Add to favourites|View|38x48|322.0,618.5
+M|tab-en-2|<unknown>|TextView|65.5x21.5|16.0,644.5
+===MEASURE-END tab-en-2
+FOCUS_OTHER post-3 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-en-3 png 116600 nodes 73
+===MEASURE-BEGIN tab-en-3
+M|tab-en-3|x13|TextView|0x0|0.0,0.0
+M|tab-en-3|Song options|View|0x0|0.0,0.0
+M|tab-en-3|Add to favourites|View|0x0|0.0,0.0
+M|tab-en-3|30 songs|TextView|0x0|0.0,0.0
+M|tab-en-3|Player|TextView|0x0|0.0,0.0
+M|tab-en-3|Library|TextView|0x0|0.0,0.0
+M|tab-en-3|Sound|TextView|0x0|0.0,0.0
+M|tab-en-3|Online|TextView|0x0|0.0,0.0
+M|tab-en-3|Appearance|TextView|0x0|0.0,0.0
+M|tab-en-3|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-en-3|عربي|TextView|27.5x24|316.5,101.5
+M|tab-en-3|⋮|TextView|4.5x39|310.0,163.0
+M|tab-en-3|Add songs & lyrics|TextView|125.5x30|40.0,167.5
+M|tab-en-3|Add folder|TextView|71x30|199.5,167.5
+M|tab-en-3|Newest|TextView|42.5x24.5|257.0,212.5
+M|tab-en-3|Search by title, artist or album|TextView|177x26|36.0,216.5
+M|tab-en-3|All|TextView|13.5x23|56.0,257.5
+M|tab-en-3|Albums|TextView|39x24|121.0,257.5
+M|tab-en-3|Artists|TextView|35x24|201.5,257.5
+M|tab-en-3|Playlists|TextView|44x23|275.5,257.5
+M|tab-en-3|Favorites|TextView|49.5x24|51.0,292.5
+M|tab-en-3|Most played|TextView|64x24|148.0,292.5
+M|tab-en-3|Recent|TextView|37x24|266.0,292.5
+M|tab-en-3|Expand or collapse the list|View|340x48.5|10.0,357.5
+M|tab-en-3|All (30)|TextView|42.5x26|291.5,373.5
+M|tab-en-3|x1|TextView|17x26|16.0,416.0
+M|tab-en-3|Song options|View|44x48|278.0,416.0
+M|tab-en-3|Add to favourites|View|38x48|322.0,416.0
+M|tab-en-3|<unknown>|TextView|65.5x21.5|16.0,442.0
+M|tab-en-3|x10|TextView|26x26|16.0,483.5
+M|tab-en-3|Song options|View|44x48|278.0,483.5
+M|tab-en-3|Add to favourites|View|38x48|322.0,483.5
+M|tab-en-3|<unknown>|TextView|65.5x21.5|16.0,509.5
+M|tab-en-3|x11|TextView|26x26|16.0,551.0
+M|tab-en-3|Song options|View|44x48|278.0,551.0
+M|tab-en-3|Add to favourites|View|38x48|322.0,551.0
+M|tab-en-3|<unknown>|TextView|65.5x21.5|16.0,577.0
+M|tab-en-3|x12|TextView|26x26|16.0,618.5
+M|tab-en-3|Song options|View|44x48|278.0,618.5
+M|tab-en-3|Add to favourites|View|38x48|322.0,618.5
+M|tab-en-3|<unknown>|TextView|65.5x21.5|16.0,644.5
+===MEASURE-END tab-en-3
+FOCUS_OTHER post-4 mResumedActivity: ActivityRecord{6e7e271 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+SHOT tab-en-4 png 116600 nodes 73
+===MEASURE-BEGIN tab-en-4
+M|tab-en-4|x13|TextView|0x0|0.0,0.0
+M|tab-en-4|Song options|View|0x0|0.0,0.0
+M|tab-en-4|Add to favourites|View|0x0|0.0,0.0
+M|tab-en-4|30 songs|TextView|0x0|0.0,0.0
+M|tab-en-4|Player|TextView|0x0|0.0,0.0
+M|tab-en-4|Library|TextView|0x0|0.0,0.0
+M|tab-en-4|Sound|TextView|0x0|0.0,0.0
+M|tab-en-4|Online|TextView|0x0|0.0,0.0
+M|tab-en-4|Appearance|TextView|0x0|0.0,0.0
+M|tab-en-4|YouSaKinG|TextView|123x43|46.0,88.0
+M|tab-en-4|عربي|TextView|27.5x24|316.5,101.5
+M|tab-en-4|⋮|TextView|4.5x39|310.0,163.0
+M|tab-en-4|Add songs & lyrics|TextView|125.5x30|40.0,167.5
+M|tab-en-4|Add folder|TextView|71x30|199.5,167.5
+M|tab-en-4|Newest|TextView|42.5x24.5|257.0,212.5
+M|tab-en-4|Search by title, artist or album|TextView|177x26|36.0,216.5
+M|tab-en-4|All|TextView|13.5x23|56.0,257.5
+M|tab-en-4|Albums|TextView|39x24|121.0,257.5
+M|tab-en-4|Artists|TextView|35x24|201.5,257.5
+M|tab-en-4|Playlists|TextView|44x23|275.5,257.5
+M|tab-en-4|Favorites|TextView|49.5x24|51.0,292.5
+M|tab-en-4|Most played|TextView|64x24|148.0,292.5
+M|tab-en-4|Recent|TextView|37x24|266.0,292.5
+M|tab-en-4|Expand or collapse the list|View|340x48.5|10.0,357.5
+M|tab-en-4|All (30)|TextView|42.5x26|291.5,373.5
+M|tab-en-4|x1|TextView|17x26|16.0,416.0
+M|tab-en-4|Song options|View|44x48|278.0,416.0
+M|tab-en-4|Add to favourites|View|38x48|322.0,416.0
+M|tab-en-4|<unknown>|TextView|65.5x21.5|16.0,442.0
+M|tab-en-4|x10|TextView|26x26|16.0,483.5
+M|tab-en-4|Song options|View|44x48|278.0,483.5
+M|tab-en-4|Add to favourites|View|38x48|322.0,483.5
+M|tab-en-4|<unknown>|TextView|65.5x21.5|16.0,509.5
+M|tab-en-4|x11|TextView|26x26|16.0,551.0
+M|tab-en-4|Song options|View|44x48|278.0,551.0
+M|tab-en-4|Add to favourites|View|38x48|322.0,551.0
+M|tab-en-4|<unknown>|TextView|65.5x21.5|16.0,577.0
+M|tab-en-4|x12|TextView|26x26|16.0,618.5
+M|tab-en-4|Song options|View|44x48|278.0,618.5
+M|tab-en-4|Add to favourites|View|38x48|322.0,618.5
+M|tab-en-4|<unknown>|TextView|65.5x21.5|16.0,644.5
+===MEASURE-END tab-en-4
+DONE
+theme shots skipped in this run (script time cap)

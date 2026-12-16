@@ -1,0 +1,73 @@
+||FrameLayout|0,0,720,1368
+||LinearLayout|0,0,720,1368
+||FrameLayout|0,0,720,1368
+||ComposeView|0,0,720,1368
+||View|0,0,720,1368
+YouSaKinG||TextView|92,176,338,262
+||View|424,179,518,275
+||View|518,179,612,275
+||View|612,179,708,275
+عربي||TextView|633,203,688,251
+||View|52,317,359,413
+Add songs & lyrics||TextView|80,335,331,395
+||View|371,317,569,413
+Add folder||TextView|399,335,541,395
+||View|577,317,673,413
+⋮||TextView|620,326,629,404
+||EditText|72,411,466,507
+Search by title, artist or album||TextView|72,433,426,485
+||View|498,411,668,507
+Newest||TextView|514,425,599,474
+||View|52,491,198,561
+All||TextView|112,515,139,561
+||View|208,491,354,587
+Albums||TextView|242,515,320,563
+||View|364,491,511,587
+Artists||TextView|403,515,473,563
+||View|521,491,668,561
+Playlists||TextView|551,515,639,561
+||View|52,561,250,657
+Favorites||TextView|102,585,201,633
+||View|260,561,459,657
+Most played||TextView|296,585,424,633
+||View|469,561,668,657
+Recent||TextView|532,585,606,633
+|Expand or collapse the list|View|20,715,700,812
+All (30)||TextView|583,747,668,799
+||View|20,812,700,1368
+||View|32,820,564,939
+x1||TextView|32,832,66,884
+<unknown>||TextView|32,884,163,927
+|Song options|View|556,832,644,928
+|Add to favourites|View|644,832,720,928
+||View|32,955,564,1074
+x10||TextView|32,967,84,1019
+<unknown>||TextView|32,1019,163,1062
+|Song options|View|556,967,644,1063
+|Add to favourites|View|644,967,720,1063
+||View|32,1090,564,1209
+x11||TextView|32,1102,84,1154
+<unknown>||TextView|32,1154,163,1197
+|Song options|View|556,1102,644,1198
+|Add to favourites|View|644,1102,720,1198
+||View|32,1225,564,1344
+x12||TextView|32,1237,84,1289
+<unknown>||TextView|32,1289,163,1332
+|Song options|View|556,1237,644,1333
+|Add to favourites|View|644,1237,720,1333
+||View|32,1360,564,1368
+x13||TextView|0,0,0,0
+|Song options|View|0,0,0,0
+|Add to favourites|View|0,0,0,0
+30 songs||TextView|0,0,0,0
+||View|0,0,0,0
+Player||TextView|0,0,0,0
+||View|0,0,0,0
+Library||TextView|0,0,0,0
+||View|0,0,0,0
+Sound||TextView|0,0,0,0
+||View|0,0,0,0
+Online||TextView|0,0,0,0
+||View|0,0,0,0
+Appearance||TextView|0,0,0,0
+||View|0,0,0,0
