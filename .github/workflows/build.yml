@@ -1290,7 +1290,8 @@ jobs:
               </set>
           </map>
           XEOF
-          ls -l /tmp/Pro_Tone_440.wav f.xml
+          ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=880:duration=20" -metadata title="Tagged Test" -metadata artist="مطرب تجريبي" -metadata album="ألبوم تجريبي" -ar 22050 -ac 1 /tmp/Pro_Tagged.mp3 || true
+          ls -l /tmp/Pro_Tone_440.wav /tmp/Pro_Tagged.mp3 f.xml
           cat > /tmp/w.xml <<'WEOF'
           <?xml version='1.0' encoding='utf-8' standalone='no' ?>
           <map>
@@ -1341,7 +1342,10 @@ jobs:
             sleep 6
             adb push /tmp/Pro_Tone_784.wav /sdcard/Music/AlbumB/04_fourth.wav || true
             adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumB/04_fourth.wav || true
-            adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added 2>/dev/null | head -8 || true
+            adb push /tmp/Pro_Tagged.mp3 /sdcard/Music/AlbumA/05_tagged.mp3 || true
+            for i in 1 2 3 4 5 6; do adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumA/05_tagged.mp3 || true; c=$(adb shell content query --uri content://media/external/audio/media --projection _display_name:is_music --where "_display_name='05_tagged.mp3'" 2>/dev/null | grep -c 'is_music=1' || true); [ "$c" -ge 1 ] && break; sleep 4; done
+            for i in 1 2 3 4 5 6; do c=$(adb shell content query --uri content://media/external/audio/media --projection is_music 2>/dev/null | grep -c 'is_music=1' || true); [ "$c" -ge 5 ] && break; adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumB/04_fourth.wav || true; sleep 4; done
+            adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music 2>/dev/null | head -8 || true
             adb push f.xml /data/local/tmp/f.xml || true
             adb push /tmp/w.xml /data/local/tmp/w.xml || true
             adb push /tmp/a.xml /data/local/tmp/a.xml || true
