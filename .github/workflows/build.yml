@@ -784,9 +784,20 @@ jobs:
               return False
           AR = ["\u0627\u0644\u0645\u0634\u063a\u0644", "\u0627\u0644\u0645\u0643\u062a\u0628\u0629", "\u0627\u0644\u0635\u0648\u062a", "\u0623\u0648\u0646\u0644\u0627\u064a\u0646", "\u0627\u0644\u0645\u0638\u0647\u0631"]
           EN = ["Player", "Library", "Sound", "Online", "Appearance"]
+          def dismiss_any_dialog():
+              # First-run dialogs (background playback / welcome) cover the nav: clear them before every tap.
+              for _ in range(4):
+                  ns = dump()
+                  b = [n for n in ns if (n["t"] or "") in ("\u0644\u0627\u062d\u0642\u064b\u0627", "Later") or (n["d"] or "") in ("\u0644\u0627\u062d\u0642\u064b\u0627", "Later")]
+                  if not b:
+                      b = [n for n in ns if (n["t"] or "") in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start") or (n["d"] or "") in ("\u064a\u0644\u0627 \u0646\u0628\u062f\u0623", "Let's start")]
+                  if not b:
+                      return
+                  tap(b[0]); time.sleep(2); print("DIALOG_DISMISSED")
           def pass_tabs(labels, prefix):
               for i, lab in enumerate(labels):
                   ensure_app("pre-%d" % i)
+                  dismiss_any_dialog()
                   ns = dump()
                   hits = [n for n in ns if n["t"] == lab or n["d"] == lab]
                   if not hits:
@@ -1274,6 +1285,9 @@ jobs:
           <?xml version='1.0' encoding='utf-8' standalone='no' ?>
           <map>
               <boolean name="auto_picked" value="true" />
+              <set name="msOn">
+                  <string>ms|Music</string>
+              </set>
           </map>
           XEOF
           ls -l /tmp/Pro_Tone_440.wav f.xml
@@ -1301,11 +1315,20 @@ jobs:
             adb shell pm grant com.yousaking.pro.debug android.permission.READ_MEDIA_AUDIO || true
             adb shell settings put global hide_error_dialogs 1 || true
             adb shell mkdir -p /sdcard/Music/AlbumA /sdcard/Music/AlbumB || true
-            adb push /tmp/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_440.wav || true
-            adb push /tmp/Pro_Tone_523.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav || true
-            adb push /tmp/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav || true
-            adb push /tmp/Pro_Tone_784.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav || true
-            for f in /sdcard/Music/AlbumA/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav; do adb shell content call --uri content://media --method scan_file --arg $f || true; done
+            # One song at a time, each scanned before the next arrives, so MediaStore gives every one a
+            # different DATE_ADDED and «الأحدث» can be proven: 01 added first ... 04 added last.
+            adb push /tmp/Pro_Tone_440.wav /sdcard/Music/AlbumA/01_first.wav || true
+            adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumA/01_first.wav || true
+            sleep 6
+            adb push /tmp/Pro_Tone_523.wav /sdcard/Music/AlbumA/02_second.wav || true
+            adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumA/02_second.wav || true
+            sleep 6
+            adb push /tmp/Pro_Tone_659.wav /sdcard/Music/AlbumB/03_third.wav || true
+            adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumB/03_third.wav || true
+            sleep 6
+            adb push /tmp/Pro_Tone_784.wav /sdcard/Music/AlbumB/04_fourth.wav || true
+            adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumB/04_fourth.wav || true
+            adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added 2>/dev/null | head -8 || true
             cat > w.xml <<'WEOF'
             <?xml version='1.0' encoding='utf-8' standalone='no' ?>
             <map>
@@ -1323,9 +1346,10 @@ jobs:
             adb push a.xml /data/local/tmp/a.xml || true
             adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml; cp /data/local/tmp/w.xml shared_prefs/welcome.xml; cp /data/local/tmp/a.xml shared_prefs/app.xml'" || true
             adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
-            python3 shots.py 2>&1 | tee shots.log
+            python3 shots.py 2>&1 | tee shots.log || true
             python3 -m pip install --quiet pillow || true
             timeout 1500 python3 theme_shots.py 2>&1 | tee -a shots.log || true
+            echo SHOTS_STEP_DONE
 
       - name: Show shots log tail
         if: always()
