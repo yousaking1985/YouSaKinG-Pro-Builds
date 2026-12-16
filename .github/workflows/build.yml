@@ -1438,11 +1438,27 @@ jobs:
             adb shell input keyevent KEYCODE_DPAD_CENTER || true
             sleep 4
             adb exec-out screencap -p > screenshots/main-2.png || true
-            adb shell input tap 487 1485 || true
-            sleep 1
+            adb shell cat /proc/net/unix | grep -i devtools >> shots.log 2>&1 || true
+            adb shell input keyevent KEYCODE_TAB || true
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
+            sleep 2
+            adb exec-out screencap -p > screenshots/main-tab1.png || true
+            adb shell input keyevent KEYCODE_TAB || true
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
+            sleep 2
+            adb exec-out screencap -p > screenshots/main-tab2.png || true
+            adb shell input keyevent KEYCODE_TAB || true
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
+            sleep 2
+            adb exec-out screencap -p > screenshots/main-tab3.png || true
+            adb shell input keyevent KEYCODE_TAB || true
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
+            sleep 2
+            adb exec-out screencap -p > screenshots/main-tab4.png || true
+            adb shell input keyevent KEYCODE_TAB || true
             adb shell input keyevent KEYCODE_DPAD_CENTER || true
             sleep 3
-            adb exec-out screencap -p > screenshots/main-t1.png || true
+            adb exec-out screencap -p > screenshots/main-tab5.png || true
             adb shell input tap 487 1485 || true
             sleep 4
             adb exec-out screencap -p > screenshots/main-lib-closed.png || true
