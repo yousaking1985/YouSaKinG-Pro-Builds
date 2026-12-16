@@ -1344,7 +1344,12 @@ jobs:
             adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumB/04_fourth.wav || true
             adb push /tmp/Pro_Tagged.mp3 /sdcard/Music/AlbumA/05_tagged.mp3 || true
             for i in 1 2 3 4 5 6; do adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumA/05_tagged.mp3 || true; c=$(adb shell content query --uri content://media/external/audio/media --projection _display_name:is_music --where "_display_name='05_tagged.mp3'" 2>/dev/null | grep -c 'is_music=1' || true); [ "$c" -ge 1 ] && break; sleep 4; done
-            for i in 1 2 3 4 5 6 7 8; do c=$(adb shell content query --uri content://media/external/audio/media --projection is_music 2>/dev/null | grep -c 'is_music=1' || true); [ "$c" -ge 5 ] && break; for f in /sdcard/Music/AlbumA/01_first.wav /sdcard/Music/AlbumA/02_second.wav /sdcard/Music/AlbumB/03_third.wav /sdcard/Music/AlbumB/04_fourth.wav /sdcard/Music/AlbumA/05_tagged.mp3; do adb shell content call --uri content://media --method scan_file --arg $f >/dev/null 2>&1 || true; done; sleep 5; done
+            ( command -v ffmpeg >/dev/null 2>&1 && ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=880:duration=20" -metadata title="Tagged Test" -metadata artist="مطرب تجريبي" -metadata album="ألبوم تجريبي" -ar 22050 -ac 1 /tmp/Pro_Tagged.mp3 && echo TAGGED_OK || echo TAGGED_NO_FFMPEG ) >> shots.log 2>&1 || true
+            adb push /tmp/Pro_Tagged.mp3 /sdcard/Music/AlbumA/05_tagged.mp3 >> shots.log 2>&1 || true
+            sleep 12
+            adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumA/05_tagged.mp3 >> shots.log 2>&1 || true
+            sleep 20
+            for i in 1 2 3 4 5 6 7 8 9 10 11 12; do c=$(adb shell content query --uri content://media/external/audio/media --projection is_music 2>/dev/null | grep -c 'is_music=1' || true); [ "$c" -ge 5 ] && break; for f in /sdcard/Music/AlbumA/01_first.wav /sdcard/Music/AlbumA/02_second.wav /sdcard/Music/AlbumB/03_third.wav /sdcard/Music/AlbumB/04_fourth.wav /sdcard/Music/AlbumA/05_tagged.mp3; do adb shell content call --uri content://media --method scan_file --arg $f >/dev/null 2>&1 || true; done; sleep 5; done
             adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music 2>/dev/null | head -8 || true
             adb push f.xml /data/local/tmp/f.xml || true
             adb push /tmp/w.xml /data/local/tmp/w.xml || true
@@ -1360,6 +1365,9 @@ jobs:
             adb exec-out screencap -p > screenshots/dialog-bg.png || true
             adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1 || true
             adb pull /sdcard/d.xml screenshots/dialog-bg.xml || true
+            adb shell input tap 263 958 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/dialog-dismissed.png || true
             adb shell input tap 433 1513 || true
             sleep 3
             adb exec-out screencap -p > screenshots/lib-handle-before.png || true
