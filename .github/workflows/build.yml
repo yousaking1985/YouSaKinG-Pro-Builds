@@ -850,7 +850,9 @@ jobs:
           pass_tabs(AR, "tab")
           # the two library states that had no shot yet: the row options popup landing on its own button,
           # and the list expanded over the bottom bar.
-          for ly in (1538, 1520, 1500):
+          # input y runs ~60-100px lower than the screenshot y: 1538 opened recents and 1500 the home
+          # screen, so walk up until the library answers.
+          for ly in (1470, 1455, 1440, 1425, 1410, 1395):
               tapxy(NAVXY[1][0], ly); time.sleep(4)
               ns = dump()
               rows = len([n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")])
