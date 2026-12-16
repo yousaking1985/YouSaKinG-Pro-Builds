@@ -1357,7 +1357,9 @@ jobs:
             sleep 12
             adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumA/05_tagged.mp3 >> shots.log 2>&1 || true
             sleep 20
-            for i in 1 2 3 4 5 6 7 8 9 10 11 12; do c=$(adb shell content query --uri content://media/external/audio/media --projection is_music 2>/dev/null | grep -c 'is_music=1' || true); [ "$c" -ge 5 ] && break; for f in /sdcard/Music/AlbumA/01_first.wav /sdcard/Music/AlbumA/02_second.wav /sdcard/Music/AlbumB/03_third.wav /sdcard/Music/AlbumB/04_fourth.wav /sdcard/Music/AlbumA/05_tagged.mp3; do adb shell content call --uri content://media --method scan_file --arg $f >/dev/null 2>&1 || true; done; sleep 5; done
+            adb shell content call --uri content://media --method scan_volume --arg external_primary >> shots.log 2>&1 || true
+            for i in $(seq 1 20); do c=$(adb shell content query --uri content://media/external/audio/media --projection is_music 2>/dev/null | grep -c 'is_music=1' || true); echo "MUSIC_COUNT $c" >> shots.log; [ "$c" -ge 30 ] && break; sleep 5; done
+            for i in 1 2 3; do c=$(adb shell content query --uri content://media/external/audio/media --projection is_music 2>/dev/null | grep -c 'is_music=1' || true); [ "$c" -ge 30 ] && break; for f in /sdcard/Music/AlbumA/01_first.wav /sdcard/Music/AlbumA/02_second.wav /sdcard/Music/AlbumB/03_third.wav /sdcard/Music/AlbumB/04_fourth.wav /sdcard/Music/AlbumA/05_tagged.mp3; do adb shell content call --uri content://media --method scan_file --arg $f >/dev/null 2>&1 || true; done; sleep 5; done
             adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music 2>/dev/null | head -8 || true
             adb push f.xml /data/local/tmp/f.xml || true
             adb push /tmp/w.xml /data/local/tmp/w.xml || true
