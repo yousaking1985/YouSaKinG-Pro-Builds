@@ -1311,9 +1311,7 @@ jobs:
           ls -l /tmp/w.xml /tmp/a.xml
       - name: Fetch the published الأساسي APK
         run: |
-          url=$(curl -sSL https://api.github.com/repos/yousaking1985/YouSaKinG-Updates/releases/latest | python3 -c "import sys,json;d=json.load(sys.stdin);print([a['browser_download_url'] for a in d.get('assets',[]) if a['name'].lower().endswith('.apk')][0])")
-          echo "$url"
-          curl -sSL -o main.apk "$url"
+          curl -sSL -o main.apk https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.4.7-b117/YouSaKinG-5.4.7.apk
           ls -l main.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
