@@ -1387,6 +1387,11 @@ jobs:
             adb shell input tap 433 1513 || true
             sleep 3
             adb exec-out screencap -p > screenshots/lib-handle-before.png || true
+            adb shell input tap 120 880 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/pro-row-menu.png || true
+            adb shell input keyevent KEYCODE_BACK || true
+            sleep 2
             adb shell input tap 360 712 || true
             sleep 3
             adb exec-out screencap -p > screenshots/lib-handle-after.png || true
@@ -1414,16 +1419,23 @@ jobs:
             adb shell monkey -p com.YouSaKinG.app -c android.intent.category.LAUNCHER 1 >> shots.log 2>&1 || true
             sleep 14
             adb exec-out screencap -p > screenshots/main-0.png || true
+            adb shell input tap 360 875 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-1.png || true
+            adb shell input tap 360 1180 || true
+            sleep 5
+            adb exec-out screencap -p > screenshots/main-2.png || true
             adb shell input tap 487 1535 || true
             sleep 5
             adb exec-out screencap -p > screenshots/main-lib-closed.png || true
             adb shell input tap 360 630 || true
             sleep 4
             adb exec-out screencap -p > screenshots/main-lib-open.png || true
-            adb shell input tap 60 900 || true
+            adb shell input tap 200 780 || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-row-menu.png || true
             for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 360 1250 360 400 110 || true; sleep 1; done
+            sleep 2
             adb exec-out screencap -p > screenshots/main-lib-end.png || true
             echo PHASE_CAPTURES_END
             adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music:relative_path >> shots.log 2>&1 || true
