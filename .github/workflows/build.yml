@@ -1276,6 +1276,10 @@ jobs:
         run: |
           python3 - <<'TONE'
           import wave, math, struct
+          for i in range(1,27):
+              with wave.open('/tmp/Pro_Extra_%d.wav' % i,'wb') as f:
+                  f.setparams((1,2,22050,0,'NONE','not compressed'))
+                  f.writeframes(b''.join(struct.pack('<h',int(4000*math.sin(2*math.pi*(300+10*i)*j/22050))) for j in range(22050*12)))
           for hz, nm in ((440,'Pro_Tone_440'),(523,'Pro_Tone_523'),(659,'Pro_Tone_659'),(784,'Pro_Tone_784')):
               with wave.open('/tmp/'+nm+'.wav','wb') as f:
                   f.setparams((1,2,22050,0,'NONE','not compressed'))
@@ -1328,7 +1332,7 @@ jobs:
             adb shell pm grant com.yousaking.pro.debug android.permission.POST_NOTIFICATIONS || true
             adb shell pm grant com.yousaking.pro.debug android.permission.READ_MEDIA_AUDIO || true
             adb shell settings put global hide_error_dialogs 1 || true
-            adb shell mkdir -p /sdcard/Music/AlbumA /sdcard/Music/AlbumB || true
+            adb shell mkdir -p /sdcard/Music/AlbumA /sdcard/Music/AlbumB /sdcard/Music/AlbumC || true
             # One song at a time, each scanned before the next arrives, so MediaStore gives every one a
             # different DATE_ADDED and «الأحدث» can be proven: 01 added first ... 04 added last.
             adb push /tmp/Pro_Tone_440.wav /sdcard/Music/AlbumA/01_first.wav || true
@@ -1344,8 +1348,12 @@ jobs:
             adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumB/04_fourth.wav || true
             adb push /tmp/Pro_Tagged.mp3 /sdcard/Music/AlbumA/05_tagged.mp3 || true
             for i in 1 2 3 4 5 6; do adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumA/05_tagged.mp3 || true; c=$(adb shell content query --uri content://media/external/audio/media --projection _display_name:is_music --where "_display_name='05_tagged.mp3'" 2>/dev/null | grep -c 'is_music=1' || true); [ "$c" -ge 1 ] && break; sleep 4; done
+            : > shots.log
             ( command -v ffmpeg >/dev/null 2>&1 && ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=880:duration=20" -metadata title="Tagged Test" -metadata artist="مطرب تجريبي" -metadata album="ألبوم تجريبي" -ar 22050 -ac 1 /tmp/Pro_Tagged.mp3 && echo TAGGED_OK || echo TAGGED_NO_FFMPEG ) >> shots.log 2>&1 || true
             adb push /tmp/Pro_Tagged.mp3 /sdcard/Music/AlbumA/05_tagged.mp3 >> shots.log 2>&1 || true
+            for i in $(seq 1 26); do adb push /tmp/Pro_Extra_$i.wav /sdcard/Music/AlbumC/x$i.wav >/dev/null 2>&1 || true; done
+            sleep 15
+            for i in $(seq 1 26); do adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumC/x$i.wav >/dev/null 2>&1 || true; done
             sleep 12
             adb shell content call --uri content://media --method scan_file --arg /sdcard/Music/AlbumA/05_tagged.mp3 >> shots.log 2>&1 || true
             sleep 20
@@ -1392,7 +1400,7 @@ jobs:
             adb shell uiautomator dump /sdcard/lb.xml >/dev/null 2>&1 || true
             adb pull /sdcard/lb.xml screenshots/lib-bottom.xml || true
             echo PHASE_CAPTURES_END
-            adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music:relative_path > shots.log 2>&1 || true
+            adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music:relative_path >> shots.log 2>&1 || true
             adb shell ls -l /sdcard/Music/AlbumB >> shots.log 2>&1 || true
             python3 shots.py 2>&1 | tee -a shots.log || true
             python3 -m pip install --quiet pillow || true
