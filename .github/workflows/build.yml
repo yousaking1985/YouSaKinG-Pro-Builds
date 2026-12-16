@@ -813,6 +813,15 @@ jobs:
                       return
                   time.sleep(3)
           dismiss_welcome()
+          def dismiss_bg():
+              # First-run «التشغيل في الخلفية» dialog: tap لاحقًا so it never covers the tab shots.
+              for _ in range(6):
+                  ns = dump()
+                  b = [n for n in ns if n["t"] in ("\u0644\u0627\u062d\u0642\u064b\u0627", "Later") or n["d"] in ("\u0644\u0627\u062d\u0642\u064b\u0627", "Later")]
+                  if not b:
+                      break
+                  tap(b[0]); time.sleep(2); print("BG_DISMISSED")
+          dismiss_bg()
           print("WAIT_UI", wait_ui(AR, 180))
           ensure_app("start")
           pass_tabs(AR, "tab")
@@ -1297,8 +1306,22 @@ jobs:
             adb push /tmp/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav || true
             adb push /tmp/Pro_Tone_784.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav || true
             for f in /sdcard/Music/AlbumA/Pro_Tone_440.wav /sdcard/Music/AlbumA/Pro_Tone_523.wav /sdcard/Music/AlbumB/Pro_Tone_659.wav /sdcard/Music/AlbumB/Pro_Tone_784.wav; do adb shell content call --uri content://media --method scan_file --arg $f || true; done
+            cat > w.xml <<'WEOF'
+            <?xml version='1.0' encoding='utf-8' standalone='no' ?>
+            <map>
+                <boolean name="welcomed" value="true" />
+            </map>
+            WEOF
+            cat > a.xml <<'AEOF'
+            <?xml version='1.0' encoding='utf-8' standalone='no' ?>
+            <map>
+                <boolean name="bgask" value="true" />
+            </map>
+            AEOF
             adb push f.xml /data/local/tmp/f.xml || true
-            adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml'" || true
+            adb push w.xml /data/local/tmp/w.xml || true
+            adb push a.xml /data/local/tmp/a.xml || true
+            adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml; cp /data/local/tmp/w.xml shared_prefs/welcome.xml; cp /data/local/tmp/a.xml shared_prefs/app.xml'" || true
             adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
             python3 shots.py 2>&1 | tee shots.log
             python3 -m pip install --quiet pillow || true
