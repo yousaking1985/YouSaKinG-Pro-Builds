@@ -1351,9 +1351,7 @@ jobs:
             adb push /tmp/a.xml /data/local/tmp/a.xml || true
             adb shell "run-as com.yousaking.pro.debug sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/f.xml shared_prefs/folders.xml; cp /data/local/tmp/w.xml shared_prefs/welcome.xml; cp /data/local/tmp/a.xml shared_prefs/app.xml'" || true
             adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity
-            adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music:relative_path > shots.log 2>&1 || true
-            adb shell ls -l /sdcard/Music/AlbumB >> shots.log 2>&1 || true
-            python3 shots.py 2>&1 | tee -a shots.log || true
+            echo PHASE_CAPTURES_BEGIN
             mkdir -p screenshots || true
             adb shell "run-as com.yousaking.pro.debug sh -c 'rm -f shared_prefs/app.xml'" || true
             adb shell am force-stop com.yousaking.pro.debug || true
@@ -1385,6 +1383,10 @@ jobs:
             adb exec-out screencap -p > screenshots/lib-bottom.png || true
             adb shell uiautomator dump /sdcard/lb.xml >/dev/null 2>&1 || true
             adb pull /sdcard/lb.xml screenshots/lib-bottom.xml || true
+            echo PHASE_CAPTURES_END
+            adb shell content query --uri content://media/external/audio/media --projection _display_name:date_added:artist:is_music:relative_path > shots.log 2>&1 || true
+            adb shell ls -l /sdcard/Music/AlbumB >> shots.log 2>&1 || true
+            python3 shots.py 2>&1 | tee -a shots.log || true
             python3 -m pip install --quiet pillow || true
             echo 'theme shots skipped in this run (script time cap)' | tee -a shots.log || true
             echo SHOTS_STEP_DONE
