@@ -1356,6 +1356,14 @@ jobs:
             python3 shots.py 2>&1 | tee -a shots.log || true
             python3 -m pip install --quiet pillow || true
             timeout 1500 python3 theme_shots.py 2>&1 | tee -a shots.log || true
+            mkdir -p screenshots || true
+            adb shell "run-as com.yousaking.pro.debug sh -c 'rm -f shared_prefs/app.xml'" || true
+            adb shell am force-stop com.yousaking.pro.debug || true
+            adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity || true
+            sleep 8
+            adb exec-out screencap -p > screenshots/dialog-bg.png || true
+            adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/d.xml screenshots/dialog-bg.xml || true
             echo SHOTS_STEP_DONE
 
       - name: Show shots log tail
