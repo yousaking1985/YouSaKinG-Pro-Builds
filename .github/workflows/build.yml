@@ -784,6 +784,11 @@ jobs:
               return False
           AR = ["\u0627\u0644\u0645\u0634\u063a\u0644", "\u0627\u0644\u0645\u0643\u062a\u0628\u0629", "\u0627\u0644\u0635\u0648\u062a", "\u0623\u0648\u0646\u0644\u0627\u064a\u0646", "\u0627\u0644\u0645\u0638\u0647\u0631"]
           EN = ["Player", "Library", "Sound", "Online", "Appearance"]
+          # The nav labels sometimes come back from uiautomator with 0x0 bounds at 0,0 (Compose row),
+          # so a tap by bounds lands on (0,0) and no tab ever changes. Tap the real centres instead.
+          NAVXY = [(57, 1545), (190, 1545), (322, 1545), (455, 1545), (625, 1545)]
+          def tapxy(x, y):
+              sh("adb","shell","input","tap",str(x),str(y))
           def dismiss_any_dialog():
               # First-run dialogs (background playback / welcome) cover the nav: clear them before every tap.
               for _ in range(4):
@@ -805,7 +810,11 @@ jobs:
                       ns = dump()
                       hits = [n for n in ns if n["t"] == lab or n["d"] == lab]
                   if hits:
-                      tap(sorted(hits, key=lambda z: -z["y1"])[0])
+                      h = sorted(hits, key=lambda z: -z["y1"])[0]
+                      if (h["x2"] - h["x1"]) <= 2 or (h["y2"] - h["y1"]) <= 2:
+                          tapxy(*NAVXY[min(i, 4)])
+                      else:
+                          tap(h)
                       time.sleep(3)
                       ensure_app("post-%d" % i)
                       ns = dump()
@@ -836,6 +845,38 @@ jobs:
           print("WAIT_UI", wait_ui(AR, 180))
           ensure_app("start")
           pass_tabs(AR, "tab")
+          # the two library states that had no shot yet: the row options popup landing on its own button,
+          # and the list expanded over the bottom bar.
+          tapxy(*NAVXY[3]); time.sleep(4)
+          ns = dump()
+          print("LIB_ROWS", len([n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")]))
+          got = False
+          for _ in range(3):
+              ns = dump()
+              ob = [n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")]
+              if ob:
+                  h = ob[0]
+                  if (h["x2"] - h["x1"]) <= 2 or (h["y2"] - h["y1"]) <= 2:
+                      tapxy(650, 800)
+                  else:
+                      tap(h)
+                  time.sleep(2); shoot("lib-rowmenu"); got = True; break
+              print("ROWMENU_MISS", [n["d"] for n in ns if n["d"]][:15])
+              time.sleep(3)
+          if not got:
+              print("ROWMENU_FAILED")
+          sh("adb","shell","input","keyevent","4"); time.sleep(2)
+          hs = [n for n in dump() if (n["d"] or "") in ("تكبير أو تصغير القائمة", "Expand or collapse the list")]
+          print("HANDLE_NODES", [(h["x1"], h["y1"], h["x2"], h["y2"]) for h in hs][:3])
+          if hs:
+              h = hs[0]
+              cx = (h["x1"] + h["x2"]) // 2; cy = (h["y1"] + h["y2"]) // 2
+              if (h["x2"] - h["x1"]) <= 2 or (h["y2"] - h["y1"]) <= 2:
+                  cx, cy = 360, 715
+              sh("adb","shell","input","swipe",str(cx),str(cy),str(cx),str(max(240,int(cy*0.42))),"400")
+              time.sleep(3); shoot("lib-big")
+          else:
+              print("HANDLE_MISS")
           # dialogs: the customize sheet and its custom-colour picker (never captured before)
           ns = dump()
           ap = [n for n in ns if n["t"] == AR[4] or n["d"] == AR[4]]
