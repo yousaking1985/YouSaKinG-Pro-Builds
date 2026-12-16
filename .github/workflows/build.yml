@@ -636,7 +636,7 @@ jobs:
       - name: Publish screenshots to private branch
         if: always()
         run: |
-          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml screenshots/lib-*.png screenshots/lib-*.xml /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
+          mkdir -p /tmp/shots && cp screenshots/tab-*.png screenshots/tab-*.xml screenshots/online-*.png screenshots/dialog-*.png screenshots/dialog-*.xml screenshots/lib-*.png screenshots/lib-*.xml screenshots/queue-*.png /tmp/shots/ || true ; cp screenshots/folders-*.png folders.mp4 /tmp/shots/ || true
           cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
 # rerun 1796095033
 
@@ -1364,6 +1364,22 @@ jobs:
             adb exec-out screencap -p > screenshots/dialog-bg.png || true
             adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1 || true
             adb pull /sdcard/d.xml screenshots/dialog-bg.xml || true
+            adb shell input tap 433 1513 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/lib-handle-before.png || true
+            adb shell input tap 360 712 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/lib-handle-after.png || true
+            adb shell uiautomator dump /sdcard/lh.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/lh.xml screenshots/lib-handle-after.xml || true
+            adb shell input tap 576 1513 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/queue-handle-before.png || true
+            adb shell input tap 360 888 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/queue-handle-after.png || true
+            adb shell uiautomator dump /sdcard/qh.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/qh.xml screenshots/queue-handle-after.xml || true
             adb shell input tap 433 1513 || true
             sleep 3
             for i in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 360 1250 360 380 110 || true; sleep 1; done
