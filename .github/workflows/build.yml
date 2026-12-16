@@ -1517,6 +1517,12 @@ jobs:
             adb shell monkey -p com.YouSaKinG.app -c android.intent.category.LAUNCHER 1 >> shots.log 2>&1 || true
             sleep 14
             adb exec-out screencap -p > screenshots/main-0.png || true
+            for k in 1 2 3 4 5 6; do SOCK=$(adb shell cat /proc/net/unix 2>/dev/null | grep -o 'webview_devtools_remote_[0-9]*' | head -1 | tr -d '\r'); [ -n "$SOCK" ] && break; sleep 3; done
+            echo "SOCK=$SOCK" >> shots.log 2>&1 || true
+            adb forward tcp:9222 localabstract:$SOCK >> shots.log 2>&1 || true
+            sleep 2
+            (curl -s --max-time 8 http://127.0.0.1:9222/json/version || echo NO_HTTP) >> shots.log 2>&1 || true
+            python3 cdpmini.py "Array.from(document.querySelectorAll('nav *')).map(function(b){return b.tagName+'#'+b.id+':'+(b.textContent||'').trim().slice(0,12)}).join(' | ')" >> shots.log 2>&1 || true
             adb shell input tap 360 875 || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-1.png || true
@@ -1537,16 +1543,6 @@ jobs:
             sleep 4
             adb exec-out screencap -p > screenshots/main-2.png || true
             adb shell cat /proc/net/unix | grep -i devtools >> shots.log 2>&1 || true
-            SOCK=$(adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | head -1 | tr -d '\r') || true
-            echo "SOCK=$SOCK" >> shots.log 2>&1 || true
-            adb forward --remove tcp:9222 >> shots.log 2>&1 || true
-            adb forward tcp:9222 localabstract:$SOCK >> shots.log 2>&1 || true
-            sleep 2
-            (curl -s --max-time 8 http://127.0.0.1:9222/json/version || echo NO_HTTP) >> shots.log 2>&1 || true
-            python3 cdpmini.py "Array.from(document.querySelectorAll('nav *')).map(function(b){return b.tagName+'#'+b.id+':'+(b.textContent||'').trim().slice(0,12)}).join(' | ')" >> shots.log 2>&1 || true
-            python3 cdpmini.py "var n=Array.from(document.querySelectorAll('nav *')).filter(function(e){return (e.textContent||'').trim()==='المكتبة'});var t=n[n.length-1];if(t){t.click();'CLICKED '+t.tagName+'#'+t.id}else{'NOT_FOUND'}" >> shots.log 2>&1 || true
-            sleep 3
-            adb exec-out screencap -p > screenshots/main-lib-closed.png || true
             adb shell input keyevent KEYCODE_TAB || true
             adb shell input keyevent KEYCODE_DPAD_CENTER || true
             sleep 2
@@ -1567,6 +1563,9 @@ jobs:
             adb shell input keyevent KEYCODE_DPAD_CENTER || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-tab5.png || true
+            python3 cdpmini.py "var n=Array.from(document.querySelectorAll('nav *')).filter(function(e){return (e.textContent||'').trim()==='المكتبة'});var t=n[n.length-1];if(t){t.click();'CLICKED '+t.tagName+'#'+t.id}else{'NOT_FOUND'}" >> shots.log 2>&1 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-lib-cdp.png || true
             adb shell input tap 487 1485 || true
             sleep 4
             adb exec-out screencap -p > screenshots/main-lib-closed.png || true
