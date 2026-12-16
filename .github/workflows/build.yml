@@ -850,9 +850,13 @@ jobs:
           pass_tabs(AR, "tab")
           # the two library states that had no shot yet: the row options popup landing on its own button,
           # and the list expanded over the bottom bar.
-          tapxy(*NAVXY[1]); time.sleep(4)
-          ns = dump()
-          print("LIB_ROWS", len([n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")]))
+          for ly in (1538, 1520, 1500):
+              tapxy(NAVXY[1][0], ly); time.sleep(4)
+              ns = dump()
+              rows = len([n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")])
+              print("LIB_ROWS", ly, rows, [n["t"] for n in ns if n["t"]][:8])
+              if rows:
+                  break
           got = False
           for _ in range(3):
               ns = dump()
@@ -1656,6 +1660,7 @@ jobs:
         run: |
           mkdir -p /tmp/shots && cp screenshots/*.png screenshots/*.xml /tmp/shots/ 2>/dev/null || true
           cp shots.log /tmp/shots/ 2>/dev/null || true
+          cp logcat.txt /tmp/shots/ 2>/dev/null || true
           find /tmp/shots -type f -size -5k -name '*.png' -delete || true
           cd /tmp/shots && git init -q && git checkout -q -b shots && git config user.email a@b.c && git config user.name ci && git add . && git commit -q -m "shots ${{ github.sha }}" || true ; git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots || true
 
