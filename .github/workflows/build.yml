@@ -852,6 +852,9 @@ jobs:
           # and the list expanded over the bottom bar.
           # Debug hook: relaunch Pro with --es tab library so the library opens on start. The bottom nav
           # cannot be tapped on this emulator (the gesture area swallows it), and the extra is debug-only.
+          open("capture.xml","w").write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><string name=\"tab\">library</string></map>\n")
+          sh("adb","push","capture.xml","/data/local/tmp/c.xml")
+          sh("adb","shell","run-as","com.yousaking.pro.debug","cp","/data/local/tmp/c.xml","shared_prefs/capture.xml")
           sh("adb","shell","am","force-stop","com.yousaking.pro.debug")
           sh("adb","shell","am","start","-n","com.yousaking.pro.debug/com.yousaking.pro.MainActivity","--es","tab","library")
           time.sleep(7)
