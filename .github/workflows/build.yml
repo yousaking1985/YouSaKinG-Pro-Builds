@@ -1309,6 +1309,104 @@ jobs:
           </map>
           AEOF
           ls -l /tmp/w.xml /tmp/a.xml
+      - name: Write CDP helper
+        run: |
+          cat > cdpmini.py <<'PYEOF'
+          import base64, json, os, socket, struct, sys, urllib.request
+
+          PORT = 9222
+
+
+          def ws_connect(url):
+              assert url.startswith('ws://')
+              rest = url[5:]
+              hostport, path = rest.split('/', 1)
+              host, port = hostport.split(':')
+              s = socket.create_connection((host, int(port)), timeout=30)
+              key = base64.b64encode(os.urandom(16)).decode()
+              req = ("GET /%s HTTP/1.1\r\nHost: %s:%s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                     "Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n" % (path, host, port, key))
+              s.sendall(req.encode())
+              buf = b''
+              while b'\r\n\r\n' not in buf:
+                  chunk = s.recv(4096)
+                  if not chunk:
+                      raise EOFError('handshake')
+                  buf += chunk
+              return s
+
+
+          def ws_send(s, obj):
+              data = json.dumps(obj).encode()
+              hdr = bytearray([0x81])
+              n = len(data)
+              mask = os.urandom(4)
+              if n < 126:
+                  hdr.append(0x80 | n)
+              elif n < 65536:
+                  hdr.append(0x80 | 126)
+                  hdr += struct.pack('>H', n)
+              else:
+                  hdr.append(0x80 | 127)
+                  hdr += struct.pack('>Q', n)
+              hdr += mask
+              masked = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+              s.sendall(bytes(hdr) + masked)
+
+
+          def ws_recv(s):
+              def rd(n):
+                  b = b''
+                  while len(b) < n:
+                      c = s.recv(n - len(b))
+                      if not c:
+                          raise EOFError('closed')
+                      b += c
+                  return b
+
+              while True:
+                  h = rd(2)
+                  op = h[0] & 0x0f
+                  ln = h[1] & 0x7f
+                  if ln == 126:
+                      ln = struct.unpack('>H', rd(2))[0]
+                  elif ln == 127:
+                      ln = struct.unpack('>Q', rd(8))[0]
+                  payload = rd(ln) if ln else b''
+                  if op == 1:
+                      return json.loads(payload.decode())
+                  if op == 8:
+                      raise EOFError('closed')
+
+
+          def call(s, i, method, params=None):
+              ws_send(s, {'id': i, 'method': method, 'params': params or {}})
+              while True:
+                  msg = ws_recv(s)
+                  if msg.get('id') == i:
+                      return msg
+
+
+
+
+          def main():
+              expr = sys.argv[1] if len(sys.argv) > 1 else "1"
+              with urllib.request.urlopen('http://127.0.0.1:%d/json/list' % PORT, timeout=10) as r:
+                  pages = [t for t in json.load(r) if t.get('type') == 'page']
+              if not pages:
+                  print('NO_PAGE'); return 1
+              s = ws_connect(pages[0]['webSocketDebuggerUrl'])
+              try:
+                  r = call(s, 1, 'Runtime.evaluate', {'expression': expr, 'returnByValue': True, 'awaitPromise': True})
+                  val = r.get('result', {}).get('result', {}).get('value')
+                  print('EVAL', json.dumps(val, ensure_ascii=False)[:4000])
+              finally:
+                  s.close()
+              return 0
+
+
+          sys.exit(main())
+          PYEOF
       - name: Fetch the published الأساسي APK
         run: |
           curl -sSL -o main.apk https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.4.7-b117/YouSaKinG-5.4.7.apk
@@ -1439,6 +1537,12 @@ jobs:
             sleep 4
             adb exec-out screencap -p > screenshots/main-2.png || true
             adb shell cat /proc/net/unix | grep -i devtools >> shots.log 2>&1 || true
+            PID=$(adb shell pidof com.YouSaKinG.app | tr -d '\r') || true
+            adb forward tcp:9222 localabstract:webview_devtools_remote_$PID >> shots.log 2>&1 || true
+            python3 cdpmini.py "Array.from(document.querySelectorAll('nav *')).map(function(b){return b.tagName+'#'+b.id+':'+(b.textContent||'').trim().slice(0,12)}).join(' | ')" >> shots.log 2>&1 || true
+            python3 cdpmini.py "var n=Array.from(document.querySelectorAll('nav *')).filter(function(e){return (e.textContent||'').trim()==='المكتبة'});var t=n[n.length-1];if(t){t.click();'CLICKED '+t.tagName+'#'+t.id}else{'NOT_FOUND'}" >> shots.log 2>&1 || true
+            sleep 3
+            adb exec-out screencap -p > screenshots/main-lib-closed.png || true
             adb shell input keyevent KEYCODE_TAB || true
             adb shell input keyevent KEYCODE_DPAD_CENTER || true
             sleep 2
