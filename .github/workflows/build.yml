@@ -1434,33 +1434,25 @@ jobs:
             sleep 10
             adb exec-out screencap -p > screenshots/main-relaunch.png || true
             adb shell input tap 360 1148 || true
-            sleep 3
-            adb exec-out screencap -p > screenshots/main-w1.png || true
-            adb shell input swipe 360 1148 360 1148 600 || true
-            sleep 3
-            adb exec-out screencap -p > screenshots/main-w2.png || true
-            adb shell input tap 360 1148 || true
             sleep 1
             adb shell input keyevent KEYCODE_DPAD_CENTER || true
-            sleep 3
-            adb exec-out screencap -p > screenshots/main-w3.png || true
-            adb shell input keyevent KEYCODE_BACK || true
-            sleep 2
-            adb exec-out screencap -p > screenshots/main-w4.png || true
-            adb shell monkey -p com.YouSaKinG.app -c android.intent.category.LAUNCHER 1 >> shots.log 2>&1 || true
-            sleep 6
-            adb exec-out screencap -p > screenshots/main-2.png || true
-            adb shell input swipe 487 1535 487 1535 120 || true
-            sleep 2
-            adb shell input swipe 487 1530 487 1530 120 || true
             sleep 4
+            adb exec-out screencap -p > screenshots/main-2.png || true
+            adb shell input tap 487 1535 || true
+            sleep 1
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
+            sleep 5
             adb exec-out screencap -p > screenshots/main-lib-closed.png || true
-            adb shell input swipe 360 630 360 630 140 || true
+            adb shell input tap 360 630 || true
+            sleep 1
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
             sleep 4
             adb exec-out screencap -p > screenshots/main-lib-open.png || true
             adb shell uiautomator dump /sdcard/ml.xml >/dev/null 2>&1 || true
             adb pull /sdcard/ml.xml screenshots/main-lib-open.xml || true
-            adb shell input swipe 200 780 200 780 140 || true
+            adb shell input tap 200 780 || true
+            sleep 1
+            adb shell input keyevent KEYCODE_DPAD_CENTER || true
             sleep 3
             adb exec-out screencap -p > screenshots/main-row-menu.png || true
             for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 360 1250 360 400 110 || true; sleep 1; done
