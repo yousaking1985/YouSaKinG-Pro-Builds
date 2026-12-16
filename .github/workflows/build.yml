@@ -850,23 +850,16 @@ jobs:
           pass_tabs(AR, "tab")
           # the two library states that had no shot yet: the row options popup landing on its own button,
           # and the list expanded over the bottom bar.
-          # Taps on the bottom nav never reach the app (1538/1520 open recents and 1500 the home screen),
-          # so walk the focus with TAB and press ENTER only when المكتبة holds focus.
-          def focused_labels():
-              try:
-                  root = ET.fromstring(raw_dump())
-              except Exception:
-                  return []
-              return [(n.get("text") or "") for n in root.iter("node") if n.get("focused") == "true"]
-          for k in range(30):
-              fl = focused_labels()
-              print("FOCUSED", k, fl)
-              if any(t in ("المكتبة", "Library") for t in fl):
-                  sh("adb","shell","input","keyevent","KEYCODE_DPAD_CENTER"); time.sleep(4)
-                  break
-              sh("adb","shell","input","keyevent","KEYCODE_TAB"); time.sleep(0.4)
+          # Debug hook: relaunch Pro with --es tab library so the library opens on start. The bottom nav
+          # cannot be tapped on this emulator (the gesture area swallows it), and the extra is debug-only.
+          sh("adb","shell","am","force-stop","com.yousaking.pro.debug")
+          sh("adb","shell","am","start","-n","com.yousaking.pro.debug/com.yousaking.pro.MainActivity","--es","tab","library")
+          time.sleep(7)
+          ensure_app("lib")
           ns = dump()
-          print("LIB_ROWS", len([n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")]), [n["t"] for n in ns if n["t"]][:8])
+          rows = [n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")]
+          print("LIB_ROWS", len(rows), [n["t"] for n in ns if n["t"]][:8])
+          shoot("lib-list")
           got = False
           for _ in range(3):
               ns = dump()
