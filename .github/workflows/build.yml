@@ -1413,7 +1413,7 @@ jobs:
           ls -l main.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_5
