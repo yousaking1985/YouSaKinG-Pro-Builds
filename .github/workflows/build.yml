@@ -786,8 +786,11 @@ jobs:
           EN = ["Player", "Library", "Sound", "Online", "Appearance"]
           # The nav labels sometimes come back from uiautomator with 0x0 bounds at 0,0 (Compose row),
           # so a tap by bounds lands on (0,0) and no tab ever changes. Tap the real centres instead.
-          NAVXY = [(57, 1545), (190, 1545), (322, 1545), (455, 1545), (625, 1545)]
+          # AR order is right-to-left: المشغل at the right edge, المظهر at the left.
+          NAVXY = [(625, 1538), (482, 1538), (345, 1538), (210, 1538), (75, 1538)]
+          NAVXY_EN = [(75, 1538), (210, 1538), (345, 1538), (482, 1538), (625, 1538)]
           def tapxy(x, y):
+              wake()
               sh("adb","shell","input","tap",str(x),str(y))
           def dismiss_any_dialog():
               # First-run dialogs (background playback / welcome) cover the nav: clear them before every tap.
@@ -812,7 +815,7 @@ jobs:
                   if hits:
                       h = sorted(hits, key=lambda z: -z["y1"])[0]
                       if (h["x2"] - h["x1"]) <= 2 or (h["y2"] - h["y1"]) <= 2:
-                          tapxy(*NAVXY[min(i, 4)])
+                          tapxy(*(NAVXY_EN if prefix.startswith("tab-en") else NAVXY)[min(i, 4)])
                       else:
                           tap(h)
                       time.sleep(3)
@@ -847,7 +850,7 @@ jobs:
           pass_tabs(AR, "tab")
           # the two library states that had no shot yet: the row options popup landing on its own button,
           # and the list expanded over the bottom bar.
-          tapxy(*NAVXY[3]); time.sleep(4)
+          tapxy(*NAVXY[1]); time.sleep(4)
           ns = dump()
           print("LIB_ROWS", len([n for n in ns if (n["d"] or "") in ("خيارات الأغنية", "Song options")]))
           got = False
