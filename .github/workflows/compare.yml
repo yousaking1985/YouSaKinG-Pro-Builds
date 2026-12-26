@@ -77,7 +77,7 @@ jobs:
       - name: Write the comparison script
         run: |
           cat > cmp.py <<'PYEOF'
-          import subprocess, time, re, os, sys
+          import subprocess, time, re, os
 
           def sh(*a):
               return subprocess.run(a, capture_output=True, text=True)
@@ -99,66 +99,33 @@ jobs:
 
           def nodes(xml):
               out = []
-              for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-                  out.append((m.group(1), *map(int, m.groups()[1:])))
+              for m in re.finditer(r'<node[^>]*?(?:text="([^"]*)"|content-desc="([^"]*)")[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+                  t = m.group(1) or m.group(2) or ""
+                  out.append((t, *map(int, m.groups()[2:])))
               return out
 
-          def tap_text(names, ymax=100000):
-              xml = dump()
-              for t, x1, y1, x2, y2 in nodes(xml):
-                  if t in names and y1 <= ymax:
-                      adb("shell", "input", "tap", str((x1+x2)//2), str((y1+y2)//2))
-                      return True
-              return False
-
-          def dismiss():
-              for _ in range(3):
-                  if not tap_text({"Allow", "السماح", "OK", "حسناً", "يلا نبدأ", "Let's start",
-                                   "While using the app", "أثناء استخدام التطبيق", "موافق", "تمام"}):
-                      return
-                  time.sleep(1.5)
-
-          def switch_arabic(want):
-              for _ in range(5):
-                  if want in dump():
-                      return True
-                  best = None
-                  for m in re.finditer(r'<node[^>]*?clickable="true"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', dump()):
-                      x1, y1, x2, y2 = map(int, m.groups())
-                      if y1 < 260 and (best is None or x1 > best[0]):
-                          best = (x1, y1, x2, y2)
-                  if not best:
-                      return False
-                  adb("shell", "input", "tap", str((best[0]+best[2])//2), str((best[1]+best[3])//2))
-                  time.sleep(2.5)
-              return want in dump()
-
           PRO = "com.yousaking.pro.debug"
-          MAIN = "com.YouSaKinG.app"
-          SECTIONS = [("player", "المشغل"), ("library", "المكتبة"), ("sound", "الصوت"),
-                      ("online", "أونلاين"), ("appearance", "المظهر")]
-          NAVX = {"المشغل": 625, "المكتبة": 482, "الصوت": 345, "أونلاين": 210, "المظهر": 75}
+
+          def write_pref(name, body):
+              open("/tmp/" + name, "w").write(body)
+              adb("push", "/tmp/" + name, "/data/local/tmp/" + name)
+              adb("shell", "run-as", PRO, "cp", "/data/local/tmp/" + name, "shared_prefs/" + name)
 
           def start_pro(tab):
+              write_pref("capture.xml",
+                  '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><string name="tab">%s</string></map>' % tab)
               adb("shell", "am", "force-stop", PRO)
               time.sleep(1)
-              if tab == "player":
-                  adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
-              else:
-                  adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity", "--es", "tab", tab)
+              adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
+              time.sleep(7)
 
-          def start_main():
-              adb("shell", "am", "force-stop", MAIN)
-              time.sleep(1)
-              adb("shell", "monkey", "-p", MAIN, "-c", "android.intent.category.LAUNCHER", "1")
-              time.sleep(9)
-              dismiss()
-
-          def main_goto(name):
-              if tap_text({name}):
-                  return True
-              adb("shell", "input", "tap", str(NAVX[name]), "1538")
-              return True
+          def first_row(limit=40):
+              t0 = time.time()
+              while time.time() - t0 < limit:
+                  if "Cmp" in dump():
+                      return round(time.time() - t0, 1)
+                  time.sleep(0.4)
+              return None
 
           def main():
               adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
@@ -169,89 +136,41 @@ jobs:
               for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
                   adb("shell", "settings", "put", "global", k, "0")
               adb("install", "-r", "apk/pro.apk")
-              adb("install", "-r", "main.apk")
-              for p in (PRO, MAIN):
-                  adb("shell", "pm", "grant", p, "android.permission.READ_MEDIA_AUDIO")
-                  adb("shell", "pm", "grant", p, "android.permission.POST_NOTIFICATIONS")
+              adb("shell", "pm", "grant", PRO, "android.permission.READ_MEDIA_AUDIO")
+              adb("shell", "pm", "grant", PRO, "android.permission.POST_NOTIFICATIONS")
               adb("shell", "mkdir", "-p", "/sdcard/Music/Cmp")
               for f in sorted(os.listdir("audio")):
                   adb("push", "audio/" + f, "/sdcard/Music/Cmp/" + f)
+                  adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+                      "-d", "file:///sdcard/Music/Cmp/" + f)
               adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
-              time.sleep(4)
-              adb("shell", "run-as", PRO, "mkdir", "-p", "shared_prefs")
-              for name, body in (
-                  ("folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /><set name="msOn"><string>ms|Music</string></set></map>'),
-                  ("welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>'),
-                  ("app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>'),
-              ):
-                  open("/tmp/" + name, "w").write(body)
-                  adb("push", "/tmp/" + name, "/data/local/tmp/" + name)
-                  adb("shell", "run-as", PRO, "cp", "/data/local/tmp/" + name, "shared_prefs/" + name)
-
+              time.sleep(6)
+              q = adb("shell", "content", "query", "--uri", "content://media/external/audio/media",
+                      "--projection", "_display_name:is_music", "--where", "_display_name LIKE 'Cmp%'").stdout
               log = open("compare.txt", "w")
               def note(*a):
                   line = " ".join(str(x) for x in a)
                   print(line); log.write(line + "\n"); log.flush()
+              note("MEDIASTORE rows:", q.count("_display_name"))
+              adb("shell", "run-as", PRO, "mkdir", "-p", "shared_prefs")
+              write_pref("folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /><set name="msOn"><string>ms|Music</string></set></map>')
+              write_pref("welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>')
+              write_pref("app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>')
 
-              # language: Arabic in both apps
-              adb("shell", "am", "force-stop", MAIN)
-              start_pro("player"); time.sleep(5)
-              note("PRO arabic:", switch_arabic("المكتبة"))
-              start_main(); note("MAIN arabic:", switch_arabic("المكتبة"))
+              for tab in ("player", "library", "sound", "appearance", "online"):
+                  start_pro(tab)
+                  if tab == "library":
+                      note("PRO library cold-start first row seconds:", first_row())
+                      time.sleep(2)
+                  xml = dumpfile("pro-%s.xml" % tab)
+                  shot("pro-%s.png" % tab)
+                  note("PRO", tab, "texts:", [t for t, *_ in nodes(xml) if t][:18])
 
-              # ---- Pro sections ----
-              for key, name in SECTIONS:
-                  start_pro(key)
-                  time.sleep(6 if key != "library" else 9)
-                  if key == "library":
-                      note("PRO library cold-start first row:", first_row_seconds(PRO, "library"))
-                  dumpfile("pro-%s.xml" % key)
-                  shot("pro-%s.png" % key)
-                  note("PRO", key, "texts:", [t for t, *_ in nodes(open("pro-%s.xml" % key).read())][:14])
-
-              # ---- Pro queue ----
-              start_pro("player"); time.sleep(6)
-              if tap_text({"قائمة الانتظار", "Queue"}):
-                  time.sleep(2)
-                  dumpfile("pro-queue.xml"); shot("pro-queue.png")
-                  note("PRO queue texts:", [t for t, *_ in nodes(open("pro-queue.xml").read())][:10])
-                  adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
-
-              # ---- main sections ----
-              for key, name in SECTIONS:
-                  start_main()
-                  main_goto(name)
-                  time.sleep(5 if key != "library" else 3)
-                  if key == "library":
-                      note("MAIN library first row after tap:", first_row_seconds(MAIN, None))
-                  dumpfile("main-%s.xml" % key)
-                  shot("main-%s.png" % key)
-                  note("MAIN", key, "texts:", [t for t, *_ in nodes(open("main-%s.xml" % key).read())][:14])
-
-              # ---- main queue: drag the handle up ----
-              start_main()
-              xml = dump()
-              h = None
-              for t, x1, y1, x2, y2 in nodes(xml):
-                  if t in ("قائمة الانتظار", "Queue") and y1 > 900:
-                      h = (x1, y1, x2, y2)
-              dumpfile("main-queue-before.xml"); shot("main-queue-before.png")
-              if h:
-                  cx = (h[0]+h[2])//2
-                  adb("shell", "input", "swipe", str(cx), str(h[1]+10), str(cx), "120", "600")
-                  time.sleep(2)
-              dumpfile("main-queue.xml"); shot("main-queue.png")
-              note("MAIN queue texts:", [t for t, *_ in nodes(open("main-queue.xml").read())][:10])
+              # reopen the library in the same process: no rescan expected
+              adb("shell", "am", "force-stop", PRO); time.sleep(1)
+              adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity"); time.sleep(6)
+              note("PRO reopen (player) seconds:", first_row(15))
               log.close()
-
-          def first_row_seconds(pkg, tab):
-              marker = "Cmp"
-              t0 = time.time()
-              while time.time() - t0 < 40:
-                  if marker in dump():
-                      return round(time.time() - t0, 1)
-                  time.sleep(0.4)
-              return None
 
           main()
           PYEOF
