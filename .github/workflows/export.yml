@@ -1,0 +1,43 @@
+name: Export source
+# One-off: decrypt the source and push the plain tree into the private repo
+# yousaking1985/YouSaKinG-Pro, so the project stops living only as encrypted chunks here.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack project
+        env:
+          SRC_KEY: ${{ secrets.SRC_KEY }}
+        run: |
+          cat src.enc.a? > /tmp/src.enc.b64
+          openssl enc -d -aes-256-cbc -pbkdf2 -a -in /tmp/src.enc.b64 -out /tmp/project.zip -pass env:SRC_KEY
+          unzip -q /tmp/project.zip -d src
+          base64 -d fonts.b64 > /tmp/fonts.zip
+          unzip -q -o /tmp/fonts.zip -d src
+          echo "---- tree ----"
+          find src -maxdepth 2 -type d | head -30
+          ls -la src | head -30
+
+      - name: Push the plain source to the private repo
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          cd src
+          git init -q
+          git config user.email "instinct@users.noreply.github.com"
+          git config user.name "Instinct"
+          printf '# YouSaKinG Pro\n\nNative Android version of YouSaKinG (Kotlin, Jetpack Compose, Media3).\nSource only. The WebView app in YouSaKinG-APP-V2 is a separate app and is not touched by this repo.\n' > README.md
+          git add -A
+          git commit -qm "source snapshot"
+          git branch -M main
+          git push -f "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" main
+          echo PUSHED
