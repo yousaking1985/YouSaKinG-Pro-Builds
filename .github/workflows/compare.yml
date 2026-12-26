@@ -1,0 +1,282 @@
+name: Compare
+# Side-by-side measurement run: builds Pro, then captures the main app 5.4.7 and Pro on the same
+# emulator, the same songs, the same size/density/language, and prints the numbers for both.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the source from the private repo
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
+      - name: Use the permanent signing key
+        run: |
+          printf '%s' "${{ secrets.PRO_KS_B64 }}" | base64 -d > "$RUNNER_TEMP/pro.keystore"
+          echo "PRO_KS_PATH=$RUNNER_TEMP/pro.keystore" >> "$GITHUB_ENV"
+          echo "PRO_KS_PASS=${{ secrets.PRO_KS_PASS }}" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: src
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --stacktrace > /tmp/build.log 2>&1
+          code=$?
+          grep -nE '^e: |error:|FAILURE:|What went wrong|Caused by|Execution failed' /tmp/build.log | head -40
+          tail -20 /tmp/build.log
+          exit $code
+      - name: Collect the APK
+        run: |
+          mkdir -p apk && cp src/app/build/outputs/apk/debug/*.apk apk/pro.apk && ls -l apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pro-apk
+          path: apk/pro.apk
+
+  compare:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pro-apk
+          path: apk
+      - name: Fetch the published main app
+        run: |
+          curl -sL -o main.apk "https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.4.7-b117/YouSaKinG-5.4.7.apk"
+          ls -l main.apk apk/pro.apk
+      - name: Make the test songs
+        run: |
+          mkdir -p audio
+          i=1
+          for name in "Cmp01|زهرة|منى" "Cmp02|Apple|Zed" "Cmp03|بحر|Ali" "Cmp04|Delta|Nour" "Cmp05|وردة|سامي" "Cmp06|Echo|Hana" "Cmp07|نجمة|كريم" "Cmp08|Golf|Dina" "Cmp09|قمر|Rami" "Cmp10|India|Salma" "Cmp11|شمس|Tarek" "Cmp12|Kilo|Yara"; do
+            f="${name%%|*}"; rest="${name#*|}"; t="${rest%%|*}"; a="${rest#*|}"
+            ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=$((300+40*i)):duration=8" -metadata title="$t" -metadata artist="$a" -metadata album="CmpAlbum" -ar 22050 -ac 1 "audio/$f.mp3"
+            i=$((i+1))
+          done
+          ls -l audio | head -5
+      - name: Write the comparison script
+        run: |
+          cat > cmp.py <<'PYEOF'
+          import subprocess, time, re, os, sys
+
+          def sh(*a):
+              return subprocess.run(a, capture_output=True, text=True)
+
+          def adb(*a):
+              return sh("adb", *a)
+
+          def dump():
+              return adb("exec-out", "uiautomator", "dump", "/dev/tty").stdout
+
+          def texts(xml):
+              return [t for t in re.findall(r'text="([^"]*)"', xml) if t.strip()]
+
+          def tap_text(xml, names):
+              for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+                  if m.group(1) in names:
+                      x1, y1, x2, y2 = map(int, m.groups()[1:])
+                      adb("shell", "input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+                      return True
+              return False
+
+          def shot(name):
+              adb("exec-out", "screencap", "-p")
+              with open(name, "wb") as f:
+                  f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+
+          def dumpfile(name):
+              xml = dump()
+              open(name, "w").write(xml)
+              return xml
+
+          def wait_first_row(marker, limit=40.0):
+              t0 = time.time()
+              while time.time() - t0 < limit:
+                  xml = dump()
+                  if marker in xml:
+                      return round(time.time() - t0, 1), xml
+                  time.sleep(0.4)
+              return None, xml
+
+          def order(xml, marker="Cmp"):
+              out = []
+              for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+                  t = m.group(1)
+                  if t.startswith(marker) or (len(t) > 1 and t[0].isalpha() and t in KNOWN):
+                      out.append((int(m.group(3)), t))
+              out.sort()
+              return [t for _, t in out]
+
+          def switch_arabic(pkg, want):
+              for _ in range(4):
+                  xml = dump()
+                  if want in xml:
+                      return True
+                  best = None
+                  for m in re.finditer(r'<node[^>]*?clickable="true"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+                      x1, y1, x2, y2 = map(int, m.groups())
+                      if y1 < 260 and (best is None or x1 > best[0]):
+                          best = (x1, y1, x2, y2)
+                  if not best:
+                      return False
+                  adb("shell", "input", "tap", str((best[0]+best[2])//2), str((best[1]+best[3])//2))
+                  time.sleep(2.5)
+              return want in dump()
+
+          KNOWN = {"زهرة","Apple","بحر","Delta","وردة","Echo","نجمة","Golf","قمر","India","شمس","Kilo"}
+
+          def main():
+              print("== devices", adb("devices").stdout)
+              adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
+              adb("shell", "svc", "power", "stayon", "true")
+              adb("shell", "wm", "size", "720x1600")
+              adb("shell", "wm", "density", "320")
+              adb("shell", "settings", "put", "system", "font_scale", "1.0")
+              for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+                  adb("shell", "settings", "put", "global", k, "0")
+              adb("install", "-r", "apk/pro.apk")
+              adb("install", "-r", "main.apk")
+              for p in ("com.yousaking.pro.debug", "com.YouSaKinG.app"):
+                  adb("shell", "pm", "grant", p, "android.permission.READ_MEDIA_AUDIO")
+                  adb("shell", "pm", "grant", p, "android.permission.POST_NOTIFICATIONS")
+              adb("shell", "mkdir", "-p", "/sdcard/Music/Cmp")
+              for f in sorted(os.listdir("audio")):
+                  adb("push", "audio/" + f, "/sdcard/Music/Cmp/" + f)
+              adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+              time.sleep(4)
+              # Pro's first-run folder prefs: no chooser, MediaStore on
+              adb("shell", "run-as", "com.yousaking.pro.debug", "mkdir", "-p", "shared_prefs")
+              for name, body in (
+                  ("folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /><set name="msOn"><string>ms|Music</string></set></map>'),
+                  ("welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>'),
+                  ("app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>'),
+              ):
+                  open("/tmp/" + name, "w").write(body)
+                  adb("push", "/tmp/" + name, "/data/local/tmp/" + name)
+                  adb("shell", "run-as", "com.yousaking.pro.debug", "cp", "/data/local/tmp/" + name, "shared_prefs/" + name)
+
+              out = open("compare.txt", "w")
+              def log(*a):
+                  line = " ".join(str(x) for x in a)
+                  print(line)
+                  out.write(line + "\n")
+                  out.flush()
+
+              # ---------- Pro: player ----------
+              adb("shell", "am", "force-stop", "com.YouSaKinG.app")
+              adb("shell", "am", "force-stop", "com.yousaking.pro.debug")
+              time.sleep(1)
+              adb("shell", "am", "start", "-n", "com.yousaking.pro.debug/com.yousaking.pro.MainActivity")
+              time.sleep(6)
+              xml = dumpfile("pro-player.xml")
+              shot("pro-player.png")
+              switch_arabic("com.yousaking.pro.debug", "المكتبة")
+              time.sleep(2)
+              dumpfile("pro-player.xml")
+              shot("pro-player.png")
+              log("PRO player texts:", texts(dumpfile("pro-player.xml"))[:12])
+
+              # ---------- Pro: library cold start ----------
+              adb("shell", "am", "force-stop", "com.yousaking.pro.debug")
+              time.sleep(1)
+              adb("shell", "am", "start", "-n", "com.yousaking.pro.debug/com.yousaking.pro.MainActivity", "--es", "tab", "library")
+              took, xml = wait_first_row("Cmp", 40)
+              log("PRO library first row seconds:", took)
+              time.sleep(3)
+              xml = dumpfile("pro-library.xml")
+              shot("pro-library.png")
+              log("PRO library order:", order(xml))
+
+              # second open, same process, to show there is no rescan
+              t0 = time.time()
+              adb("shell", "am", "start", "-n", "com.yousaking.pro.debug/com.yousaking.pro.MainActivity", "--es", "tab", "player")
+              time.sleep(2)
+              adb("shell", "am", "start", "-n", "com.yousaking.pro.debug/com.yousaking.pro.MainActivity", "--es", "tab", "library")
+              took2, _ = wait_first_row("Cmp", 20)
+              log("PRO library reopen seconds:", took2)
+              xml = dumpfile("pro-library2.xml")
+              log("PRO library order (reopen):", order(xml))
+
+              # ---------- main app: player ----------
+              adb("shell", "am", "force-stop", "com.yousaking.pro.debug")
+              adb("shell", "am", "force-stop", "com.YouSaKinG.app")
+              time.sleep(1)
+              adb("shell", "monkey", "-p", "com.YouSaKinG.app", "-c", "android.intent.category.LAUNCHER", "1")
+              time.sleep(10)
+              xml = dumpfile("main-player.xml")
+              shot("main-player.png")
+              # dismiss any permission / welcome dialog
+              for _ in range(3):
+                  if tap_text(dump(), {"Allow", "السماح", "OK", "حسناً", "يلا نبدأ", "Let's start", "While using the app", "أثناء استخدام التطبيق"}):
+                      time.sleep(2)
+              switch_arabic("com.YouSaKinG.app", "المكتبة")
+              time.sleep(2)
+              xml = dumpfile("main-player.xml")
+              shot("main-player.png")
+              log("MAIN player texts:", texts(xml)[:12])
+
+              # ---------- main app: library ----------
+              adb("shell", "am", "force-stop", "com.YouSaKinG.app")
+              time.sleep(1)
+              adb("shell", "monkey", "-p", "com.YouSaKinG.app", "-c", "android.intent.category.LAUNCHER", "1")
+              time.sleep(8)
+              t0 = time.time()
+              for _ in range(6):
+                  xml = dump()
+                  if tap_text(xml, {"المكتبة", "Library"}):
+                      break
+                  time.sleep(2)
+              took3, xml = wait_first_row("Cmp", 40)
+              log("MAIN library first row seconds after tap:", took3, "total", round(time.time() - t0, 1))
+              time.sleep(3)
+              for _ in range(3):
+                  if tap_text(dump(), {"Allow", "السماح", "OK", "حسناً", "أثناء استخدام التطبيق", "While using the app"}):
+                      time.sleep(2)
+              xml = dumpfile("main-library.xml")
+              shot("main-library.png")
+              log("MAIN library order:", order(xml))
+              out.close()
+
+          main()
+          PYEOF
+      - name: Free emulator disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disk-size: 2048M
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          disable-animations: true
+          script: python3 cmp.py 2>&1 | tee cmp.log
+      - name: Publish the comparison
+        if: always()
+        run: |
+          mkdir -p pub && cp cmp.log compare.txt *.png *.xml pub/ 2>/dev/null || true
+          cd pub && git init -q && git checkout -q -b cmp && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -q -m "compare ${{ github.sha }}" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" cmp || true
