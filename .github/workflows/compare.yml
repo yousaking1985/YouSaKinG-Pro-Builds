@@ -61,13 +61,19 @@ jobs:
       - name: Make the test songs
         run: |
           mkdir -p audio
-          i=1
-          for name in "Cmp01|زهرة|منى" "Cmp02|Apple|Zed" "Cmp03|بحر|Ali" "Cmp04|Delta|Nour" "Cmp05|وردة|سامي" "Cmp06|Echo|Hana" "Cmp07|نجمة|كريم" "Cmp08|Golf|Dina" "Cmp09|قمر|Rami" "Cmp10|India|Salma" "Cmp11|شمس|Tarek" "Cmp12|Kilo|Yara"; do
-            f="${name%%|*}"; rest="${name#*|}"; t="${rest%%|*}"; a="${rest#*|}"
-            ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=$((300+40*i)):duration=8" -metadata title="$t" -metadata artist="$a" -metadata album="CmpAlbum" -ar 22050 -ac 1 "audio/$f.mp3"
-            i=$((i+1))
-          done
-          ls -l audio | head -5
+          python3 - <<'TONEEOF'
+          import wave, math, struct
+          names = ["Cmp01 زهرة","Cmp02 Apple","Cmp03 بحر","Cmp04 Delta","Cmp05 وردة","Cmp06 Echo",
+                   "Cmp07 نجمة","Cmp08 Golf","Cmp09 قمر","Cmp10 India","Cmp11 شمس","Cmp12 Kilo"]
+          for i, n in enumerate(names):
+              path = "audio/%s.wav" % n
+              with wave.open(path, "wb") as f:
+                  f.setparams((1, 2, 22050, 0, "NONE", "not compressed"))
+                  hz = 300 + 40 * (i + 1)
+                  f.writeframes(b"".join(struct.pack("<h", int(5000 * math.sin(2 * math.pi * hz * j / 22050))) for j in range(22050 * 8)))
+          print("made", len(names), "files")
+          TONEEOF
+          ls -l audio | head -4
       - name: Write the comparison script
         run: |
           cat > cmp.py <<'PYEOF'
