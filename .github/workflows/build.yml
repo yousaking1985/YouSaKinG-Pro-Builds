@@ -14,15 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack project
+      - name: Fetch the source from the private repo
         env:
-          SRC_KEY: ${{ secrets.SRC_KEY }}
+          GH_PAT: ${{ secrets.GH_PAT }}
         run: |
-          cat src.enc.a? > /tmp/src.enc.b64
-          openssl enc -d -aes-256-cbc -pbkdf2 -a -in /tmp/src.enc.b64 -out /tmp/project.zip -pass env:SRC_KEY
-          unzip -q /tmp/project.zip -d src
-          base64 -d fonts.b64 > /tmp/fonts.zip
-          unzip -q -o /tmp/fonts.zip -d src
+          git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
 
       - name: Use the permanent signing key
         run: |
