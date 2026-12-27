@@ -314,6 +314,12 @@ jobs:
                   adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
                   touch(489, 1496); time.sleep(3)
                   capture_m("library2")
+              # --- Chrome on the same emulator: same Blink, but drivable over CDP ---
+              try:
+                  r = subprocess.run(["python3", "tools/ch.py"], capture_output=True, text=True)
+                  note("CH log tail:", (r.stdout or "")[-900:], (r.stderr or "")[-400:])
+              except Exception as e:
+                  note("CH exception:", e)
               LOG.close()
 
           main()
@@ -341,7 +347,7 @@ jobs:
       - name: Publish the comparison
         if: always()
         run: |
-          mkdir -p pub && cp cmp.log compare.txt *.png *.xml *.json pub/ 2>/dev/null || true
+          mkdir -p pub && cp cmp.log compare.txt chrome.txt *.png *.xml *.json pub/ 2>/dev/null || true
           cd pub && git init -q && git checkout -q -b cmp && git config user.email a@b.c && git config user.name ci
           git add . && git commit -q -m "compare ${{ github.sha }}" || true
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" cmp || true
