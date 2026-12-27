@@ -112,7 +112,7 @@ jobs:
       - name: Write the comparison script
         run: |
           cat > cmp.py <<'PYEOF'
-          import subprocess, time, re, os
+          import subprocess, time, re, os, sys
 
           def adb(*a):
               return subprocess.run(["adb", *a], capture_output=True, text=True)
@@ -185,7 +185,32 @@ jobs:
               xml = dumpfile("pro-%s.xml" % name); shot("pro-%s.png" % name)
               note("PRO", name, "->", [t for t, *_ in nodes(xml) if t][:14])
 
+          def frame_ok(path):
+              # a settled الأساسي frame draws the 44dp queue grip; a pre-skin frame has no grip at all.
+              try:
+                  import numpy as np
+                  from PIL import Image
+              except Exception:
+                  return True
+              try:
+                  a = np.array(Image.open(path).convert("RGB")).astype(int)
+              except Exception:
+                  return False
+              h, w = a.shape[0], a.shape[1]
+              band = a[int(h * 0.45):int(h * 0.78), :]
+              m = (band.max(axis=2) > 80)
+              run = 0
+              for y in range(0, m.shape[0], 2):
+                  row = m[y]
+                  run = 0
+                  for v in row:
+                      run = run + 1 if v else 0
+                      if 90 <= run <= 210:
+                          return True
+              return False
+
           def main():
+              subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "pillow", "numpy"], capture_output=True)
               adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
               adb("shell", "svc", "power", "stayon", "true")
               adb("shell", "wm", "size", "1080x2340"); adb("shell", "wm", "density", "480")
@@ -305,7 +330,12 @@ jobs:
                   # 5.4.7 raises its welcome card once and stores yk-wel=1 during that same load,
                   # so a second launch is the deterministic way past it instead of guessing a tap.
                   launch_m(); shot("main-first.png")
-                  launch_m(); shot("main-ready.png")
+                  for attempt in range(6):
+                      launch_m(); shot("main-ready.png")
+                      if frame_ok("main-ready.png"):
+                          note("MAIN frame settled on attempt", attempt + 1)
+                          break
+                      note("MAIN frame not settled yet (no queue grip), retry", attempt + 1)
                   note("MAIN launch md5 first/ready:", md5f("main-first.png"), md5f("main-ready.png"))
 
                   # the status bar height of THIS run, read off the app's own window bounds
