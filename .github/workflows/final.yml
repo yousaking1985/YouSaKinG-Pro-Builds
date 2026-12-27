@@ -124,7 +124,13 @@ jobs:
               x = dump(); open(n, "w").write(x); return x
 
           def shot(n):
-              open(n, "wb").write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+              data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+              if not data:
+                  adb("shell", "screencap", "-p", "/sdcard/_s.png")
+                  subprocess.run(["adb", "pull", "/sdcard/_s.png", n], capture_output=True)
+                  note("SHOT fallback for", n, os.path.exists(n) and os.path.getsize(n))
+                  return
+              open(n, "wb").write(data)
 
           def nodes(xml):
               out = []
@@ -167,7 +173,7 @@ jobs:
           def main():
               adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
               adb("shell", "svc", "power", "stayon", "true")
-              adb("shell", "wm", "size", "1080x2460"); adb("shell", "wm", "density", "480")
+              adb("shell", "wm", "size", "1080x2340"); adb("shell", "wm", "density", "480")
               adb("shell", "settings", "put", "system", "font_scale", "1.0")
               for k in ("window_animation_scale","transition_animation_scale","animator_duration_scale"):
                   adb("shell", "settings", "put", "global", k, "0")
