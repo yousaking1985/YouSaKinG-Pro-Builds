@@ -207,11 +207,11 @@ jobs:
 
               # expanded library: the sheet opens over the content — proof that the bottom bar stays visible
               start_pro("library")
-              if tap({"تكبير أو تصغير القائمة"}):
-                  time.sleep(2)
-                  capture("libbig")
-              else:
-                  note("PRO libbig: handle tap failed")
+              if not tap({"تكبير أو تصغير القائمة"}):
+                  # drag the handle up: the sheet takes the screen, the bottom bar must stay visible
+                  adb("shell", "input", "swipe", "360", "1270", "360", "400", "400")
+              time.sleep(2)
+              capture("libbig")
 
               # library menu (the ⋮ button)
               start_pro("library")
@@ -249,7 +249,7 @@ jobs:
                   note("MAIN", name, "->", [t for t, *_ in nodes(xml) if t][:14])
 
               adb("install", "-r", "main.apk")
-              pkgs = adb("shell", "pm", "list", "packages").split()
+              pkgs = (adb("shell", "pm", "list", "packages").stdout or "").split()
               mainp = ""
               for p in pkgs:
                   q = p.replace("package:", "")
@@ -259,7 +259,7 @@ jobs:
               if mainp:
                   for perm in ("android.permission.READ_MEDIA_AUDIO", "android.permission.POST_NOTIFICATIONS"):
                       adb("shell", "pm", "grant", mainp, perm)
-                  adb("shell", "am", "start", "-n", mainp + "/" + mainp + ".MainActivity")
+                  adb("shell", "monkey", "-p", mainp, "-c", "android.intent.category.LAUNCHER", "1")
                   time.sleep(8)
                   for _ in range(3):
                       if tap({"Allow", "السماح", "While using the app", "أثناء استخدام التطبيق", "ابدأ", "يلا"}):
