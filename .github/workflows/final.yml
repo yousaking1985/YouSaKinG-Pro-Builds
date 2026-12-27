@@ -255,6 +255,10 @@ jobs:
                   except Exception:
                       return "none"
 
+              def touch(x, y, ms=120):
+                  # a zero-length injected tap is not registered by this WebView; hold the touch.
+                  adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), str(ms))
+
               adb("install", "-r", "main.apk")
               pkgs = (adb("shell", "pm", "list", "packages").stdout or "").split()
               mainp = ""
@@ -263,11 +267,6 @@ jobs:
                   if "yousaking" in q.lower() and "pro" not in q.lower():
                       mainp = q
               note("MAIN package:", mainp)
-
-              # the status-bar height of THIS run, stated for every capture taken in it
-              wd = adb("shell", "dumpsys", "window", "displays").stdout or ""
-              note("MAIN statusbar:", [l.strip() for l in wd.splitlines() if "statusBar" in l][:3])
-              adb("shell", "wm", "size")
 
               if mainp:
                   for perm in ("android.permission.READ_MEDIA_AUDIO", "android.permission.POST_NOTIFICATIONS"):
@@ -284,38 +283,26 @@ jobs:
                   launch_m(); shot("main-ready.png")
                   note("MAIN launch md5 first/ready:", md5f("main-first.png"), md5f("main-ready.png"))
 
-                  if md5f("main-first.png") == md5f("main-ready.png"):
-                      # the card is still up. Its button is the lime block centred at (360,1163)
-                      # in this 720x1600 frame; try a tap, then a held touch, then the back key,
-                      # and stop at the first step that changes the frame.
-                      for step, cmd in (("tap", ("input", "tap", "360", "1163")),
-                                        ("hold", ("input", "swipe", "360", "1163", "360", "1163", "150")),
-                                        ("back", ("input", "keyevent", "KEYCODE_BACK"))):
-                          adb("shell", *cmd); time.sleep(2); shot("main-dismiss-%s.png" % step)
-                          note("MAIN dismiss", step, "->", md5f("main-dismiss-%s.png" % step))
-                          if md5f("main-dismiss-%s.png" % step) != md5f("main-ready.png"):
-                              note("MAIN welcome dismissed by", step); break
-
-                  # one CDP attempt only: a single connection, a single Runtime.evaluate.
-                  try:
-                      subprocess.run(["python3", "-m", "pip", "install", "--quiet", "websocket-client"], capture_output=True)
-                      r = subprocess.run(["python3", "tools/maincap.py"], capture_output=True, text=True)
-                      note("MAIN cdp:", (r.stdout or "")[-600:], (r.stderr or "")[-300:])
-                  except Exception as e:
-                      note("MAIN cdp exception:", e)
+                  # the status bar height of THIS run, read off the app's own window bounds
+                  wx = dump()
+                  m = re.search(r'class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', wx)
+                  if not m:
+                      m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*class="android.webkit.WebView"', wx)
+                  if m:
+                      note("MAIN statusbar:", m.group(2), "px  webview y", m.group(2), "..", m.group(4))
 
                   # nav centres measured from the same-device frame: 72 / 217 / 350 / 489 / 631 at y=1496
                   prev = md5f("main-ready.png")
                   for tab, x in (("player", 631), ("library", 489), ("sound", 350), ("online", 217), ("appearance", 72)):
-                      adb("shell", "input", "tap", str(x), "1496"); time.sleep(3)
+                      touch(x, 1496); time.sleep(3)
                       capture_m(tab)
                       cur = md5f("main-%s.png" % tab)
                       note("MAIN tab", tab, "frame", cur, "changed" if cur != prev else "UNCHANGED")
                       prev = cur
 
                   # songs into الأساسي: its SAF picker is a native app, so uiautomator can drive it.
-                  adb("shell", "input", "tap", "489", "1496"); time.sleep(2)
-                  adb("shell", "input", "tap", "271", "268"); time.sleep(5)
+                  touch(489, 1496); time.sleep(2)
+                  touch(271, 268); time.sleep(5)
                   capture_m("saf1")
                   for _ in range(3):
                       if tap({"Music", "الموسيقى"}):
@@ -325,7 +312,7 @@ jobs:
                   capture_m("saf3")
                   tap({"Allow", "السماح"}); time.sleep(3)
                   adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
-                  adb("shell", "input", "tap", "489", "1496"); time.sleep(3)
+                  touch(489, 1496); time.sleep(3)
                   capture_m("library2")
               LOG.close()
 
