@@ -264,10 +264,14 @@ jobs:
                   # الأساسي is a WebView: uiautomator cannot see its nodes, so drive it over the Chrome
                   # DevTools Protocol against the running WebView, and read the same DOM numbers as the browser.
                   time.sleep(8)
-                  subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "websocket-client"], capture_output=True)
-                  r = subprocess.run([sys.executable, "tools/maincap.py"], capture_output=True, text=True)
-                  note("MAIN cdp:", (r.stdout or "")[-500:])
-                  if r.returncode != 0 or not os.path.exists("main-lib.png"):
+                  try:
+                      subprocess.run(["python3", "-m", "pip", "install", "--quiet", "websocket-client"], capture_output=True)
+                      r = subprocess.run(["python3", "tools/maincap.py"], capture_output=True, text=True)
+                      note("MAIN cdp:", (r.stdout or "")[-500:], (r.stderr or "")[-300:])
+                      ok = os.path.exists("main-lib.png")
+                  except Exception as e:
+                      note("MAIN cdp exception:", e); ok = False
+                  if not ok:
                       note("MAIN cdp failed, falling back to coordinates")
                       adb("shell", "input", "tap", "360", "1082")
                       time.sleep(3)
