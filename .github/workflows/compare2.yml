@@ -128,6 +128,12 @@ jobs:
               adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
               time.sleep(5)
               adb("shell", "run-as", PRO, "mkdir", "-p", "shared_prefs")
+              # dismiss any runtime permission dialog before capturing
+              for _ in range(4):
+                  if tap({"Allow", "السماح", "While using the app", "أثناء استخدام التطبيق"}):
+                      time.sleep(1.5)
+                  else:
+                      break
               write_pref("folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /><set name="msOn"><string>ms|Music</string></set></map>')
               write_pref("welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>')
               write_pref("app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>')
