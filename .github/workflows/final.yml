@@ -276,6 +276,10 @@ jobs:
                       adb("shell", "input", "tap", "360", "1082")
                       time.sleep(3)
                       capture_m("welcome")
+                      for tab, x in (("player", 606), ("library", 450), ("sound", 312), ("appearance", 54)):
+                          adb("shell", "input", "tap", str(x), "1500")
+                          time.sleep(3)
+                          capture_m(tab)
               LOG.close()
 
           main()
