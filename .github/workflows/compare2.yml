@@ -113,7 +113,13 @@ jobs:
           def start_pro(tab):
               write_pref("capture.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><string name="tab">%s</string></map>' % tab)
               adb("shell", "am", "force-stop", PRO); time.sleep(1)
-              adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity"); time.sleep(7)
+              adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity"); time.sleep(5)
+              for _ in range(3):
+                  if tap({"Allow", "السماح", "While using the app", "أثناء استخدام التطبيق"}):
+                      time.sleep(1.5)
+                  else:
+                      break
+              time.sleep(3)
 
           def main():
               adb("shell", "wm", "size", "720x1600"); adb("shell", "wm", "density", "320")
@@ -122,6 +128,8 @@ jobs:
                   adb("shell", "settings", "put", "global", k, "0")
               adb("install", "-r", "apk/pro.apk")
               adb("shell", "pm", "grant", PRO, "android.permission.READ_MEDIA_AUDIO")
+              adb("shell", "pm", "grant", PRO, "android.permission.POST_NOTIFICATIONS")
+              adb("shell", "appops", "set", PRO, "POST_NOTIFICATION", "allow")
               adb("shell", "mkdir", "-p", "/sdcard/Music/Cmp")
               for f in sorted(os.listdir("audio")):
                   adb("push", "audio/"+f, "/sdcard/Music/Cmp/"+f)
