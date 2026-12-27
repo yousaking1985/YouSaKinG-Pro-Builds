@@ -92,7 +92,8 @@ def main():
     a = np.array(Image.open("ch-clean.png").convert("RGB")).astype(int)
     h, w = a.shape[0], a.shape[1]
     note("CH frame", w, h)
-    col = a[:, int(10.5 * 2)]
+    note("CH webview:", [l.strip() for l in sh("dumpsys package com.google.android.webview").splitlines() if "versionName" in l][:1])
+    col = a[:, int(10.5 * 3)]
     d = np.abs(col - np.array(RIM)).sum(axis=1)
     idx = np.where(d < 26)[0]
     runs = []
@@ -103,7 +104,7 @@ def main():
                 runs.append((s, p)); s = i
             p = i
         runs.append((s, p))
-    note("CH card rims(dp):", [(round(s / 2, 1), round(e / 2, 1), round((e - s) / 2, 1)) for s, e in runs if e - s > 40])
+    note("CH card rims(dp):", [(round(s / 3, 1), round(e / 3, 1), round((e - s) / 3, 1)) for s, e in runs if e - s > 60])
     r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
     lime = (g > 170) & (b < 130) & (r > 120)
     w2 = lime[int(h * 0.85):, :]

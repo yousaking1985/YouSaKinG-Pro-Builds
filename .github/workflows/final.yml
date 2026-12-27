@@ -167,7 +167,7 @@ jobs:
           def main():
               adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
               adb("shell", "svc", "power", "stayon", "true")
-              adb("shell", "wm", "size", "720x1600"); adb("shell", "wm", "density", "320")
+              adb("shell", "wm", "size", "1080x2460"); adb("shell", "wm", "density", "480")
               adb("shell", "settings", "put", "system", "font_scale", "1.0")
               for k in ("window_animation_scale","transition_animation_scale","animator_duration_scale"):
                   adb("shell", "settings", "put", "global", k, "0")
@@ -191,7 +191,7 @@ jobs:
               # playing state: the play-button halo only paints while a track plays (main #pp.yk-play),
               # so the glow can only be measured from a frame taken during playback.
               start_pro("library")
-              adb("shell", "input", "tap", "360", "800")
+              adb("shell", "input", "tap", "540", "1200")
               time.sleep(4)
               # switch to the player with the bottom nav: start_pro force-stops the app, which kills playback
               tap({"المشغل"})
@@ -209,7 +209,7 @@ jobs:
               start_pro("library")
               if not tap({"تكبير أو تصغير القائمة"}):
                   # drag the handle up: the sheet takes the screen, the bottom bar must stay visible
-                  adb("shell", "input", "swipe", "360", "680", "360", "260", "500")
+                  adb("shell", "input", "swipe", "540", "1020", "540", "390", "500")
               time.sleep(2)
               capture("libbig")
 
@@ -229,7 +229,7 @@ jobs:
                   time.sleep(2)
               else:
                   # drag the handle up
-                  adb("shell", "input", "swipe", "360", "880", "360", "300", "500")
+                  adb("shell", "input", "swipe", "540", "1320", "540", "450", "500")
                   time.sleep(2)
               capture("queue")
 
@@ -266,6 +266,9 @@ jobs:
                   q = p.replace("package:", "")
                   if "yousaking" in q.lower() and "pro" not in q.lower():
                       mainp = q
+              note("SCREEN:", (adb("shell", "wm", "size").stdout or "").strip(), (adb("shell", "wm", "density").stdout or "").strip())
+              note("WEBVIEW:", [l.strip() for l in (adb("shell", "dumpsys", "package", "com.google.android.webview").stdout or "").splitlines() if "versionName" in l][:1])
+              note("ANDROID:", (adb("shell", "getprop", "ro.build.version.release").stdout or "").strip(), (adb("shell", "getprop", "ro.build.version.sdk").stdout or "").strip())
               note("MAIN package:", mainp)
 
               if mainp:
@@ -294,15 +297,15 @@ jobs:
                   # nav centres measured from the same-device frame: 72 / 217 / 350 / 489 / 631 at y=1496
                   prev = md5f("main-ready.png")
                   for tab, x in (("player", 631), ("library", 489), ("sound", 350), ("online", 217), ("appearance", 72)):
-                      touch(x, 1496); time.sleep(3)
+                      touch(int(x * 1.5), 2244); time.sleep(3)
                       capture_m(tab)
                       cur = md5f("main-%s.png" % tab)
                       note("MAIN tab", tab, "frame", cur, "changed" if cur != prev else "UNCHANGED")
                       prev = cur
 
                   # songs into الأساسي: its SAF picker is a native app, so uiautomator can drive it.
-                  touch(489, 1496); time.sleep(2)
-                  touch(271, 268); time.sleep(5)
+                  touch(734, 2244); time.sleep(2)
+                  touch(407, 402); time.sleep(5)
                   capture_m("saf1")
                   for _ in range(3):
                       if tap({"Music", "الموسيقى"}):
@@ -312,7 +315,7 @@ jobs:
                   capture_m("saf3")
                   tap({"Allow", "السماح"}); time.sleep(3)
                   adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
-                  touch(489, 1496); time.sleep(3)
+                  touch(734, 2244); time.sleep(3)
                   capture_m("library2")
               # --- Chrome on the same emulator: same Blink, but drivable over CDP ---
               try:
@@ -335,7 +338,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_5
