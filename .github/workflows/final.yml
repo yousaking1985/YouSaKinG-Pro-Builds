@@ -205,6 +205,14 @@ jobs:
               else:
                   note("PRO radio: tap failed")
 
+              # expanded library: the sheet opens over the content — proof that the bottom bar stays visible
+              start_pro("library")
+              if tap({"تكبير أو تصغير القائمة"}):
+                  time.sleep(2)
+                  capture("libbig")
+              else:
+                  note("PRO libbig: handle tap failed")
+
               # library menu (the ⋮ button)
               start_pro("library")
               if tap({"⋮"}):
