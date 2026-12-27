@@ -323,6 +323,12 @@ jobs:
                   adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
                   touch(734, 2244); time.sleep(3)
                   capture_m("library2")
+              # --- force-dark check: is the plain nav a dark-mode artefact of the WebView? ---
+              for night in ("no", "yes"):
+                  adb("shell", "cmd", "uimode", "night", night); time.sleep(3)
+                  launch_m(); shot("main-night-%s.png" % night)
+                  note("MAIN night", night, "frame", md5f("main-night-%s.png" % night))
+              adb("shell", "cmd", "uimode", "night", "yes")
               # --- Chrome on the same emulator: same Blink, but drivable over CDP ---
               try:
                   r = subprocess.run(["python3", "tools/ch.py"], capture_output=True, text=True)
