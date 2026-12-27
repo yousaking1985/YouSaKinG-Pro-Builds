@@ -242,6 +242,35 @@ jobs:
               start_pro("player")
               if tap({"النوم", "مؤقت النوم", "Sleep"}):
                   time.sleep(2); capture("sleep")
+
+              # --- الأساسي on the same emulator: same songs, same fonts, same status bar ---
+              def capture_m(name):
+                  xml = dumpfile("main-%s.xml" % name); shot("main-%s.png" % name)
+                  note("MAIN", name, "->", [t for t, *_ in nodes(xml) if t][:14])
+
+              adb("install", "-r", "main.apk")
+              pkgs = adb("shell", "pm", "list", "packages").split()
+              mainp = ""
+              for p in pkgs:
+                  q = p.replace("package:", "")
+                  if "yousaking" in q.lower() and "pro" not in q.lower():
+                      mainp = q
+              note("MAIN package:", mainp)
+              if mainp:
+                  for perm in ("android.permission.READ_MEDIA_AUDIO", "android.permission.POST_NOTIFICATIONS"):
+                      adb("shell", "pm", "grant", mainp, perm)
+                  adb("shell", "am", "start", "-n", mainp + "/" + mainp + ".MainActivity")
+                  time.sleep(8)
+                  for _ in range(3):
+                      if tap({"Allow", "السماح", "While using the app", "أثناء استخدام التطبيق", "ابدأ", "يلا"}):
+                          time.sleep(1.5)
+                      else:
+                          break
+                  time.sleep(3)
+                  for tab, label in (("player", "المشغل"), ("library", "المكتبة"), ("sound", "الصوت"), ("appearance", "المظهر")):
+                      if tap({label}):
+                          time.sleep(3)
+                      capture_m(tab)
               LOG.close()
 
           main()
