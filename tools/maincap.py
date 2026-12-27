@@ -47,7 +47,7 @@ def main():
     if not page:
         print("no page"); return
     import websocket
-    ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=25)
+    ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=40, suppress_origin=True)
     mid = [0]
     def cmd(method, **params):
         mid[0]+=1
@@ -58,6 +58,7 @@ def main():
     def js(expr):
         r = cmd("Runtime.evaluate", expression=expr, returnByValue=True)
         return r.get("result",{}).get("result",{}).get("value")
+    cmd("Runtime.enable"); cmd("Page.enable")
     print("ready:", js("document.readyState"))
     print("skip welcome:", js("try{localStorage.setItem('yk-wel','1');}catch(e){};var w=document.getElementById('wel');if(w)w.hidden=true;'ok'"))
     time.sleep(1)
