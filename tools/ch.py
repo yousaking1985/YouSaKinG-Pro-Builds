@@ -61,6 +61,7 @@ def main():
         log.write(line + "\n")
         log.flush()
 
+    subprocess.run(["python3", "-m", "pip", "install", "--quiet", "pillow", "numpy", "websocket-client"], capture_output=True)
     subprocess.run(["rm", "-rf", "/tmp/www"], check=False)
     subprocess.run(["unzip", "-o", "-q", "main.apk", "assets/www/*", "-d", "/tmp/www"], check=False)
     if not os.path.exists("/tmp/www/assets/www/index.html"):
@@ -82,14 +83,22 @@ def main():
     time.sleep(10)
     shot("ch-launch.png")
     dismiss(note)
-    time.sleep(2)
+    time.sleep(3)
     shot("ch-clean.png")
+    # the page can still be painting right after a dialog closes: give it a second look
+    import numpy as _np
+    from PIL import Image as _Im
+    if float(_np.array(_Im.open("ch-clean.png").convert("L")).mean()) < 8:
+        time.sleep(6)
+        shot("ch-clean.png")
+        note("CH retook the frame after a blank first shot")
     note("CH launched", url)
 
     # pixels first: the nav bar and the player card, same measurements as the app on this emulator
     import numpy as np
     from PIL import Image
     a = np.array(Image.open("ch-clean.png").convert("RGB")).astype(int)
+    note("CH mean brightness:", round(float(a.mean()), 1))
     h, w = a.shape[0], a.shape[1]
     note("CH frame", w, h)
     note("CH webview:", [l.strip() for l in sh("dumpsys package com.google.android.webview").splitlines() if "versionName" in l][:1])
