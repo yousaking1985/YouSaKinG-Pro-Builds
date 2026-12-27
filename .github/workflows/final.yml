@@ -209,7 +209,7 @@ jobs:
               start_pro("library")
               if not tap({"تكبير أو تصغير القائمة"}):
                   # drag the handle up: the sheet takes the screen, the bottom bar must stay visible
-                  adb("shell", "input", "swipe", "360", "1270", "360", "400", "400")
+                  adb("shell", "input", "swipe", "360", "680", "360", "260", "500")
               time.sleep(2)
               capture("libbig")
 
