@@ -261,20 +261,17 @@ jobs:
                       adb("shell", "pm", "grant", mainp, perm)
                   adb("shell", "monkey", "-p", mainp, "-c", "android.intent.category.LAUNCHER", "1")
                   time.sleep(8)
-                  # الأساسي is a WebView: its nodes are not in the accessibility tree, so drive it by coordinates
-                  # measured from its own screenshot at 360x800 (welcome button at 180,541; nav row at y=750).
-                  time.sleep(6)
-                  adb("shell", "input", "tap", "360", "1082")
-                  time.sleep(3)
-                  adb("shell", "input", "tap", "360", "1082")
-                  time.sleep(2)
-                  adb("shell", "input", "keyevent", "4")   # back dismisses the welcome if the tap missed
-                  time.sleep(3)
-                  capture_m("welcome")
-                  for tab, x in (("player", 606), ("library", 450), ("sound", 312), ("appearance", 54)):
-                      adb("shell", "input", "tap", str(x), "1500")
+                  # الأساسي is a WebView: uiautomator cannot see its nodes, so drive it over the Chrome
+                  # DevTools Protocol against the running WebView, and read the same DOM numbers as the browser.
+                  time.sleep(8)
+                  subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "websocket-client"], capture_output=True)
+                  r = subprocess.run([sys.executable, "tools/maincap.py"], capture_output=True, text=True)
+                  note("MAIN cdp:", (r.stdout or "")[-500:])
+                  if r.returncode != 0 or not os.path.exists("main-lib.png"):
+                      note("MAIN cdp failed, falling back to coordinates")
+                      adb("shell", "input", "tap", "360", "1082")
                       time.sleep(3)
-                      capture_m(tab)
+                      capture_m("welcome")
               LOG.close()
 
           main()
@@ -302,7 +299,7 @@ jobs:
       - name: Publish the comparison
         if: always()
         run: |
-          mkdir -p pub && cp cmp.log compare.txt *.png *.xml pub/ 2>/dev/null || true
+          mkdir -p pub && cp cmp.log compare.txt *.png *.xml *.json pub/ 2>/dev/null || true
           cd pub && git init -q && git checkout -q -b cmp && git config user.email a@b.c && git config user.name ci
           git add . && git commit -q -m "compare ${{ github.sha }}" || true
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" cmp || true
