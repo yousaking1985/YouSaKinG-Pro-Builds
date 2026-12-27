@@ -183,11 +183,15 @@ jobs:
 
               # playing state: the play-button halo only paints while a track plays (main #pp.yk-play),
               # so the glow can only be measured from a frame taken during playback.
+              start_pro("library")
+              if tap({"Cmp01 زهرة", "Cmp01"}):
+                  time.sleep(4)
+              else:
+                  adb("shell", "input", "tap", "360", "780")
+                  time.sleep(4)
               start_pro("player")
-              adb("shell", "input", "tap", "360", "522")
-              time.sleep(3)
+              time.sleep(4)
               capture("playing")
-              adb("shell", "input", "tap", "360", "522")
 
               # radio inside online
               start_pro("online")
