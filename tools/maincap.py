@@ -1,4 +1,4 @@
-import json, subprocess, time, base64, urllib.request, sys, os
+import json, subprocess, time, urllib.request
 
 MAIN = "com.YouSaKinG.app"
 
@@ -6,7 +6,7 @@ def adb(*a):
     return subprocess.run(["adb", *a], capture_output=True, text=True).stdout or ""
 
 def shot(name):
-    open(name, "wb").write(subprocess.run(["adb","exec-out","screencap","-p"], capture_output=True).stdout)
+    open(name, "wb").write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 
 MEASURE = r"""
 (function(){
@@ -29,49 +29,49 @@ MEASURE = r"""
 """
 
 def main():
-    pid = adb("shell","pidof",MAIN).strip()
-    print("pid", pid)
-    if not pid:
+    pids = adb("shell", "pidof", MAIN).split()
+    print("pid", pids)
+    if not pids:
         print("MAIN not running"); return
-    adb("forward","tcp:9222","localabstract:webview_devtools_remote_%s" % pid.split()[0])
+    adb("forward", "tcp:9222", "localabstract:webview_devtools_remote_%s" % pids[0])
     time.sleep(1)
-    try:
-        pages = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=15))
-    except Exception as e:
-        print("no devtools:", e); return
-    print("pages", [p.get("url","")[:60] for p in pages])
+    pages = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=15))
+    print("pages", [p.get("url", "")[:60] for p in pages])
     page = None
     for p in pages:
-        if "index.html" in p.get("url","") or p.get("type")=="page":
+        if p.get("type") == "page":
             page = p; break
     if not page:
         print("no page"); return
+    url = page["webSocketDebuggerUrl"].replace("localhost", "127.0.0.1")
+    print("ws", url)
     import websocket
-    ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=40, suppress_origin=True)
+    ws = websocket.create_connection(url, timeout=60, suppress_origin=True, enable_multithread=False)
+    print("ws open")
     mid = [0]
+
     def cmd(method, **params):
-        mid[0]+=1
-        ws.send(json.dumps({"id":mid[0],"method":method,"params":params}))
+        mid[0] += 1
+        ws.send(json.dumps({"id": mid[0], "method": method, "params": params}))
         while True:
             m = json.loads(ws.recv())
-            if m.get("id")==mid[0]: return m
+            if m.get("id") == mid[0]:
+                return m
+
     def js(expr):
         r = cmd("Runtime.evaluate", expression=expr, returnByValue=True)
-        return r.get("result",{}).get("result",{}).get("value")
-    cmd("Runtime.enable"); cmd("Page.enable")
-    print("ready:", js("document.readyState"))
-    print("skip welcome:", js("try{localStorage.setItem('yk-wel','1');}catch(e){};var w=document.getElementById('wel');if(w)w.hidden=true;'ok'"))
+        return r.get("result", {}).get("result", {}).get("value")
+
+    print("ready:", js("document.readyState + '|' + document.title"))
+    print("welcome off:", js("try{localStorage.setItem('yk-wel','1');}catch(e){};var w=document.getElementById('wel');if(w)w.hidden=true;'ok'"))
     time.sleep(1)
-    for tab in ("play","lib","snd","look"):
+    for tab in ("play", "lib", "snd", "look"):
         js("try{window.__capTab='%s';}catch(e){};var b=document.querySelector('nav button[data-t=%s]');if(b)b.click();'ok'" % (tab, tab))
         time.sleep(2)
         data = js(MEASURE)
         if data:
             open("main-%s.json" % tab, "w").write(data)
-        r = cmd("Page.captureScreenshot", format="png")
-        b64 = r.get("result",{}).get("data")
-        if b64:
-            open("main-%s.png" % tab, "wb").write(base64.b64decode(b64))
+        shot("main-%s.png" % tab)
         print("captured", tab, len(data or ""))
     ws.close()
 
