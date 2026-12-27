@@ -261,12 +261,13 @@ jobs:
                       adb("shell", "pm", "grant", mainp, perm)
                   adb("shell", "monkey", "-p", mainp, "-c", "android.intent.category.LAUNCHER", "1")
                   time.sleep(8)
-                  for _ in range(3):
-                      if tap({"Allow", "السماح", "While using the app", "أثناء استخدام التطبيق", "ابدأ", "يلا"}):
-                          time.sleep(1.5)
+                  for _ in range(6):
+                      if tap({"يلا يبدأ", "يلا", "ابدأ", "Allow", "السماح", "While using the app", "أثناء استخدام التطبيق"}):
+                          time.sleep(2)
                       else:
                           break
                   time.sleep(3)
+                  capture_m("welcome")
                   for tab, label in (("player", "المشغل"), ("library", "المكتبة"), ("sound", "الصوت"), ("appearance", "المظهر")):
                       if tap({label}):
                           time.sleep(3)
