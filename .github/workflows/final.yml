@@ -166,7 +166,22 @@ jobs:
                       break
               time.sleep(3)
 
+          def clear_dialogs():
+              # a system dialog ("Pixel Launcher isn't responding") dims the whole frame and makes every
+              # number taken from it suspect, so clear it before any capture.
+              for _ in range(4):
+                  x = adb("exec-out", "uiautomator", "dump", "/dev/tty").stdout or ""
+                  hit = None
+                  for t, x1, y1, x2, y2 in nodes(x):
+                      if t in ("Close app", "إغلاق التطبيق", "Wait", "انتظار", "OK", "موافق", "Allow", "السماح"):
+                          hit = ((x1 + x2) // 2, (y1 + y2) // 2, t); break
+                  if not hit:
+                      return
+                  note("DIALOG cleared:", hit[2])
+                  adb("shell", "input", "tap", str(hit[0]), str(hit[1])); time.sleep(1.5)
+
           def capture(name):
+              clear_dialogs()
               xml = dumpfile("pro-%s.xml" % name); shot("pro-%s.png" % name)
               note("PRO", name, "->", [t for t, *_ in nodes(xml) if t][:14])
 
@@ -251,6 +266,7 @@ jobs:
 
               # --- الأساسي on the same emulator: same songs, same fonts, same status bar ---
               def capture_m(name):
+                  clear_dialogs()
                   xml = dumpfile("main-%s.xml" % name); shot("main-%s.png" % name)
                   note("MAIN", name, "->", [t for t, *_ in nodes(xml) if t][:14])
 
