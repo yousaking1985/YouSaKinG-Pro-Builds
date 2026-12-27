@@ -197,17 +197,11 @@ jobs:
               except Exception:
                   return False
               h, w = a.shape[0], a.shape[1]
-              band = a[int(h * 0.45):int(h * 0.78), :]
-              m = (band.max(axis=2) > 80)
-              run = 0
-              for y in range(0, m.shape[0], 2):
-                  row = m[y]
-                  run = 0
-                  for v in row:
-                      run = run + 1 if v else 0
-                      if 90 <= run <= 210:
-                          return True
-              return False
+              # the youpro skin sets --card to #2B2D31; until it lands the queue card is the black
+              # theme's #0B0B10. Count how much of the lower half is the skinned colour.
+              band = a[int(h * 0.45):int(h * 0.95), :]
+              d = np.abs(band - np.array([43, 45, 49])).max(axis=2)
+              return int((d <= 4).sum()) > 40000
 
           def main():
               subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "pillow", "numpy"], capture_output=True)
