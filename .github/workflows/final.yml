@@ -263,8 +263,13 @@ jobs:
                   time.sleep(8)
                   # الأساسي is a WebView: its nodes are not in the accessibility tree, so drive it by coordinates
                   # measured from its own screenshot at 360x800 (welcome button at 180,541; nav row at y=750).
+                  time.sleep(6)
                   adb("shell", "input", "tap", "360", "1082")
-                  time.sleep(4)
+                  time.sleep(3)
+                  adb("shell", "input", "tap", "360", "1082")
+                  time.sleep(2)
+                  adb("shell", "input", "keyevent", "4")   # back dismisses the welcome if the tap missed
+                  time.sleep(3)
                   capture_m("welcome")
                   for tab, x in (("player", 606), ("library", 450), ("sound", 312), ("appearance", 54)):
                       adb("shell", "input", "tap", str(x), "1500")
