@@ -39,11 +39,17 @@ jobs:
           exit $code
       - name: Collect the APK
         run: |
-          mkdir -p apk && cp src/app/build/outputs/apk/debug/*.apk apk/pro.apk && ls -l apk
+          mkdir -p apk && cp src/app/build/outputs/apk/debug/*.apk apk/pro.apk
+          VN=$(grep -m1 'versionName' src/app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          VC=$(grep -m1 'versionCode' src/app/build.gradle.kts | grep -o '[0-9]\+')
+          echo "$VN $VC" > apk/version.txt
+          echo "version $VN ($VC)"; ls -l apk
       - uses: actions/upload-artifact@v4
         with:
           name: pro-apk
-          path: apk/pro.apk
+          path: |
+            apk/pro.apk
+            apk/version.txt
 
   apk:
     needs: build
@@ -55,12 +61,13 @@ jobs:
           path: apk
       - name: Publish the Test APK
         run: |
-          VN=$(unzip -p apk/pro.apk AndroidManifest.xml 2>/dev/null | strings | grep -m1 -E '^3\.[0-9]+$' || echo 0)
+          read VN VC < apk/version.txt
+          echo "publishing v$VN ($VC)"
           git clone -q --depth 1 --branch apk "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/apkold || true
-          mkdir -p /tmp/pub && cp apk/pro.apk "/tmp/pub/YouSaKinG-Pro-v3.88-288-debug.apk"
+          mkdir -p /tmp/pub && cp apk/pro.apk "/tmp/pub/YouSaKinG-Pro-v${VN}-${VC}-debug.apk"
           [ -d /tmp/apkold ] && cp /tmp/apkold/*.apk /tmp/pub/ 2>/dev/null || true
           cd /tmp/pub && git init -q && git checkout -q -b apk && git config user.email a@b.c && git config user.name ci
-          git add . && git commit -q -m "Test v3.88 (288)" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk
+          git add . && git commit -q -m "Test v$VN ($VC)" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk
 
   compare:
     needs: build
@@ -184,12 +191,10 @@ jobs:
               # playing state: the play-button halo only paints while a track plays (main #pp.yk-play),
               # so the glow can only be measured from a frame taken during playback.
               start_pro("library")
-              if tap({"Cmp01 زهرة", "Cmp01"}):
-                  time.sleep(4)
-              else:
-                  adb("shell", "input", "tap", "360", "780")
-                  time.sleep(4)
-              start_pro("player")
+              adb("shell", "input", "tap", "360", "800")
+              time.sleep(4)
+              # switch to the player with the bottom nav: start_pro force-stops the app, which kills playback
+              tap({"المشغل"})
               time.sleep(4)
               capture("playing")
 
