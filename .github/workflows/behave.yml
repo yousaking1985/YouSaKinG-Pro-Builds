@@ -1,0 +1,342 @@
+name: Behave
+# Behaviour checklist run: the same steps on الأساسي 5.4.7 and on Pro, side by side on one emulator, and a
+# line per item saying what each app did. Behaviour, not pixels: returning to the position after the process
+# is killed, the title/cover taps, the long-press strip, the sleep button, the queue count, the pills row.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  behave:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the published main app
+        run: curl -sL -o main.apk "https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.4.7-b117/YouSaKinG-5.4.7.apk"
+
+      - name: Build Pro from the private repo
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
+          cd src && gradle assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/*.apk ../pro.apk && ls -l ../pro.apk
+
+      - name: Make the test songs
+        run: |
+          pip install --quiet lameenc mutagen pillow numpy
+          python3 - <<'TONEEOF'
+          import math, struct, lameenc, os
+          from mutagen.id3 import ID3, TIT2, TPE1, TALB
+          names = [("Cmp01","زهرة","منى"),("Cmp02","Apple","Zed"),("Cmp03","بحر","Ali"),("Cmp04","Delta","Nour"),
+                   ("Cmp05","وردة","سامي"),("Cmp06","Echo","Hana")]
+          os.makedirs("audio", exist_ok=True)
+          for i, (tag, title, artist) in enumerate(names):
+              hz = 300 + 40 * (i + 1)
+              pcm = b"".join(struct.pack("<h", int(6000 * math.sin(2 * math.pi * hz * j / 44100))) for j in range(44100 * 40))
+              enc = lameenc.Encoder()
+              enc.set_bit_rate(96); enc.set_in_sample_rate(44100); enc.set_channels(1); enc.set_quality(5)
+              mp3 = enc.encode(pcm) + enc.flush()
+              path = "audio/%s - %s.mp3" % (tag, title)
+              open(path, "wb").write(mp3)
+              tags = ID3()
+              tags.add(TIT2(encoding=3, text="%s %s" % (tag, title)))
+              tags.add(TPE1(encoding=3, text=artist))
+              tags.add(TALB(encoding=3, text="CmpAlbum"))
+              tags.save(path)
+          print("made", len(names), "files of 40s")
+          TONEEOF
+
+      - name: Write the behaviour script
+        run: |
+          cat > behave.py <<'PYEOF'
+          import subprocess, time, re, os, sys, base64
+          import xml.etree.ElementTree as ET
+
+          MAIN = "com.YouSaKinG.app"
+          PRO = "com.yousaking.pro.debug"
+          LOG = open("behave.txt", "w", encoding="utf-8")
+          def note(*a):
+              s = " ".join(str(x) for x in a)
+              print(s, flush=True); LOG.write(s + "\n"); LOG.flush()
+
+          def run(*a):
+              return subprocess.run(list(a), capture_output=True, text=True).stdout
+          def adb(*a):
+              return run("adb", *a)
+          def touch(x, y, hold=140):
+              adb("shell", "input", "swipe", str(int(x)), str(int(y)), str(int(x)), str(int(y)), str(hold))
+              time.sleep(1.6)
+          def shot(name):
+              with open(name, "wb") as f:
+                  subprocess.run(["bash", "-c", "adb exec-out screencap -p"], stdout=f)
+          def nodes():
+              adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
+              run("bash", "-c", "adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1")
+              try:
+                  t = ET.parse("/tmp/u.xml")
+              except Exception:
+                  return []
+              out = []
+              for n in t.iter("node"):
+                  m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+                  if not m:
+                      continue
+                  x1, y1, x2, y2 = map(int, m.groups())
+                  out.append({"t": (n.get("text") or "").strip(), "d": (n.get("content-desc") or "").strip(),
+                              "x1": x1, "y1": y1, "x2": x2, "y2": y2})
+              return out
+          def texts(ns):
+              return [n["t"] for n in ns if n["t"]]
+          def find(ns, sub, ymin=0, ymax=99999):
+              for n in ns:
+                  if sub in n["t"] and ymin <= n["y1"] <= ymax:
+                      return n
+              return None
+          def tap_text(ns, sub, hold=140):
+              n = find(ns, sub)
+              if not n:
+                  return False
+              touch((n["x1"] + n["x2"]) // 2, (n["y1"] + n["y2"]) // 2, hold)
+              return True
+          def diff(a, b):
+              try:
+                  from PIL import Image, ImageChops
+                  ia = Image.open(a).convert("RGB"); ib = Image.open(b).convert("RGB")
+                  d = ImageChops.difference(ia, ib).convert("L")
+                  return round(100.0 * sum(d.histogram()[12:]) / (ia.size[0] * ia.size[1]), 2)
+              except Exception:
+                  return -1
+          def write_pref(pkg, name, xml):
+              open("/tmp/" + name, "w").write(xml)
+              adb("push", "/tmp/" + name, "/data/local/tmp/" + name)
+              adb("shell", "run-as", pkg, "mkdir", "-p", "shared_prefs")
+              adb("shell", "run-as", pkg, "cp", "/data/local/tmp/" + name, "shared_prefs/" + name)
+
+          def boot():
+              adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
+              adb("shell", "svc", "power", "stayon", "true")
+              adb("shell", "wm", "size", "1080x2340"); adb("shell", "wm", "density", "480")
+              for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+                  adb("shell", "settings", "put", "global", k, "0")
+              adb("install", "-r", "main.apk")
+              adb("install", "-r", "pro.apk")
+              adb("shell", "pm", "grant", PRO, "android.permission.READ_MEDIA_AUDIO")
+              adb("shell", "pm", "grant", PRO, "android.permission.POST_NOTIFICATIONS")
+              adb("shell", "appops", "set", PRO, "POST_NOTIFICATION", "allow")
+              adb("shell", "mkdir", "-p", "/sdcard/Music")
+              for f in sorted(os.listdir("audio")):
+                  adb("push", "audio/" + f, "/sdcard/Music/" + f)
+              adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+              time.sleep(6)
+              write_pref(PRO, "folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /><set name="msOn"><string>ms|Music</string></set></map>')
+              write_pref(PRO, "welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>')
+              write_pref(PRO, "app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>')
+
+          def start(pkg):
+              adb("shell", "am", "force-stop", pkg)
+              time.sleep(1)
+              if pkg == PRO:
+                  adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
+              else:
+                  adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
+              time.sleep(7)
+              ns = nodes()
+              for _ in range(3):
+                  done = False
+                  for lab in ("Allow", "السماح", "OK", "موافق", "تم", "Don’t allow"):
+                      n = find(ns, lab)
+                      if n and lab != "Don’t allow":
+                          touch((n["x1"] + n["x2"]) // 2, (n["y1"] + n["y2"]) // 2); done = True; break
+                  ns = nodes()
+                  if not done:
+                      break
+              return ns
+
+          def main_library():
+              ns = start(MAIN)
+              touch(734, 2244)          # library tab
+              time.sleep(2)
+              touch(734, 2244)          # add folder
+              time.sleep(3)
+              touch(407, 402)           # the SAF picker's "Music" entry point
+              time.sleep(5)
+              ns = nodes()
+              tap_text(ns, "Music")
+              time.sleep(2)
+              ns = nodes()
+              for lab in ("USE THIS FOLDER", "استخدام هذا المجلد", "Use this folder"):
+                  if tap_text(ns, lab):
+                      break
+              time.sleep(2)
+              ns = nodes()
+              for lab in ("Allow", "السماح"):
+                  if tap_text(ns, lab):
+                      break
+              time.sleep(3)
+              adb("shell", "input", "keyevent", "KEYCODE_BACK")
+              time.sleep(2)
+              touch(734, 2244)
+              time.sleep(4)
+              return nodes()
+
+          def pro_library():
+              ns = start(PRO)
+              touch(730, 2184)          # library tab
+              time.sleep(3)
+              return nodes()
+
+          def behaviour(tag, pkg, libfn, nav_player):
+              note("")
+              note("==========", tag, "==========")
+              ns = libfn()
+              note(tag, "library texts:", " | ".join(texts(ns))[:400])
+              song = find(ns, "Cmp0")
+              note(tag, "song node:", song)
+              if song:
+                  touch((song["x1"] + song["x2"]) // 2, (song["y1"] + song["y2"]) // 2)
+              time.sleep(6)
+              touch(nav_player)
+              time.sleep(3)
+              ns = nodes()
+              shot(tag + "-player.png")
+              times = [t for t in texts(ns) if re.match(r"^\d:\d\d$", t)]
+              note(tag, "player times:", times)
+              note(tag, "player texts:", " | ".join(texts(ns))[:400])
+
+              # --- A) pause, kill the process, come back: same song, same second? ---
+              playing_pos = times[0] if times else "?"
+              touch(540, 838)                       # the transport play/pause button
+              time.sleep(2)
+              ns = nodes()
+              paused_times = [t for t in texts(ns) if re.match(r"^\d:\d\d$", t)]
+              note(tag, "A paused at:", paused_times[:1])
+              shot(tag + "-paused.png")
+              adb("shell", "am", "force-stop", pkg)
+              time.sleep(2)
+              if pkg == PRO:
+                  adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
+              else:
+                  adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
+              time.sleep(9)
+              ns = nodes()
+              back_times = [t for t in texts(ns) if re.match(r"^\d:\d\d$", t)]
+              note(tag, "A after relaunch texts:", " | ".join(texts(ns))[:400])
+              note(tag, "A after relaunch times:", back_times)
+              shot(tag + "-relaunch.png")
+
+              # --- B) tap the title in the player card ---
+              ns = nodes()
+              title = find(ns, "Cmp0", 300, 900)
+              note(tag, "B title node:", title)
+              if title:
+                  touch((title["x1"] + title["x2"]) // 2, (title["y1"] + title["y2"]) // 2)
+                  time.sleep(2)
+                  ns2 = nodes()
+                  shot(tag + "-title-tap.png")
+                  note(tag, "B after title tap:", " | ".join(texts(ns2))[:300], "diff%", diff(tag + "-relaunch.png", tag + "-title-tap.png"))
+                  adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                  time.sleep(2)
+
+              # --- C) tap the cover ---
+              touch(880, 400)
+              time.sleep(2)
+              ns3 = nodes()
+              shot(tag + "-cover-tap.png")
+              note(tag, "C after cover tap:", " | ".join(texts(ns3))[:300], "diff%", diff(tag + "-relaunch.png", tag + "-cover-tap.png"))
+              adb("shell", "input", "keyevent", "KEYCODE_BACK")
+              time.sleep(2)
+
+              # --- D) long-press a queue row's title ---
+              ns = nodes()
+              q = find(ns, "قائمة الانتظار")
+              note(tag, "D queue header:", q["t"] if q else None)
+              if q:
+                  touch((q["x1"] + q["x2"]) // 2, (q["y1"] + q["y2"]) // 2)
+                  time.sleep(2)
+                  ns = nodes()
+                  rows = [n for n in ns if n["t"].startswith("Cmp0")]
+                  note(tag, "D queue rows:", len(rows))
+                  if rows:
+                      r = rows[-1] if len(rows) > 1 else rows[0]
+                      touch((r["x1"] + r["x2"]) // 2, (r["y1"] + r["y2"]) // 2, hold=700)
+                      time.sleep(1)
+                      ns4 = nodes()
+                      shot(tag + "-longpress.png")
+                      note(tag, "D after long-press:", " | ".join(texts(ns4))[:300])
+                      time.sleep(4)
+
+              # --- E) sleep button: does it print the minutes left? ---
+              ns = nodes()
+              slp = None
+              for n in ns:
+                  if n["d"] in ("مؤقّت النوم", "Sleep timer") or n["t"] in ("مؤقّت النوم", "Sleep timer"):
+                      slp = n; break
+              if slp is None:
+                  for n in ns:
+                      if n["y1"] < 300 and 600 < n["x1"] < 800:
+                          slp = n; break
+              note(tag, "E sleep button node:", slp)
+              if slp:
+                  touch((slp["x1"] + slp["x2"]) // 2, (slp["y1"] + slp["y2"]) // 2)
+                  time.sleep(2)
+                  ns5 = nodes()
+                  note(tag, "E sleep dialog:", " | ".join(texts(ns5))[:300])
+                  shot(tag + "-sleep.png")
+                  inp = None
+                  for n in ns5:
+                      if "دقائق" in n["t"] or "Minutes" in n["t"]:
+                          inp = n; break
+                  if inp:
+                      touch((inp["x1"] + inp["x2"]) // 2, (inp["y1"] + inp["y2"]) // 2)
+                      adb("shell", "input", "text", "5")
+                      time.sleep(1)
+                      ns6 = nodes()
+                      for lab in ("ابدأ", "Start"):
+                          if tap_text(ns6, lab):
+                              break
+                      time.sleep(2)
+                      ns7 = nodes()
+                      shot(tag + "-sleep-set.png")
+                      note(tag, "E after starting a 5 minute timer:", " | ".join(texts(ns7))[:300])
+
+          boot()
+          behaviour("MAIN", MAIN, main_library, 946)
+          behaviour("PRO", PRO, pro_library, 950)
+          note("")
+          note("DONE")
+          LOG.close()
+          PYEOF
+
+      - name: Free emulator disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disk-size: 2048M
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          disable-animations: true
+          script: python3 behave.py 2>&1 | tee behave.log
+
+      - name: Publish the behaviour output
+        if: always()
+        run: |
+          mkdir -p /tmp/bh && cp *.png behave.txt behave.log /tmp/bh/ 2>/dev/null || true
+          cd /tmp/bh && git init -q && git checkout -q -b behave && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -q -m "behave ${{ github.sha }}" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" behave || true
