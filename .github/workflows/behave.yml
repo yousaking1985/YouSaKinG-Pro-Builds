@@ -38,20 +38,19 @@ jobs:
                    ("Cmp05","Hadi weld elhaj - Double Vie (Live) - a really long name for the strip",""),
                    ("Cmp06","Echo","Hana")]
           os.makedirs("audio", exist_ok=True)
-          import random
-          random.seed(7)
-          # A single sine lights exactly one bar of the visualizer, which makes it impossible to see the bar row
-          # in a screenshot. These files carry a chord plus noise, so the whole spectrum is lit and the row can
-          # be measured end to end.
+          import numpy as np
+          # A single sine lights one bar; flat noise lights them all to the same height. A chord with a slow LFO
+          # per band gives the varied, moving spectrum a screenshot of the bar row needs.
           freqs = [90, 180, 300, 520, 900, 1500, 2600, 4200, 7000, 11000]
           for i, (tag, title, artist) in enumerate(names):
               n = 44100 * 40
-              pcm = b"".join(
-                  struct.pack("<h", max(-32000, min(32000, int(
-                      3500 * math.sin(2 * math.pi * freqs[j % len(freqs)] * j / 44100)
-                      + 2500 * math.sin(2 * math.pi * freqs[(j // 700) % len(freqs)] * j / 44100)
-                      + 1200 * (random.random() * 2 - 1)))))
-                  for j in range(n))
+              t = np.arange(n) / 44100.0
+              sig = np.zeros(n)
+              for k, f in enumerate(freqs):
+                  lfo = 0.12 + 0.88 * np.abs(np.sin(2 * np.pi * (0.05 + 0.019 * k) * t + k))
+                  sig += 2400 * lfo * np.sin(2 * np.pi * f * t)
+              sig += 700 * np.random.RandomState(i).randn(n)
+              pcm = np.clip(sig, -32000, 32000).astype('<i2').tobytes()
               enc = lameenc.Encoder()
               enc.set_bit_rate(96); enc.set_in_sample_rate(44100); enc.set_channels(1); enc.set_quality(5)
               mp3 = enc.encode(pcm) + enc.flush()
