@@ -161,6 +161,13 @@ jobs:
               return sh("run-as %s cat shared_prefs/playstate.xml" % PRO).strip().replace("\n", " ")[:300]
 
 
+          def bring(pkg):
+              """Come back to the app without killing it: BACK from the queue sheet can land on the launcher."""
+              act = pkg + "/com.yousaking.pro.MainActivity" if pkg == PRO else "com.YouSaKinG.app/.MainActivity"
+              sh("am start -n " + act)
+              time.sleep(3)
+
+
           def anr(ns):
               for n in ns:
                   t = (n["t"] + " " + n["d"]).lower()
@@ -411,8 +418,7 @@ jobs:
                           shot(tag + "-5b-longpress-long.png")
                           note(tag, "D long title row:", lng[0]["t"][:60])
               # B) the title in the player card, C) the cover
-              sh("input keyevent KEYCODE_BACK")
-              time.sleep(3)
+              bring(pkg)
               ns = dump()
               title = find(ns, "Cmp", 200, 1200)
               note(tag, "B title node:", title)
