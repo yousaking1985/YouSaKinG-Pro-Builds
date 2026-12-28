@@ -3,6 +3,7 @@ name: Behave
 # line per item saying what each app did. Behaviour, not pixels: returning to the position after the process
 # is killed, the title/cover taps, the long-press strip, the sleep button, the queue count, the pills row.
 on:
+  push:
   workflow_dispatch:
 
 permissions:
@@ -10,6 +11,7 @@ permissions:
 
 jobs:
   behave:
+    if: contains(github.event.head_commit.message, '[behave]') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -115,18 +117,82 @@ jobs:
               adb("shell", "run-as", pkg, "mkdir", "-p", "shared_prefs")
               adb("shell", "run-as", pkg, "cp", "/data/local/tmp/" + name, "shared_prefs/" + name)
 
+          def focus():
+              out = adb("shell", "dumpsys window | grep -m1 mCurrentFocus")
+              return out.strip()
+
+          def resolve(pkg):
+              out = adb("shell", "cmd package resolve-activity --brief " + pkg).strip().splitlines()
+              act = [l.strip() for l in out if "/" in l]
+              return act[-1] if act else pkg
+
+          def nodes(retry=3):
+              for _ in range(retry):
+                  adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
+                  run("bash", "-c", "adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1")
+                  try:
+                      t = ET.parse("/tmp/u.xml")
+                  except Exception:
+                      time.sleep(2); continue
+                  out = []
+                  for n in t.iter("node"):
+                      m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+                      if not m:
+                          continue
+                      x1, y1, x2, y2 = map(int, m.groups())
+                      out.append({"t": (n.get("text") or "").strip(), "d": (n.get("content-desc") or "").strip(),
+                                  "x1": x1, "y1": y1, "x2": x2, "y2": y2})
+                  if out:
+                      return out
+                  time.sleep(2)
+              return []
+
+          def dismiss_anr(ns):
+              for n in ns:
+                  t = (n["t"] + " " + n["d"]).lower()
+                  if "isn't responding" in t or "responding" in t or "لا يستجيب" in t or "لا تستجيب" in t:
+                      for lab in ("Wait", "انتظار", "OK", "موافق"):
+                          w = find(ns, lab)
+                          if w:
+                              touch((w["x1"] + w["x2"]) // 2, (w["y1"] + w["y2"]) // 2)
+                              return True
+              return False
+
+          def settle(limit=150):
+              # Wait for the launcher to be the focused window and clear any "isn't responding" dialog that the
+              # previous run left behind. Without this the app never comes to the front and every step reads the
+              # dialog instead of the app.
+              t0 = time.time()
+              while time.time() - t0 < limit:
+                  f = focus()
+                  if "nexuslauncher" in f or "launcher" in f.lower():
+                      return True
+                  ns = nodes(retry=1)
+                  if dismiss_anr(ns):
+                      adb("shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
+                      time.sleep(3); continue
+                  adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                  time.sleep(3)
+              return False
+
           def boot():
               adb("wait-for-device")
               for _ in range(60):
                   if "1" in adb("shell", "getprop", "sys.boot_completed").strip():
                       break
                   time.sleep(5)
-              time.sleep(5)
+              time.sleep(10)
+              adb("shell", "settings", "put", "global", "anr_show_background", "0")
               adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
               adb("shell", "svc", "power", "stayon", "true")
-              adb("shell", "wm", "size", "1080x2340"); adb("shell", "wm", "density", "480")
               for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
                   adb("shell", "settings", "put", "global", k, "0")
+              adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+              adb("shell", "wm", "dismiss-keyguard")
+              note("settle:", settle())
+              adb("shell", "wm", "size", "1080x2340"); adb("shell", "wm", "density", "480")
+              time.sleep(6)
+              note("settle after wm:", settle(90))
               note("install main:", adb("install", "-r", "main.apk").strip()[-120:])
               note("install pro:", adb("install", "-r", "pro.apk").strip()[-120:])
               adb("shell", "pm", "grant", PRO, "android.permission.READ_MEDIA_AUDIO")
@@ -136,48 +202,36 @@ jobs:
               for f in sorted(os.listdir("audio")):
                   adb("push", "audio/" + f, "/sdcard/Music/" + f)
               adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
-              time.sleep(6)
+              time.sleep(8)
               write_pref(PRO, "folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /><set name="msOn"><string>ms|Music</string></set></map>')
               write_pref(PRO, "welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>')
               write_pref(PRO, "app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>')
 
-          def dismiss_anr(ns):
-              for n in ns:
-                  if "respond" in n["t"] or "\u0644\u0627 \u064a\u0633\u062a\u062c\u064a\u0628" in n["t"]:
-                      w = find(ns, "Wait") or find(ns, "\u0627\u0646\u062a\u0638\u0627\u0631")
-                      if w:
-                          touch((w["x1"] + w["x2"]) // 2, (w["y1"] + w["y2"]) // 2)
-                          return True
-              return False
-
-          def focus():
-              return adb("shell", "dumpsys", "window", "|", "grep", "mCurrentFocus").strip()
-
           def start(pkg):
               adb("shell", "am", "force-stop", pkg)
               time.sleep(1)
-              if pkg == PRO:
-                  adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
-              else:
-                  adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
-              adb("shell", "wm", "dismiss-keyguard")
-              for attempt in range(3):
-                  adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
-                  time.sleep(12)
+              act = resolve(pkg)
+              note(pkg, "activity:", act)
+              for attempt in range(4):
+                  adb("shell", "am", "start", "-W", "-n", act)
+                  time.sleep(9)
                   f = focus()
                   note("focus attempt", attempt + 1, f[:110])
                   if pkg in f:
                       break
-                  ns0 = nodes()
-                  dismiss_anr(ns0)
+                  ns0 = nodes(retry=1)
+                  if dismiss_anr(ns0):
+                      time.sleep(2); continue
+                  adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                  time.sleep(2)
               ns = nodes()
-              dismiss_anr(ns)
-              ns = nodes()
-              for _ in range(3):
+              if dismiss_anr(ns):
+                  time.sleep(2); ns = nodes()
+              for _ in range(4):
                   done = False
-                  for lab in ("Allow", "السماح", "OK", "موافق", "تم", "Don’t allow"):
+                  for lab in ("Allow", "السماح", "OK", "موافق", "تم"):
                       n = find(ns, lab)
-                      if n and lab != "Don’t allow":
+                      if n:
                           touch((n["x1"] + n["x2"]) // 2, (n["y1"] + n["y2"]) // 2); done = True; break
                   ns = nodes()
                   if not done:
@@ -245,11 +299,8 @@ jobs:
               shot(tag + "-paused.png")
               adb("shell", "am", "force-stop", pkg)
               time.sleep(2)
-              if pkg == PRO:
-                  adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
-              else:
-                  adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
-              time.sleep(9)
+              adb("shell", "am", "start", "-W", "-n", resolve(pkg))
+              time.sleep(10)
               ns = nodes()
               back_times = [t for t in texts(ns) if re.match(r"^\d:\d\d$", t)]
               note(tag, "A after relaunch texts:", " | ".join(texts(ns))[:400])
