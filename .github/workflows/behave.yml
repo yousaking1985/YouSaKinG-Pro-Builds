@@ -135,8 +135,9 @@ jobs:
 
 
           def find(ns, sub, ymin=0, ymax=99999):
+              # case-insensitive: the SAF dialog says ALLOW, the permission dialog says Allow
               for n in ns:
-                  if sub in n["t"] and ymin <= n["y1"] <= ymax:
+                  if sub.lower() in n["t"].lower() and ymin <= n["y1"] <= ymax:
                       return n
               return None
 
