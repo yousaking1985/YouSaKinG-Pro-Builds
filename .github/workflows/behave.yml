@@ -86,7 +86,14 @@ jobs:
 
 
           def touch(x, y, hold=140):
-              sh("input swipe %d %d %d %d %d" % (int(x), int(y), int(x), int(y), int(hold)))
+              # `input swipe` with identical start and end is not a real hold — Compose never sees the long press. For a
+              # hold, send a DOWN, wait, then an UP.
+              if hold >= 500:
+                  sh("input motionevent DOWN %d %d" % (int(x), int(y)))
+                  time.sleep(hold / 1000.0)
+                  sh("input motionevent UP %d %d" % (int(x), int(y)))
+              else:
+                  sh("input swipe %d %d %d %d %d" % (int(x), int(y), int(x), int(y), int(hold)))
               time.sleep(1.6)
 
 
@@ -352,6 +359,13 @@ jobs:
                       ns2 = dump()
                       shot(tag + "-5-longpress.png")
                       note(tag, "D after long-press:", " | ".join(texts(ns2))[:400])
+                      # second attempt on a long-titled row, in case the first row's title is short
+                      lng = [x for x in rows if len(x["t"]) > 20]
+                      if lng:
+                          tap(lng[0], hold=900)
+                          time.sleep(1)
+                          shot(tag + "-5b-longpress-long.png")
+                          note(tag, "D long title row:", lng[0]["t"][:60])
               # B) the title in the player card, C) the cover
               sh("input keyevent KEYCODE_BACK")
               time.sleep(3)
