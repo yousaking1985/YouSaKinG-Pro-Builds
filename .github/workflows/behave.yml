@@ -134,6 +134,15 @@ jobs:
               return [n["t"] for n in ns if n["t"]]
 
 
+          def find_exact(ns, sub):
+              # a dialog's message says "Allow YouSaKinG Pro to access files in Music?", so a substring match
+              # returned the MESSAGE and tapped it instead of the ALLOW button. Buttons match exactly, last first.
+              for n in reversed(ns):
+                  if n["t"].strip().lower() == sub.strip().lower():
+                      return n
+              return None
+
+
           def find(ns, sub, ymin=0, ymax=99999):
               # case-insensitive: the SAF dialog says ALLOW, the permission dialog says Allow
               for n in ns:
@@ -290,7 +299,7 @@ jobs:
                   tap(find(ns, "Music"))
                   time.sleep(3)
               ns = dump()
-              for lab in ("USE THIS FOLDER", "استخدام هذا المجلد", "Use this folder"):
+              for lab in ("USE THIS FOLDER", "Use this folder", "استخدام هذا المجلد"):
                   n = find(ns, lab)
                   if n:
                       tap(n)
@@ -298,7 +307,7 @@ jobs:
               time.sleep(3)
               for _ in range(12):
                   ns = dump(2)
-                  n = find(ns, "Allow") or find(ns, "السماح")
+                  n = find_exact(ns, "ALLOW") or find_exact(ns, "Allow") or find_exact(ns, "السماح")
                   if n:
                       tap(n)
                       time.sleep(4)
@@ -344,7 +353,7 @@ jobs:
                               time.sleep(3)
                               break
                       ns = dump()
-                      for lab in ("USE THIS FOLDER", "استخدام هذا المجلد", "Use this folder"):
+                      for lab in ("USE THIS FOLDER", "Use this folder", "استخدام هذا المجلد"):
                           n = find(ns, lab)
                           if n:
                               tap(n)
@@ -354,7 +363,7 @@ jobs:
                       # and the run photographed the dialog instead of the library.
                       for _ in range(12):
                           ns = dump(2)
-                          n = find(ns, "Allow") or find(ns, "السماح")
+                          n = find_exact(ns, "ALLOW") or find_exact(ns, "Allow") or find_exact(ns, "السماح")
                           if n:
                               tap(n)
                               time.sleep(4)
