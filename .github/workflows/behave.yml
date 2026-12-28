@@ -124,15 +124,19 @@ jobs:
           def resolve(pkg):
               out = adb("shell", "cmd package resolve-activity --brief " + pkg).strip().splitlines()
               act = [l.strip() for l in out if "/" in l]
-              return act[-1] if act else pkg
+              if act:
+                  return act[-1]
+              return PRO + "/com.yousaking.pro.MainActivity" if pkg == PRO else "com.YouSaKinG.app/.MainActivity"
 
-          def nodes(retry=3):
-              for _ in range(retry):
-                  adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
-                  run("bash", "-c", "adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1")
+          def nodes(retry=2):
+              for attempt in range(retry):
+                  out1 = adb("shell", "uiautomator dump --compressed /sdcard/u.xml")
+                  out2 = adb("pull", "/sdcard/u.xml", "/tmp/u.xml")
+                  note("   dump:", out1.strip()[:120], "| pull:", out2.strip()[:80])
                   try:
                       t = ET.parse("/tmp/u.xml")
-                  except Exception:
+                  except Exception as e:
+                      note("   parse failed:", str(e)[:100])
                       time.sleep(2); continue
                   out = []
                   for n in t.iter("node"):
@@ -146,6 +150,18 @@ jobs:
                       return out
                   time.sleep(2)
               return []
+
+          def media():
+              # The app's own media session is the machine-readable truth about what is playing and where.
+              out = adb("shell", "dumpsys media_session")
+              lines = [l.strip() for l in out.splitlines()]
+              keep = [l for l in lines if ("metadata" in l or "state=PlaybackState" in l or "description=" in l
+                                           or "position=" in l or "active=" in l)]
+              return " || ".join(keep)[:600]
+
+          def pro_prefs():
+              out = adb("shell", "run-as", PRO, "cat", "shared_prefs/playstate.xml")
+              return out.strip().replace("\n", " ")[:300]
 
           def dismiss_anr(ns):
               for n in ns:
@@ -288,6 +304,9 @@ jobs:
               times = [t for t in texts(ns) if re.match(r"^\d:\d\d$", t)]
               note(tag, "player times:", times)
               note(tag, "player texts:", " | ".join(texts(ns))[:400])
+              note(tag, "player media:", media())
+              if pkg == PRO:
+                  note("PRO playstate.xml while playing:", pro_prefs())
 
               # --- A) pause, kill the process, come back: same song, same second? ---
               playing_pos = times[0] if times else "?"
@@ -296,6 +315,7 @@ jobs:
               ns = nodes()
               paused_times = [t for t in texts(ns) if re.match(r"^\d:\d\d$", t)]
               note(tag, "A paused at:", paused_times[:1])
+              note(tag, "A paused media:", media())
               shot(tag + "-paused.png")
               adb("shell", "am", "force-stop", pkg)
               time.sleep(2)
@@ -305,6 +325,9 @@ jobs:
               back_times = [t for t in texts(ns) if re.match(r"^\d:\d\d$", t)]
               note(tag, "A after relaunch texts:", " | ".join(texts(ns))[:400])
               note(tag, "A after relaunch times:", back_times)
+              note(tag, "A after relaunch media:", media())
+              if pkg == PRO:
+                  note("PRO playstate.xml after relaunch:", pro_prefs())
               shot(tag + "-relaunch.png")
 
               # --- B) tap the title in the player card ---
@@ -339,6 +362,7 @@ jobs:
                   ns = nodes()
                   rows = [n for n in ns if n["t"].startswith("Cmp0")]
                   note(tag, "D queue rows:", len(rows))
+                  note(tag, "D queue media:", media())
                   if rows:
                       r = rows[-1] if len(rows) > 1 else rows[0]
                       touch((r["x1"] + r["x2"]) // 2, (r["y1"] + r["y2"]) // 2, hold=700)
