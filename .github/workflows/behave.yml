@@ -116,13 +116,19 @@ jobs:
               adb("shell", "run-as", pkg, "cp", "/data/local/tmp/" + name, "shared_prefs/" + name)
 
           def boot():
+              adb("wait-for-device")
+              for _ in range(60):
+                  if "1" in adb("shell", "getprop", "sys.boot_completed").strip():
+                      break
+                  time.sleep(5)
+              time.sleep(5)
               adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
               adb("shell", "svc", "power", "stayon", "true")
               adb("shell", "wm", "size", "1080x2340"); adb("shell", "wm", "density", "480")
               for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
                   adb("shell", "settings", "put", "global", k, "0")
-              adb("install", "-r", "main.apk")
-              adb("install", "-r", "pro.apk")
+              note("install main:", adb("install", "-r", "main.apk").strip()[-120:])
+              note("install pro:", adb("install", "-r", "pro.apk").strip()[-120:])
               adb("shell", "pm", "grant", PRO, "android.permission.READ_MEDIA_AUDIO")
               adb("shell", "pm", "grant", PRO, "android.permission.POST_NOTIFICATIONS")
               adb("shell", "appops", "set", PRO, "POST_NOTIFICATION", "allow")
@@ -142,7 +148,8 @@ jobs:
                   adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
               else:
                   adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
-              time.sleep(7)
+              time.sleep(9)
+              note("focus:", adb("shell", "dumpsys", "window", "|", "grep", "mCurrentFocus").strip()[:120])
               ns = nodes()
               for _ in range(3):
                   done = False
@@ -198,7 +205,7 @@ jobs:
               if song:
                   touch((song["x1"] + song["x2"]) // 2, (song["y1"] + song["y2"]) // 2)
               time.sleep(6)
-              touch(nav_player)
+              touch(nav_player, 2244)
               time.sleep(3)
               ns = nodes()
               shot(tag + "-player.png")
