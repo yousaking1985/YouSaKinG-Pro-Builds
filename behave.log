@@ -1,0 +1,29 @@
+install main: Performing Streamed Install
+Success
+install pro: Performing Streamed Install
+Success
+
+========== PRO ==========
+   start com.yousaking.pro.debug attempt 1 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.yousaking.pro.debug attempt 2 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.yousaking.pro.debug attempt 3 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.yousaking.pro.debug attempt 4 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.yousaking.pro.debug attempt 5 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+PRO launch texts: Mon, Dec 28 | Gmail | Photos | YouTube | Phone | Messages | Chrome | Gmail
+PRO library texts: Mon, Dec 28 | Gmail | Photos | YouTube | Phone | Messages | Chrome | Gmail
+   shot PRO-0-library.png 1347774
+PRO song node: None
+
+========== MAIN ==========
+   start com.YouSaKinG.app attempt 1 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.YouSaKinG.app attempt 2 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.YouSaKinG.app attempt 3 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.YouSaKinG.app attempt 4 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.YouSaKinG.app attempt 5 mCurrentFocus=Window{9f84383 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+MAIN launch texts: Mon, Dec 28 | Gmail | Photos | YouTube | Phone | Messages | Chrome | Gmail
+   shot MAIN-0-picker.png 150383
+MAIN library texts: Mon, Dec 28 | Gmail | Photos | YouTube | Phone | Messages | Chrome | Gmail
+   shot MAIN-0-library.png 1347845
+MAIN song node: None
+
+DONE
