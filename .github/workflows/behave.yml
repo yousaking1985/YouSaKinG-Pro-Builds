@@ -173,12 +173,13 @@ jobs:
                   note("   start", pkg, "attempt", attempt + 1, f[:100])
                   if pkg in f:
                       break
-                  ns = dump(3)
-                  if anr(ns):
-                      time.sleep(8)
-                      continue
-                  sh("input keyevent KEYCODE_BACK")
-                  time.sleep(2)
+                  # The "Pixel Launcher isn't responding" dialog is a system window that keeps the app behind it.
+                  # Kill the launcher process itself: the dialog goes with it and the app can come to the front.
+                  sh("am force-stop com.google.android.apps.nexuslauncher")
+                  sh("settings put global hide_error_dialogs 1")
+                  time.sleep(4)
+                  sh("input keyevent KEYCODE_HOME")
+                  time.sleep(3)
               # clear a permission dialog if it is on top
               for _ in range(3):
                   ns = dump(2)
@@ -202,6 +203,8 @@ jobs:
                       break
                   time.sleep(5)
               time.sleep(12)
+              sh("settings put global hide_error_dialogs 1")
+              sh("settings put secure anr_show_background 0")
               sh("settings put global anr_show_background 0")
               sh("settings put system screen_off_timeout 1800000")
               sh("svc power stayon true")
@@ -209,6 +212,12 @@ jobs:
                   sh("settings put global %s 0" % k)
               sh("input keyevent KEYCODE_WAKEUP")
               sh("wm dismiss-keyguard")
+              sh("am force-stop com.google.android.apps.nexuslauncher")
+              time.sleep(3)
+              sh("wm size 1080x2340")
+              sh("wm density 480")
+              time.sleep(8)
+              sh("input keyevent KEYCODE_HOME")
               time.sleep(5)
               note("install main:", adb("install", "-r", "main.apk").strip()[-80:])
               note("install pro:", adb("install", "-r", "pro.apk").strip()[-80:])
