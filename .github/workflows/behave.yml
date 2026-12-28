@@ -177,20 +177,33 @@ jobs:
               sh("am force-stop " + pkg)
               time.sleep(2)
               act = pkg + "/com.yousaking.pro.MainActivity" if pkg == PRO else "com.YouSaKinG.app/.MainActivity"
-              for attempt in range(5):
+              for attempt in range(8):
                   sh("am start -W -n " + act)
-                  time.sleep(10)
+                  time.sleep(8)
                   f = focus()
                   note("   start", pkg, "attempt", attempt + 1, f[:100])
                   if pkg in f:
                       break
-                  # The "Pixel Launcher isn't responding" dialog is a system window that keeps the app behind it.
-                  # Kill the launcher process itself: the dialog goes with it and the app can come to the front.
-                  sh("am force-stop com.google.android.apps.nexuslauncher")
-                  sh("settings put global hide_error_dialogs 1")
-                  time.sleep(4)
-                  sh("input keyevent KEYCODE_HOME")
-                  time.sleep(3)
+                  ns0 = dump(2)
+                  if anr(ns0):
+                      # The "isn't responding" dialog is a system window that keeps the app behind it.
+                      sh("am force-stop com.google.android.apps.nexuslauncher")
+                      time.sleep(4)
+                      continue
+                  sh("input keyevent KEYCODE_BACK")
+                  time.sleep(2)
+                  if attempt == 3:
+                      # the plain launcher intent is a second route in when am start is ignored
+                      sh("monkey -p %s -c android.intent.category.LAUNCHER 1" % pkg)
+                      time.sleep(8)
+                      f = focus()
+                      note("   monkey", pkg, f[:100])
+                      if pkg in f:
+                          break
+              # a crash on launch is the one thing the log can show that a screenshot cannot
+              crash = sh("logcat -d -b crash -t 40 | tail -20")
+              if crash.strip():
+                  note("   crash buffer:", crash.strip().replace("\n", " | ")[-600:])
               # clear a permission dialog if it is on top
               for _ in range(3):
                   ns = dump(2)
