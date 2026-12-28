@@ -141,15 +141,37 @@ jobs:
               write_pref(PRO, "welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>')
               write_pref(PRO, "app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>')
 
+          def dismiss_anr(ns):
+              for n in ns:
+                  if "respond" in n["t"] or "\u0644\u0627 \u064a\u0633\u062a\u062c\u064a\u0628" in n["t"]:
+                      w = find(ns, "Wait") or find(ns, "\u0627\u0646\u062a\u0638\u0627\u0631")
+                      if w:
+                          touch((w["x1"] + w["x2"]) // 2, (w["y1"] + w["y2"]) // 2)
+                          return True
+              return False
+
+          def focus():
+              return adb("shell", "dumpsys", "window", "|", "grep", "mCurrentFocus").strip()
+
           def start(pkg):
               adb("shell", "am", "force-stop", pkg)
               time.sleep(1)
               if pkg == PRO:
                   adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
               else:
+                  adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+              adb("shell", "wm", "dismiss-keyguard")
+              for attempt in range(3):
                   adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
-              time.sleep(9)
-              note("focus:", adb("shell", "dumpsys", "window", "|", "grep", "mCurrentFocus").strip()[:120])
+                  time.sleep(12)
+                  f = focus()
+                  note("focus attempt", attempt + 1, f[:110])
+                  if pkg in f:
+                      break
+                  ns0 = nodes()
+                  dismiss_anr(ns0)
+              ns = nodes()
+              dismiss_anr(ns)
               ns = nodes()
               for _ in range(3):
                   done = False
