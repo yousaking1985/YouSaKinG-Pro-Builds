@@ -403,7 +403,10 @@ jobs:
                   ns = dump()
                   shot(tag + "-7-cover-tap.png")
                   note(tag, "C after cover tap:", " | ".join(texts(ns))[:300])
-              # E) the sleep button
+              # E) the sleep button — bring the app back to the front first: after the cover step it can be behind the
+              # launcher, and then the tap lands on the home screen instead.
+              start(pkg)
+              time.sleep(3)
               ns = dump()
               slp = None
               for n in ns:
