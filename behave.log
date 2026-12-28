@@ -1,0 +1,27 @@
+install main: Performing Streamed Install
+Success
+install pro: Performing Streamed Install
+Success
+
+========== PRO ==========
+   start com.yousaking.pro.debug attempt 1 mCurrentFocus=Window{a98d52a u0 com.yousaking.pro.debug/com.yousaking.pro.MainActivity}
+PRO launch texts: YouSaKinG | v3.121 | EN | اختار أغاني من المكتبة | 0:00 | 0:00 | 100 | B | A | ‎×1 | قائمة الانتظار (0) | المشغل | المكتبة | الصوت | أونلاين | المظهر
+PRO add-folder node: أضف مجلد
+   shot PRO-0a-picker.png 174013
+PRO picker texts: sdk_gphone64_x86_64 | Files on sdk_gphone64_x86_64 | sdk_gphone64_x86_64 | Can’t use this folder | To protect your privacy, choose another folder | CREATE NEW FOLDER | Alarms | Android | Audiobooks | DCIM | Documents | Download | Movies | Music | Notifications | Pictures | Podcasts | Recordings | Ri
+   shot PRO-0b-after-pick.png 130104
+PRO after pick: Allow YouSaKinG Pro to access files in Music? | This will let YouSaKinG Pro access current and future content stored in Music. | CANCEL | ALLOW
+PRO library texts: Allow YouSaKinG Pro to access files in Music? | This will let YouSaKinG Pro access current and future content stored in Music. | CANCEL | ALLOW
+   shot PRO-0-library.png 130104
+PRO song node: None
+
+========== MAIN ==========
+   start com.YouSaKinG.app attempt 1 mCurrentFocus=Window{964d089 u0 com.google.android.permissioncontroller/com.android.permissioncontro
+   start com.YouSaKinG.app attempt 2 mCurrentFocus=Window{1ae37cc u0 com.YouSaKinG.app/com.YouSaKinG.app.MainActivity}
+MAIN launch texts: 
+   shot MAIN-0-picker.png 149666
+MAIN library texts: 
+   shot MAIN-0-library.png 149267
+MAIN song node: None
+
+DONE
