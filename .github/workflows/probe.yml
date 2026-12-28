@@ -1,0 +1,259 @@
+name: Probe
+# Interactive probe of الأساسي 5.4.7 on the emulator: what does a tap on the player card's title do,
+# what does a tap on the cover do, and what does a tap on a queue row's title do. Screenshots + a11y
+# dumps are published to the 'probe' branch so the differences can be read from pixels, not guesses.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the published main app
+        run: |
+          curl -sL -o main.apk "https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.4.7-b117/YouSaKinG-5.4.7.apk"
+          ls -l main.apk
+
+      - name: Make the test songs
+        run: |
+          pip install --quiet lameenc mutagen
+          python3 - <<'TONEEOF'
+          import math, struct, lameenc, os
+          from mutagen.id3 import ID3, TIT2, TPE1, TALB
+          names = [("Cmp01","زهرة","منى"),("Cmp02","Apple","Zed"),("Cmp03","بحر","Ali"),("Cmp04","Delta","Nour"),
+                   ("Cmp05","وردة","سامي"),("Cmp06","Echo","Hana")]
+          os.makedirs("audio", exist_ok=True)
+          for i, (tag, title, artist) in enumerate(names):
+              hz = 300 + 40 * (i + 1)
+              pcm = b"".join(struct.pack("<h", int(6000 * math.sin(2 * math.pi * hz * j / 44100))) for j in range(44100 * 6))
+              enc = lameenc.Encoder()
+              enc.set_bit_rate(96); enc.set_in_sample_rate(44100); enc.set_channels(1); enc.set_quality(5)
+              mp3 = enc.encode(pcm) + enc.flush()
+              path = "audio/%s - %s.mp3" % (tag, title)
+              open(path, "wb").write(mp3)
+              tags = ID3()
+              tags.add(TIT2(encoding=3, text="%s %s" % (tag, title)))
+              tags.add(TPE1(encoding=3, text=artist))
+              tags.add(TALB(encoding=3, text="CmpAlbum"))
+              tags.save(path)
+          print("made", len(names), "tagged mp3 files")
+          TONEEOF
+
+      - name: Write the probe script
+        run: |
+          cat > probe.py <<'PYEOF'
+          import subprocess, time, re, os, sys
+          import xml.etree.ElementTree as ET
+
+          def run(*a):
+              return subprocess.run(list(a), capture_output=True, text=True).stdout
+
+          def adb(*a):
+              return run("adb", *a)
+
+          def tap(x, y, label=""):
+              adb("shell", "input", "tap", str(int(x)), str(int(y)))
+              print("TAP %s (%d,%d)" % (label, x, y), flush=True)
+              time.sleep(1.6)
+
+          def shot(name):
+              with open(name, "wb") as f:
+                  subprocess.run(["bash", "-c", "adb exec-out screencap -p"], stdout=f)
+              print("SHOT", name, os.path.getsize(name), flush=True)
+
+          def nodes():
+              adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
+              run("bash", "-c", "adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1")
+              try:
+                  t = ET.parse("/tmp/u.xml")
+              except Exception:
+                  return []
+              out = []
+              for n in t.iter("node"):
+                  m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+                  if not m:
+                      continue
+                  x1, y1, x2, y2 = map(int, m.groups())
+                  out.append({"t": (n.get("text") or "").strip(), "d": (n.get("content-desc") or "").strip(),
+                              "x1": x1, "y1": y1, "x2": x2, "y2": y2})
+              return out
+
+          def dump(tag):
+              ns = nodes()
+              print("---- A11Y %s (%d nodes)" % (tag, len(ns)), flush=True)
+              for n in ns:
+                  if n["t"] or n["d"]:
+                      print("   %-28s %-20s [%d,%d][%d,%d]" % (n["t"][:28], n["d"][:20], n["x1"], n["y1"], n["x2"], n["y2"]), flush=True)
+              return ns
+
+          def find(ns, text=None, desc=None, ymin=0, ymax=99999):
+              for n in ns:
+                  if text is not None and text not in n["t"]:
+                      continue
+                  if desc is not None and desc not in n["d"]:
+                      continue
+                  if n["y1"] < ymin or n["y1"] > ymax:
+                      continue
+                  return n
+              return None
+
+          def centre(n):
+              return ((n["x1"] + n["x2"]) // 2, (n["y1"] + n["y2"]) // 2)
+
+          def diff(a, b):
+              try:
+                  from PIL import Image, ImageChops
+                  ia = Image.open(a).convert("RGB"); ib = Image.open(b).convert("RGB")
+                  if ia.size != ib.size:
+                      return 100.0
+                  d = ImageChops.difference(ia, ib).convert("L")
+                  h = d.histogram()
+                  changed = sum(h[12:])
+                  return round(100.0 * changed / (ia.size[0] * ia.size[1]), 2)
+              except Exception as e:
+                  print("diff failed", e, flush=True)
+                  return -1
+
+          print("== boot", flush=True)
+          print(adb("shell", "getprop", "ro.build.version.sdk"), flush=True)
+          print(adb("install", "-r", "main.apk"), flush=True)
+          adb("shell", "mkdir", "-p", "/sdcard/Music")
+          adb("push", "audio/.", "/sdcard/Music/")
+          adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Music")
+          adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+          time.sleep(4)
+          print(adb("shell", "content", "query", "--uri", "content://media/external/audio/media", "--projection", "_id:_display_name:is_music"), flush=True)
+
+          adb("shell", "monkey", "-p", "com.YouSaKinG.app", "-c", "android.intent.category.LAUNCHER", "1")
+          time.sleep(6)
+          ns = dump("launch")
+          # first-run folder picker may appear: close it if a done/ok button is there
+          for label in ("تم", "موافق", "حفظ", "OK", "Done"):
+              n = find(ns, text=label)
+              if n:
+                  tap(*centre(n), label="picker-" + label)
+                  ns = dump("after-picker")
+                  break
+
+          # open the library tab and start a song
+          lib = find(ns, text="المكتبة")
+          if lib:
+              tap(*centre(lib), label="tab-library")
+              ns = dump("library")
+          song = None
+          for n in ns:
+              if n["t"].startswith("Cmp0"):
+                  song = n
+                  break
+          if song:
+              tap(*centre(song), label="song-" + song["t"][:10])
+          else:
+              print("NO SONG NODE", flush=True)
+          time.sleep(3)
+          play = find(ns, text="المشغل")
+          if play:
+              tap(*centre(play), label="tab-player")
+          time.sleep(2)
+          ns = dump("player")
+          shot("p0-player.png")
+
+          # 1) tap the title in the player card
+          title = None
+          for n in ns:
+              if n["y1"] < 700 and n["t"].startswith("Cmp0"):
+                  title = n
+                  break
+          if title is None:
+              for n in ns:
+                  if n["y1"] < 700 and ("Cmp" in n["t"] or "اختار" in n["t"]):
+                      title = n
+                      break
+          print("TITLE NODE:", title, flush=True)
+          if title:
+              tap(*centre(title), label="card-title")
+              ns1 = dump("after-title-tap")
+              shot("p1-after-title.png")
+              print("DIFF player->title:", diff("p0-player.png", "p1-after-title.png"), flush=True)
+              close = find(ns1, text="✕") or find(ns1, desc="إغلاق")
+              if close:
+                  tap(*centre(close), label="close-np")
+              else:
+                  adb("shell", "input", "keyevent", "4")
+              time.sleep(1.5)
+              ns = dump("back")
+              shot("p1b-back.png")
+
+          # 2) tap the cover in the player card
+          cov = None
+          for n in ns:
+              if n["y1"] < 700 and n["x1"] > 480 and (n["x2"] - n["x1"]) > 80 and (n["y2"] - n["y1"]) > 80:
+                  cov = n
+                  break
+          print("COVER NODE:", cov, flush=True)
+          if cov:
+              tap(*centre(cov), label="card-cover")
+              ns2 = dump("after-cover-tap")
+              shot("p2-after-cover.png")
+              print("DIFF player->cover:", diff("p1b-back.png", "p2-after-cover.png"), flush=True)
+              close = find(ns2, text="✕") or find(ns2, desc="إغلاق")
+              if close:
+                  tap(*centre(close), label="close-np2")
+              else:
+                  adb("shell", "input", "keyevent", "4")
+              time.sleep(1.5)
+              ns = dump("back2")
+              shot("p2b-back.png")
+
+          # 3) open the queue and tap a row's title
+          q = find(ns, text="قائمة الانتظار")
+          print("QUEUE HEADER:", q, flush=True)
+          if q:
+              tap(*centre(q), label="queue-grip")
+              time.sleep(1.2)
+              ns3 = dump("queue-open")
+              shot("p3-queue.png")
+              rows = [n for n in ns3 if n["t"].startswith("Cmp0")]
+              print("QUEUE ROW NODES:", len(rows), flush=True)
+              if rows:
+                  tap(*centre(rows[1] if len(rows) > 1 else rows[0]), label="queue-row-title")
+                  ns4 = dump("after-queue-row-tap")
+                  shot("p4-after-queue-row.png")
+                  print("DIFF queue->rowtap:", diff("p3-queue.png", "p4-after-queue-row.png"), flush=True)
+          print("DONE", flush=True)
+          PYEOF
+
+      - name: Free emulator disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disk-size: 2048M
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          disable-animations: true
+          script: python3 probe.py 2>&1 | tee probe.log
+
+      - name: Publish the probe output
+        if: always()
+        run: |
+          mkdir -p /tmp/probe && cp *.png probe.log /tmp/probe/ 2>/dev/null || true
+          cd /tmp/probe && git init -q && git checkout -q -b probe && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -q -m "probe ${{ github.sha }}" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe || true
