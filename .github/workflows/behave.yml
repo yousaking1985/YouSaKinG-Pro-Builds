@@ -185,6 +185,11 @@ jobs:
               sh("am force-stop " + pkg)
               time.sleep(2)
               act = pkg + "/com.yousaking.pro.MainActivity" if pkg == PRO else "com.YouSaKinG.app/.MainActivity"
+              # the exported entry point is what am start needs; MainActivity may not be it
+              resolved = [l.strip() for l in sh("cmd package resolve-activity --brief " + pkg).strip().splitlines() if "/" in l]
+              if resolved:
+                  act = resolved[-1]
+                  note("   launcher", pkg, act)
               for attempt in range(8):
                   sh("am start -W -n " + act)
                   time.sleep(8)
@@ -291,12 +296,14 @@ jobs:
                       tap(n)
                       break
               time.sleep(3)
-              ns = dump()
-              for lab in ("Allow", "السماح"):
-                  n = find(ns, lab)
+              for _ in range(12):
+                  ns = dump(2)
+                  n = find(ns, "Allow") or find(ns, "السماح")
                   if n:
                       tap(n)
+                      time.sleep(4)
                       break
+                  time.sleep(2)
               time.sleep(4)
               sh("input keyevent KEYCODE_BACK")
               time.sleep(2)
@@ -343,13 +350,16 @@ jobs:
                               tap(n)
                               time.sleep(3)
                               break
-                      ns = dump()
-                      for lab in ("Allow", "السماح"):
-                          n = find(ns, lab)
+                      # the confirm dialog lands a few seconds after USE THIS FOLDER. A single early dump missed it
+                      # and the run photographed the dialog instead of the library.
+                      for _ in range(12):
+                          ns = dump(2)
+                          n = find(ns, "Allow") or find(ns, "السماح")
                           if n:
                               tap(n)
-                              time.sleep(3)
+                              time.sleep(4)
                               break
+                          time.sleep(2)
                       time.sleep(8)
                       shot("PRO-0b-after-pick.png")
                       ns = dump()
