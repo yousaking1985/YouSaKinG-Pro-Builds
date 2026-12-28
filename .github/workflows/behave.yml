@@ -385,6 +385,9 @@ jobs:
               ns = dump()
               title = find(ns, "Cmp", 200, 1200)
               note(tag, "B title node:", title)
+              if title is None and is_pro:
+                  # measured on the Pro player card at 1080x2340: the title sits at x 480-700, y 420-460
+                  title = {"t": "coordinate", "d": "", "x1": 480, "y1": 420, "x2": 700, "y2": 460}
               if title:
                   tap(title)
                   time.sleep(3)
@@ -409,7 +412,7 @@ jobs:
                       slp = n
                       break
               if slp is None:
-                  slp = {"t": "", "d": "coordinate", "x1": 660, "y1": 216, "x2": 740, "y2": 296}
+                  slp = {"t": "", "d": "coordinate", "x1": 680, "y1": 236, "x2": 720, "y2": 276}
               note(tag, "E sleep node:", slp)
               if slp:
                   tap(slp)
