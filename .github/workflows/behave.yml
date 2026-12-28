@@ -254,7 +254,7 @@ jobs:
               sh("content call --uri content://media --method scan_volume --arg external_primary")
               time.sleep(10)
               for name, xml in (
-                  ("folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /><set name="msOn"><string>ms|Music</string></set></map>'),
+                  ("folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /></map>'),
                   ("welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>'),
                   ("app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>'),
               ):
@@ -313,8 +313,39 @@ jobs:
               if not find(ns, "Cmp0") and not is_pro:
                   ns = main_library()
               if is_pro and not find(ns, "Cmp0"):
-                  time.sleep(8)
-                  ns = dump()
+                  # a real SAF folder, the route his phone uses and the one where the artist used to come out empty
+                  add = find(ns, "أضف مجلد") or find(ns, "Add folder")
+                  note("PRO add-folder node:", add["t"] if add else None)
+                  if add:
+                      tap(add)
+                      time.sleep(5)
+                      shot("PRO-0a-picker.png")
+                      ns = dump()
+                      note("PRO picker texts:", " | ".join(texts(ns))[:300])
+                      for lab in ("Music", "الموسيقى"):
+                          n = find(ns, lab)
+                          if n:
+                              tap(n)
+                              time.sleep(3)
+                              break
+                      ns = dump()
+                      for lab in ("USE THIS FOLDER", "استخدام هذا المجلد", "Use this folder"):
+                          n = find(ns, lab)
+                          if n:
+                              tap(n)
+                              time.sleep(3)
+                              break
+                      ns = dump()
+                      for lab in ("Allow", "السماح"):
+                          n = find(ns, lab)
+                          if n:
+                              tap(n)
+                              time.sleep(3)
+                              break
+                      time.sleep(8)
+                      shot("PRO-0b-after-pick.png")
+                      ns = dump()
+                      note("PRO after pick:", " | ".join(texts(ns))[:300])
               note(tag, "library texts:", " | ".join(texts(ns))[:400])
               shot(tag + "-0-library.png")
               song = find(ns, "Cmp0")
