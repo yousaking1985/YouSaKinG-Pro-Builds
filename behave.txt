@@ -1,0 +1,36 @@
+install main: Performing Streamed Install
+Success
+install pro: Performing Streamed Install
+Success
+
+========== PRO ==========
+   launcher com.yousaking.pro.debug com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+   start com.yousaking.pro.debug attempt 1 mCurrentFocus=Window{430f87 u0 com.yousaking.pro.debug/com.yousaking.pro.MainActivity}
+PRO launch texts: YouSaKinG | v3.128 | EN | اختار أغاني من المكتبة | 0:00 | 0:00 | 100 | B | A | ‎×1 | قائمة الانتظار (0) | المشغل | المكتبة | الصوت | أونلاين | المظهر
+PRO add-folder node: أضف مجلد
+   shot PRO-0a-picker.png 143014
+PRO picker texts: sdk_gphone64_x86_64 | Files on sdk_gphone64_x86_64 | sdk_gphone64_x86_64 | Can’t use this folder | To protect your privacy, choose another folder | CREATE NEW FOLDER | Alarms | Android | Audiobooks | DCIM | Documents | Download | Movies | Music | Notifications | Pictures | Podcasts | Recordings | Ri
+   shot PRO-0b-after-pick.png 131487
+PRO after pick: اختار المجلدات | Music | 6 أغنية في 2 مجلد | تحديد الكل | إلغاء الكل | ▶ | 📁 | Music | ✕ | ✓ | حفظ وإضافة | إلغاء
+PRO library texts: اختار المجلدات | Music | 6 أغنية في 2 مجلد | تحديد الكل | إلغاء الكل | ▶ | 📁 | Music | ✕ | ✓ | حفظ وإضافة | إلغاء
+   shot PRO-0-library.png 131487
+PRO song node: None
+
+========== MAIN ==========
+   launcher com.YouSaKinG.app com.YouSaKinG.app/.MainActivity
+   start com.YouSaKinG.app attempt 1 
+   start com.YouSaKinG.app attempt 2 
+   start com.YouSaKinG.app attempt 3 
+   start com.YouSaKinG.app attempt 4 
+   monkey com.YouSaKinG.app 
+   start com.YouSaKinG.app attempt 5 
+   start com.YouSaKinG.app attempt 6 
+   start com.YouSaKinG.app attempt 7 
+   start com.YouSaKinG.app attempt 8 
+MAIN launch texts: اختار المجلدات | Music | 6 أغنية في 2 مجلد | تحديد الكل | إلغاء الكل | ▶ | 📁 | Music | ✕ | ✓ | حفظ وإضافة | إلغاء
+   shot MAIN-0-picker.png 0
+MAIN library texts: اختار المجلدات | Music | 6 أغنية في 2 مجلد | تحديد الكل | إلغاء الكل | ▶ | 📁 | Music | ✕ | ✓ | حفظ وإضافة | إلغاء
+   shot MAIN-0-library.png 0
+MAIN song node: None
+
+DONE
