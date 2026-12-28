@@ -369,7 +369,24 @@ jobs:
                               time.sleep(4)
                               break
                           time.sleep(2)
-                      time.sleep(8)
+                      # Pro then opens its own folder sheet («اختار المجلدات»): pick every folder, then
+                      # «حفظ وإضافة». Without this the run sat on the sheet and the library stayed empty.
+                      for _ in range(10):
+                          ns = dump(2)
+                          if find_exact(ns, "حفظ وإضافة"):
+                              break
+                          time.sleep(2)
+                      ns = dump(2)
+                      allb = find_exact(ns, "تحديد الكل")
+                      if allb:
+                          tap(allb)
+                          time.sleep(2)
+                          ns = dump(2)
+                      save = find_exact(ns, "حفظ وإضافة")
+                      if save:
+                          tap(save)
+                          time.sleep(8)
+                      time.sleep(4)
                       shot("PRO-0b-after-pick.png")
                       ns = dump()
                       note("PRO after pick:", " | ".join(texts(ns))[:300])
