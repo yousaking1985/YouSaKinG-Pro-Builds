@@ -420,3 +420,4 @@ jobs:
           cd /tmp/bh && git init -q && git checkout -q -b behave && git config user.email a@b.c && git config user.name ci
           git add . && git commit -q -m "behave ${{ github.sha }}" || true
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" behave || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:behave-${{ github.run_number }}" || true
