@@ -32,8 +32,11 @@ jobs:
           python3 - <<'TONEEOF'
           import math, struct, lameenc, os
           from mutagen.id3 import ID3, TIT2, TPE1, TALB
-          names = [("Cmp01","زهرة","منى"),("Cmp02","Apple","Zed"),("Cmp03","بحر","Ali"),("Cmp04","Delta","Nour"),
-                   ("Cmp05","وردة","سامي"),("Cmp06","Echo","Hana")]
+          names = [("Cmp01","زهرة في الربيع","منى"),("Cmp02","Apple","Zed"),
+                   ("Cmp03","Soulaf Al Warhani - A3rfak ya ghali - very long title for the strip",""),
+                   ("Cmp04","Delta","Nour"),
+                   ("Cmp05","Hadi weld elhaj - Double Vie (Live) - a really long name for the strip",""),
+                   ("Cmp06","Echo","Hana")]
           os.makedirs("audio", exist_ok=True)
           for i, (tag, title, artist) in enumerate(names):
               hz = 300 + 40 * (i + 1)
@@ -45,7 +48,8 @@ jobs:
               open(path, "wb").write(mp3)
               tags = ID3()
               tags.add(TIT2(encoding=3, text="%s %s" % (tag, title)))
-              tags.add(TPE1(encoding=3, text=artist))
+              if artist:
+                  tags.add(TPE1(encoding=3, text=artist))
               tags.add(TALB(encoding=3, text="CmpAlbum"))
               tags.save(path)
           print("made", len(names), "files of 40s")
@@ -278,8 +282,12 @@ jobs:
               note("==========", tag, "==========")
               ns = start(pkg)
               note(tag, "launch texts:", " | ".join(texts(ns))[:300])
+              if not is_pro:
+                  # الأساسي's welcome sheet lives inside the WebView, so it never appears in the a11y tree: tap «يلا نبدأ».
+                  touch(540, 1740)
+                  time.sleep(4)
               # the library
-              touch(730 if is_pro else 734, 2184 if is_pro else 2244)
+              touch(730 if is_pro else 680, 2184 if is_pro else 2110)
               time.sleep(5)
               ns = dump()
               if not find(ns, "Cmp0") and not is_pro:
@@ -296,7 +304,7 @@ jobs:
               tap(song)
               time.sleep(9)
               # the player tab
-              touch(950 if is_pro else 946, 2184 if is_pro else 2244)
+              touch(950 if is_pro else 920, 2184 if is_pro else 2110)
               time.sleep(4)
               ns = dump()
               shot(tag + "-1-player.png")
@@ -319,7 +327,7 @@ jobs:
               sh("am force-stop " + pkg)
               time.sleep(4)
               ns = start(pkg)
-              time.sleep(6)
+              time.sleep(20)
               ns = dump()
               shot(tag + "-3-relaunch.png")
               note(tag, "A relaunch texts:", " | ".join(texts(ns))[:400])
@@ -334,21 +342,21 @@ jobs:
                   time.sleep(3)
                   ns = dump()
                   shot(tag + "-4-queue.png")
-                  rows = [t for t in texts(ns) if t.startswith("Cmp0")]
-                  note(tag, "queue rows:", len(rows), rows[:8])
-                  if rows:
-                      r = find(ns, "Cmp0")
-                      if r:
-                          tap(r, hold=800)
-                          time.sleep(1)
-                          ns2 = dump()
-                          shot(tag + "-5-longpress.png")
-                          note(tag, "D after long-press:", " | ".join(texts(ns2))[:300])
+                  rows = [n for n in ns if n["t"].startswith("Cmp") and n["y1"] > (hdr["y2"] if hdr else 0)]
+                  note(tag, "queue rows:", len(rows), [r["t"] for r in rows[:8]])
+                  if len(rows) > 1:
+                      r = rows[1]
+                      note(tag, "D holding row:", r["t"], r["y1"])
+                      tap(r, hold=900)
+                      time.sleep(1)
+                      ns2 = dump()
+                      shot(tag + "-5-longpress.png")
+                      note(tag, "D after long-press:", " | ".join(texts(ns2))[:400])
               # B) the title in the player card, C) the cover
               sh("input keyevent KEYCODE_BACK")
               time.sleep(3)
               ns = dump()
-              title = find(ns, "Cmp0", 200, 1200)
+              title = find(ns, "Cmp", 200, 1200)
               note(tag, "B title node:", title)
               if title:
                   tap(title)
@@ -369,7 +377,8 @@ jobs:
               ns = dump()
               slp = None
               for n in ns:
-                  if "مؤقّت النوم" in (n["d"] + n["t"]) or "Sleep" in (n["d"] + n["t"]):
+                  blob = n["d"] + " " + n["t"]
+                  if "مؤقّت النوم" in blob or "Sleep" in blob or "Z-z" in blob or "Zz" in blob:
                       slp = n
                       break
               note(tag, "E sleep node:", slp)
