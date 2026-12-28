@@ -1,0 +1,48 @@
+settle: True
+settle after wm: True
+install main: Performing Streamed Install
+Success
+install pro: Performing Streamed Install
+Success
+
+========== MAIN ==========
+com.YouSaKinG.app activity: com.YouSaKinG.app/.MainActivity
+focus attempt 1 mCurrentFocus=Window{23d3d95 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+focus attempt 2 mCurrentFocus=Window{86d3c1b u0 com.YouSaKinG.app/com.YouSaKinG.app.MainActivity}
+MAIN library texts: 
+MAIN song node: None
+MAIN player times: []
+MAIN player texts: 
+MAIN A paused at: []
+MAIN A after relaunch texts: 
+MAIN A after relaunch times: []
+error: device offline
+MAIN B title node: None
+error: device 'emulator-5554' not found
+MAIN C after cover tap:  diff% -1
+MAIN D queue header: None
+MAIN E sleep button node: None
+
+========== PRO ==========
+com.yousaking.pro.debug activity: com.yousaking.pro.debug
+focus attempt 1 
+focus attempt 2 
+focus attempt 3 
+focus attempt 4 
+PRO library texts: 
+PRO song node: None
+error: device 'emulator-5554' not found
+PRO player times: []
+PRO player texts: 
+PRO A paused at: []
+error: device 'emulator-5554' not found
+PRO A after relaunch texts: 
+PRO A after relaunch times: []
+error: device 'emulator-5554' not found
+PRO B title node: None
+error: device 'emulator-5554' not found
+PRO C after cover tap:  diff% -1
+PRO D queue header: None
+PRO E sleep button node: None
+
+DONE
