@@ -1,0 +1,83 @@
+settle: True
+settle after wm: True
+install main: Performing Streamed Install
+Success
+install pro: Performing Streamed Install
+Success
+
+========== MAIN ==========
+com.YouSaKinG.app activity: com.YouSaKinG.app/.MainActivity
+focus attempt 1 mCurrentFocus=Window{acc8da4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+focus attempt 2 mCurrentFocus=Window{acc8da4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+focus attempt 3 mCurrentFocus=Window{acc8da4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+focus attempt 4 mCurrentFocus=Window{acc8da4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+MAIN library texts: YouSaKinG isn't responding | Close app | Wait
+MAIN song node: None
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+MAIN player times: []
+MAIN player texts: YouSaKinG isn't responding | Close app | Wait
+MAIN player media: active=false || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26296, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26350, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=29474, actions=0, custom 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+MAIN A paused at: []
+MAIN A paused media: active=false || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26296, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26350, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=29474, actions=0, custom 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+MAIN A after relaunch texts: Allow YouSaKinG to send you notifications? | Allow | Don’t allow
+MAIN A after relaunch times: []
+MAIN A after relaunch media: active=false || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26296, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26350, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=29474, actions=0, custom 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+MAIN B title node: None
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+MAIN C after cover tap:  diff% 51.02
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+MAIN D queue header: None
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+MAIN E sleep button node: None
+
+========== PRO ==========
+com.yousaking.pro.debug activity: com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+focus attempt 1 mCurrentFocus=Window{acc8da4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+focus attempt 2 mCurrentFocus=Window{acc8da4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+focus attempt 3 mCurrentFocus=Window{acc8da4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+focus attempt 4 mCurrentFocus=Window{acc8da4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permi
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+PRO library texts: 
+PRO song node: None
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+PRO player times: []
+PRO player texts: 
+PRO player media: active=false || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26296, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26350, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=29474, actions=0, custom 
+PRO playstate.xml while playing: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+PRO A paused at: []
+PRO A paused media: active=false || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26296, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26350, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=29474, actions=0, custom 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+PRO A after relaunch texts: YouSaKinG | v3.112 | EN | اختار أغاني من المكتبة | 0:00 | 0:00 | 100 | B | A | ‎×1 | قائمة الانتظار (0) | المشغل | المكتبة | الصوت | أونلاين | المظهر
+PRO A after relaunch times: ['0:00', '0:00']
+PRO A after relaunch media: active=false || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26296, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=26350, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected} || metadata: null || active=false || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=29474, actions=0, custom 
+PRO playstate.xml after relaunch: 
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+PRO B title node: None
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+PRO C after cover tap: YouSaKinG | v3.112 | EN | اختار أغاني من المكتبة | 0:00 | 0:00 | 100 | B | A | ‎×1 | قائمة الانتظار (0) | A+ | ✕ | اختار أغاني من المكتبة | 0:00 | 0:00 | المشغل | المكتبة | الصوت | أونلاين | المظهر diff% 68.3
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+PRO D queue header: None
+   dump: UI hierchary dumped to: /sdcard/u.xml | pull: 
+PRO E sleep button node: None
+
+DONE
