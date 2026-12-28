@@ -394,7 +394,7 @@ jobs:
                   sh("input keyevent KEYCODE_BACK")
                   time.sleep(3)
                   ns = dump()
-                  cov = (540, max(120, title["y1"] - 260))
+                  cov = (890, title["y1"] + 60)
                   touch(cov[0], cov[1])
                   time.sleep(3)
                   ns = dump()
@@ -408,6 +408,8 @@ jobs:
                   if "مؤقّت النوم" in blob or "Sleep" in blob or "Z-z" in blob or "Zz" in blob:
                       slp = n
                       break
+              if slp is None:
+                  slp = {"t": "", "d": "coordinate", "x1": 660, "y1": 216, "x2": 740, "y2": 296}
               note(tag, "E sleep node:", slp)
               if slp:
                   tap(slp)
