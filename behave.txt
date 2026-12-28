@@ -1,0 +1,29 @@
+install main: Performing Streamed Install
+Success
+install pro: Performing Streamed Install
+Success
+
+========== PRO ==========
+   start com.yousaking.pro.debug attempt 1 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.yousaking.pro.debug attempt 2 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.yousaking.pro.debug attempt 3 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.yousaking.pro.debug attempt 4 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.yousaking.pro.debug attempt 5 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+PRO launch texts: Pixel Launcher isn't responding | Close app | Wait
+PRO library texts: Pixel Launcher isn't responding | Close app | Wait
+   shot PRO-0-library.png 150527
+PRO song node: None
+
+========== MAIN ==========
+   start com.YouSaKinG.app attempt 1 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.YouSaKinG.app attempt 2 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.YouSaKinG.app attempt 3 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.YouSaKinG.app attempt 4 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+   start com.YouSaKinG.app attempt 5 mCurrentFocus=Window{2ea78c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexusl
+MAIN launch texts: Pixel Launcher isn't responding | Close app | Wait
+   shot MAIN-0-picker.png 122128
+MAIN library texts: Pixel Launcher isn't responding | Close app | Wait
+   shot MAIN-0-library.png 122058
+MAIN song node: None
+
+DONE
