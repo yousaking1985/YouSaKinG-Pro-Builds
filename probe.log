@@ -1,0 +1,62 @@
+== setup
+Performing Streamed Install
+Success
+
+Row: 0 _display_name=Cmp01 - زهرة.mp3, is_music=1
+Row: 1 _display_name=Cmp02 - Apple.mp3, is_music=1
+Row: 2 _display_name=Cmp03 - بحر.mp3, is_music=1
+Row: 3 _display_name=Cmp04 - Delta.mp3, is_music=1
+Row: 4 _display_name=Cmp05 - وردة.mp3, is_music=1
+Row: 5 _display_name=Cmp06 - Echo.mp3, is_music=1
+
+---- A11Y launch (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+TOUCH library-add (734,2244)
+---- A11Y after-add (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+TOUCH saf-open (407,402)
+---- A11Y saf1 (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+---- A11Y saf2 (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+---- A11Y saf3 (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+TOUCH library-refresh (734,2244)
+---- A11Y library (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+SHOT p0-library.png 104263
+SONG NODE: None
+TOUCH nav-player (946,2244)
+---- A11Y player (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+SHOT p1-player.png 103798
+TITLE NODE: None
+TOUCH card-cover (880,400)
+---- A11Y after-cover-tap (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+SHOT p3-after-cover.png 103798
+diff failed No module named 'PIL'
+DIFF back->cover: -1
+---- A11Y back2 (12 nodes)
+   Pixel Launcher isn't respondin                        [147,1014][933,1087]
+   Close app                                             [75,1132][1005,1276]
+   Wait                                                  [75,1276][1005,1420]
+SHOT p3b-back.png 103798
+QUEUE HEADER: None
+DONE
