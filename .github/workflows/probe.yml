@@ -56,10 +56,10 @@ jobs:
           def adb(*a):
               return run("adb", *a)
 
-          def tap(x, y, label=""):
-              adb("shell", "input", "tap", str(int(x)), str(int(y)))
-              print("TAP %s (%d,%d)" % (label, x, y), flush=True)
-              time.sleep(1.6)
+          def touch(x, y, label="", hold=140):
+              adb("shell", "input", "swipe", str(int(x)), str(int(y)), str(int(x)), str(int(y)), str(hold))
+              print("TOUCH %s (%d,%d)" % (label, x, y), flush=True)
+              time.sleep(1.8)
 
           def shot(name):
               with open(name, "wb") as f:
@@ -88,19 +88,16 @@ jobs:
               print("---- A11Y %s (%d nodes)" % (tag, len(ns)), flush=True)
               for n in ns:
                   if n["t"] or n["d"]:
-                      print("   %-28s %-20s [%d,%d][%d,%d]" % (n["t"][:28], n["d"][:20], n["x1"], n["y1"], n["x2"], n["y2"]), flush=True)
+                      print("   %-30s %-22s [%d,%d][%d,%d]" % (n["t"][:30], n["d"][:22], n["x1"], n["y1"], n["x2"], n["y2"]), flush=True)
               return ns
 
-          def find(ns, text=None, desc=None, ymin=0, ymax=99999):
-              for n in ns:
-                  if text is not None and text not in n["t"]:
-                      continue
-                  if desc is not None and desc not in n["d"]:
-                      continue
-                  if n["y1"] < ymin or n["y1"] > ymax:
-                      continue
-                  return n
-              return None
+          def tap_label(ns, labels):
+              for lab in labels:
+                  for n in ns:
+                      if lab in n["t"] or lab in n["d"]:
+                          touch((n["x1"] + n["x2"]) // 2, (n["y1"] + n["y2"]) // 2, "label:" + lab)
+                          return True
+              return False
 
           def centre(n):
               return ((n["x1"] + n["x2"]) // 2, (n["y1"] + n["y2"]) // 2)
@@ -113,117 +110,126 @@ jobs:
                       return 100.0
                   d = ImageChops.difference(ia, ib).convert("L")
                   h = d.histogram()
-                  changed = sum(h[12:])
-                  return round(100.0 * changed / (ia.size[0] * ia.size[1]), 2)
+                  return round(100.0 * sum(h[12:]) / (ia.size[0] * ia.size[1]), 2)
               except Exception as e:
                   print("diff failed", e, flush=True)
                   return -1
 
-          print("== boot", flush=True)
-          print(adb("shell", "getprop", "ro.build.version.sdk"), flush=True)
+          print("== setup", flush=True)
+          adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
+          adb("shell", "svc", "power", "stayon", "true")
+          adb("shell", "wm", "size", "1080x2340")
+          adb("shell", "wm", "density", "480")
+          adb("shell", "settings", "put", "system", "font_scale", "1.0")
+          for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+              adb("shell", "settings", "put", "global", k, "0")
           print(adb("install", "-r", "main.apk"), flush=True)
           adb("shell", "mkdir", "-p", "/sdcard/Music")
-          adb("push", "audio/.", "/sdcard/Music/")
-          adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Music")
+          for f in sorted(os.listdir("audio")):
+              adb("push", "audio/" + f, "/sdcard/Music/" + f)
           adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
-          time.sleep(4)
-          print(adb("shell", "content", "query", "--uri", "content://media/external/audio/media", "--projection", "_id:_display_name:is_music"), flush=True)
-
-          adb("shell", "monkey", "-p", "com.YouSaKinG.app", "-c", "android.intent.category.LAUNCHER", "1")
           time.sleep(6)
+          print(adb("shell", "content", "query", "--uri", "content://media/external/audio/media", "--projection", "_display_name:is_music"), flush=True)
+
+          adb("shell", "am", "force-stop", "com.YouSaKinG.app")
+          adb("shell", "monkey", "-p", "com.YouSaKinG.app", "-c", "android.intent.category.LAUNCHER", "1")
+          time.sleep(7)
           ns = dump("launch")
-          # first-run folder picker may appear: close it if a done/ok button is there
-          for label in ("تم", "موافق", "حفظ", "OK", "Done"):
-              n = find(ns, text=label)
-              if n:
-                  tap(*centre(n), label="picker-" + label)
-                  ns = dump("after-picker")
+          # dismiss any system dialog (notification permission, first-run notes)
+          for _ in range(3):
+              if tap_label(ns, ["Allow", "\u0627\u0644\u0633\u0645\u0627\u062d", "OK", "\u0645\u0648\u0627\u0641\u0642", "\u062a\u0645"]):
+                  ns = dump("after-dialog")
+              else:
                   break
 
-          # open the library tab and start a song
-          lib = find(ns, text="المكتبة")
-          if lib:
-              tap(*centre(lib), label="tab-library")
-              ns = dump("library")
+          # library tab, then the SAF folder picker exactly like the comparison harness does it
+          touch(734, 2244, "library-add")
+          time.sleep(3)
+          ns = dump("after-add")
+          touch(407, 402, "saf-open")
+          time.sleep(5)
+          ns = dump("saf1")
+          tap_label(ns, ["Music", "\u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649"])
+          time.sleep(2)
+          ns = dump("saf2")
+          tap_label(ns, ["USE THIS FOLDER", "\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0647\u0630\u0627 \u0627\u0644\u0645\u062c\u0644\u062f", "Use this folder"])
+          time.sleep(2)
+          ns = dump("saf3")
+          tap_label(ns, ["Allow", "\u0627\u0644\u0633\u0645\u0627\u062d"])
+          time.sleep(3)
+          adb("shell", "input", "keyevent", "KEYCODE_BACK")
+          time.sleep(2)
+          touch(734, 2244, "library-refresh")
+          time.sleep(4)
+          ns = dump("library")
+          shot("p0-library.png")
+
+          # start a song
           song = None
           for n in ns:
               if n["t"].startswith("Cmp0"):
                   song = n
                   break
+          print("SONG NODE:", song, flush=True)
           if song:
-              tap(*centre(song), label="song-" + song["t"][:10])
-          else:
-              print("NO SONG NODE", flush=True)
+              touch(*centre(song), label="song")
+          time.sleep(4)
+          touch(946, 2244, "nav-player")
           time.sleep(3)
-          play = find(ns, text="المشغل")
-          if play:
-              tap(*centre(play), label="tab-player")
-          time.sleep(2)
           ns = dump("player")
-          shot("p0-player.png")
+          shot("p1-player.png")
 
           # 1) tap the title in the player card
           title = None
           for n in ns:
-              if n["y1"] < 700 and n["t"].startswith("Cmp0"):
+              if n["y1"] < 760 and n["t"].startswith("Cmp0"):
                   title = n
                   break
-          if title is None:
-              for n in ns:
-                  if n["y1"] < 700 and ("Cmp" in n["t"] or "اختار" in n["t"]):
-                      title = n
-                      break
           print("TITLE NODE:", title, flush=True)
           if title:
-              tap(*centre(title), label="card-title")
+              touch(*centre(title), label="card-title")
+              time.sleep(1.5)
               ns1 = dump("after-title-tap")
-              shot("p1-after-title.png")
-              print("DIFF player->title:", diff("p0-player.png", "p1-after-title.png"), flush=True)
-              close = find(ns1, text="✕") or find(ns1, desc="إغلاق")
-              if close:
-                  tap(*centre(close), label="close-np")
-              else:
-                  adb("shell", "input", "keyevent", "4")
-              time.sleep(1.5)
+              shot("p2-after-title.png")
+              print("DIFF player->title:", diff("p1-player.png", "p2-after-title.png"), flush=True)
+              if not tap_label(ns1, ["\u2715", "\u0625\u063a\u0644\u0627\u0642"]):
+                  adb("shell", "input", "keyevent", "KEYCODE_BACK")
+              time.sleep(2)
               ns = dump("back")
-              shot("p1b-back.png")
-
-          # 2) tap the cover in the player card
-          cov = None
-          for n in ns:
-              if n["y1"] < 700 and n["x1"] > 480 and (n["x2"] - n["x1"]) > 80 and (n["y2"] - n["y1"]) > 80:
-                  cov = n
-                  break
-          print("COVER NODE:", cov, flush=True)
-          if cov:
-              tap(*centre(cov), label="card-cover")
-              ns2 = dump("after-cover-tap")
-              shot("p2-after-cover.png")
-              print("DIFF player->cover:", diff("p1b-back.png", "p2-after-cover.png"), flush=True)
-              close = find(ns2, text="✕") or find(ns2, desc="إغلاق")
-              if close:
-                  tap(*centre(close), label="close-np2")
-              else:
-                  adb("shell", "input", "keyevent", "4")
-              time.sleep(1.5)
-              ns = dump("back2")
               shot("p2b-back.png")
 
+          # 2) tap the cover in the player card
+          touch(880, 400, "card-cover")
+          time.sleep(1.5)
+          ns2 = dump("after-cover-tap")
+          shot("p3-after-cover.png")
+          print("DIFF back->cover:", diff("p2b-back.png", "p3-after-cover.png"), flush=True)
+          if not tap_label(ns2, ["\u2715", "\u0625\u063a\u0644\u0627\u0642"]):
+              adb("shell", "input", "keyevent", "KEYCODE_BACK")
+          time.sleep(2)
+          ns = dump("back2")
+          shot("p3b-back.png")
+
           # 3) open the queue and tap a row's title
-          q = find(ns, text="قائمة الانتظار")
+          q = None
+          for n in ns:
+              if "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631" in n["t"]:
+                  q = n
+                  break
           print("QUEUE HEADER:", q, flush=True)
           if q:
-              tap(*centre(q), label="queue-grip")
-              time.sleep(1.2)
+              touch(*centre(q), label="queue-grip")
+              time.sleep(2)
               ns3 = dump("queue-open")
-              shot("p3-queue.png")
+              shot("p4-queue.png")
               rows = [n for n in ns3 if n["t"].startswith("Cmp0")]
-              print("QUEUE ROW NODES:", len(rows), flush=True)
+              print("QUEUE ROWS:", len(rows), flush=True)
               if rows:
-                  tap(*centre(rows[1] if len(rows) > 1 else rows[0]), label="queue-row-title")
-                  ns4 = dump("after-queue-row-tap")
-                  shot("p4-after-queue-row.png")
-                  print("DIFF queue->rowtap:", diff("p3-queue.png", "p4-after-queue-row.png"), flush=True)
+                  touch(*centre(rows[1] if len(rows) > 1 else rows[0]), label="queue-row-title")
+                  time.sleep(2)
+                  ns4 = dump("after-queue-row")
+                  shot("p5-after-queue-row.png")
+                  print("DIFF queue->rowtap:", diff("p4-queue.png", "p5-after-queue-row.png"), flush=True)
           print("DONE", flush=True)
           PYEOF
 
