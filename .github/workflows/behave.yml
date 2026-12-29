@@ -62,7 +62,16 @@ jobs:
                   tags.add(TPE1(encoding=3, text=artist))
               tags.add(TALB(encoding=3, text="CmpAlbum"))
               tags.save(path)
-          print("made", len(names), "files of 40s")
+          # Joe's own case (29/12): a file whose name has hyphens but no « - » and that carries no artist tag.
+          # الأساسي's rule cannot name an artist there, so the row must print the app's own word for it —
+          # «غير معروف» in Arabic, «Unknown» in English — and that is what this file proves.
+          p2 = "audio/Kamane-Hazan-Bela-Sawt-rip.mp3"
+          open(p2, "wb").write(mp3)
+          t2 = ID3()
+          t2.add(TIT2(encoding=3, text="Kamane-Hazan-Bela-Sawt-rip"))
+          t2.add(TALB(encoding=3, text="CmpAlbum"))
+          t2.save(p2)
+          print("made", len(names), "files of 40s + one hyphenated file with no artist")
           TONEEOF
 
       - name: Write the behaviour script
@@ -522,6 +531,17 @@ jobs:
                   note(tag, "A/B times on screen:", [n["t"] for n in ns if re.match(r"^\d+:\d\d$", n["t"] or "")])
                   shot(tag + "-9-" + lab + ".png")
                   ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
+              # the speed button at its decimal values: main's 11px number has to stay inside the button
+              sp = next((n for n in ns if "\u00d7" in (n["t"] or "")), None)
+              note(tag, "speed node:", sp["t"] if sp else None)
+              if sp:
+                  for i in range(3):
+                      tap(sp)
+                      time.sleep(1.2)
+                      ns = dump()
+                      shot(tag + "-10-speed%d.png" % i)
+                      note(tag, "speed after", i, [n["t"] for n in ns if "\u00d7" in (n["t"] or "")])
+                      sp = next((n for n in ns if "\u00d7" in (n["t"] or "")), None) or sp
               # E) the sleep button — bring the app back to the front first: after the cover step it can be behind the
               # launcher, and then the tap lands on the home screen instead.
               start(pkg)
