@@ -273,8 +273,11 @@ jobs:
               sh("settings put global anr_show_background 0")
               sh("settings put system screen_off_timeout 1800000")
               sh("svc power stayon true")
-              for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+              for k in ("window_animation_scale", "transition_animation_scale"):
                   sh("settings put global %s 0" % k)
+              # Compose animations honour animator_duration_scale: at 0 every tween finishes instantly, which made
+              # the marquee jump between its two ends and read as "not moving" in the shots. Leave it at 1.
+              sh("settings put global animator_duration_scale 1")
               sh("input keyevent KEYCODE_WAKEUP")
               sh("wm dismiss-keyguard")
               sh("am force-stop com.google.android.apps.nexuslauncher")
