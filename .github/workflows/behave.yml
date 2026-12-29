@@ -436,15 +436,12 @@ jobs:
                   note("PRO viz bars t1:", sh("logcat -d -s YKQVIZ | tail -2").replace("\n", " ~ ")[:600])
                   # the volume number must be a percentage of the phone's own max step, not the step itself
                   note("PRO volume range:", sh("cmd media_session volume --stream 3 --get").strip().replace("\n", " "))
-                  for v in (3, 7, 12):
+                  for v in (3, 7, 12, 15):
                       sh("cmd media_session volume --stream 3 --set %d" % v)
                       time.sleep(2)
                       ns2 = dump()
-                      note("PRO volume set", v, "->", [n["t"] for n in ns2 if (n["t"] or "").strip().isdigit()][:8])
-                  sh("cmd media_session volume --stream 3 --set 15")
-                  time.sleep(2)
-                  ns2 = dump()
-                  note("PRO volume set 15 ->", [n["t"] for n in ns2 if (n["t"] or "").strip().isdigit()][:8])
+                      got = sh("cmd media_session volume --stream 3 --get").strip().split("volume is")[-1].strip()
+                      note("PRO volume set", v, "phone says", got, "app shows", [n["t"] for n in ns2 if (n["t"] or "").strip().isdigit()][:8])
               note(tag, "player media:", media())
               if is_pro:
                   note("PRO prefs while playing:", pro_prefs())
@@ -571,6 +568,18 @@ jobs:
                       shot(tag + "-10-speed%d.png" % i)
                       note(tag, "speed after", i, [n["t"] for n in ns if "\u00d7" in (n["t"] or "")])
                       sp = next((n for n in ns if "\u00d7" in (n["t"] or "")), None) or sp
+              # the app's own language button: in English the unknown artist must read «Unknown»
+              if is_pro:
+                  lng = find_exact(ns, "EN") or find(ns, "EN")
+                  note(tag, "lang node:", lng["t"] if lng else None)
+                  if lng:
+                      tap(lng)
+                      time.sleep(4)
+                      touch(730, 2184)
+                      time.sleep(3)
+                      ns2 = dump()
+                      shot(tag + "-12-english.png")
+                      note(tag, "English library texts:", " | ".join(texts(ns2))[:400])
               # E) the sleep button — bring the app back to the front first: after the cover step it can be behind the
               # launcher, and then the tap lands on the home screen instead.
               start(pkg)
