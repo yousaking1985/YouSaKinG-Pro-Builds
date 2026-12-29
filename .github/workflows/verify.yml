@@ -281,7 +281,13 @@ jobs:
               time.sleep(9)
               # the player tab, the way behave reaches the player card
               touch(950, 2184)
-              time.sleep(4)
+              # the marquee holds one second at shift=0 when the player appears, so a burst of stills right now
+              # catches the start of the name with its margin
+              for i in range(8):
+                  with open("M-%02d.png" % i, "wb") as f:
+                      subprocess.run(["bash", "-c", "adb exec-out screencap -p"], stdout=f)
+                  note("marquee burst", i, os.path.getsize("M-%02d.png" % i))
+              time.sleep(2)
           ns = dump()
           note("player:", " | ".join(n["t"] for n in ns if n["t"])[:200])
           shot("P-00-player.png")
