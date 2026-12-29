@@ -1,0 +1,7 @@
+install main: Performing Streamed Install
+Success
+install pro: Performing Streamed Install
+Success
+
+========== PRO ==========
+   launcher com.yousaking.pro.debug com.yousaking.pro.debug/com.yousaking.pro.MainActivity
