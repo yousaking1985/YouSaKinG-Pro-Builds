@@ -293,10 +293,15 @@ jobs:
               # under a second), so the cold start is recorded and the frames are pulled out afterwards.
               sh("am force-stop " + PRO)
               time.sleep(2)
-              sh("screenrecord --size 1080x2340 --bit-rate 8000000 --time-limit 8 /sdcard/splash.mp4 &")
-              time.sleep(1)
+              rec = subprocess.Popen(["adb", "shell", "screenrecord", "--size", "1080x2340",
+                                      "--bit-rate", "8000000", "--time-limit", "7", "/sdcard/splash.mp4"])
+              time.sleep(1.5)
               sh("am start -n " + PRO + "/com.yousaking.pro.MainActivity")
-              time.sleep(9)
+              try:
+                  rec.wait(timeout=40)
+              except Exception:
+                  pass
+              time.sleep(2)
               adb("pull", "/sdcard/splash.mp4", "PRO-00-splash.mp4")
               note("PRO splash video:", os.path.getsize("PRO-00-splash.mp4") if os.path.exists("PRO-00-splash.mp4") else "missing")
               time.sleep(2)
@@ -588,14 +593,26 @@ jobs:
                   note(tag, "A/B times on screen:", [n["t"] for n in ns if re.match(r"^\d+:\d\d$", n["t"] or "")])
                   shot(tag + "-9-" + lab + ".png")
                   ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
+              # the marquee only runs on a name that does not fit, so the long one is picked from the queue first
+              long_row = None
+              for n in ns:
+                  t = n["t"] or ""
+                  if "Cmp05" in t and n["y1"] > 1200:
+                      long_row = n
+              if long_row is not None:
+                  tap(long_row)
+                  time.sleep(6)
+                  ns = dump()
+              note(tag, "marquee title:", (find(ns, "Cmp", 200, 1200) or {}).get("t"))
+              if is_pro:
+                  note("PRO marquee measure (before):", sh("logcat -d -s YKMARQ | tail -2").replace("\n", " ~ ")[:300])
               # the marquee: a name longer than the card's space must travel to its end, hold, come back and
               # hold again. Ten shots over 13s, so the whole cycle is in the evidence.
               for i in range(10):
                   shot(tag + "-11-marquee%d.png" % i)
                   time.sleep(1.4)
-              note(tag, "marquee title:", (find(ns, "Cmp", 200, 1200) or {}).get("t"))
               if is_pro:
-                  note("PRO marquee measure:", sh("logcat -d -s YKMARQ | tail -4").replace("\n", " ~ ")[:400])
+                  note("PRO marquee measure (after):", sh("logcat -d -s YKMARQ | tail -4").replace("\n", " ~ ")[:400])
               # the speed button at its decimal values: main's 11px number has to stay inside the button
               sp = next((n for n in ns if "\u00d7" in (n["t"] or "")), None)
               note(tag, "speed node:", sp["t"] if sp else None)
