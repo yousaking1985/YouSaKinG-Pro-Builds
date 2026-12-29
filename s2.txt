@@ -1,0 +1,42 @@
+install Performing Streamed Install
+Success
+trial 1 shot 0 at 1.95s 1364155
+trial 1 shot 1 at 2.69s 159573
+trial 1 shot 2 at 3.10s 63609
+trial 1 shot 3 at 3.67s 63609
+trial 1 shot 4 at 4.21s 63609
+trial 1 shot 5 at 5.22s 63609
+trial 1 shot 6 at 5.72s 63173
+trial 1 shot 7 at 6.22s 63173
+trial 1 shot 8 at 6.80s 63173
+trial 1 shot 9 at 7.34s 122513
+trial 1 shot 10 at 7.71s 116559
+trial 1 shot 11 at 8.27s 116559
+trial 1 am start finished at 8.27s
+trial 2 shot 0 at 1.85s 1364295
+trial 2 shot 1 at 2.45s 519907
+trial 2 shot 2 at 2.97s 520055
+trial 2 shot 3 at 3.59s 520055
+trial 2 shot 4 at 4.28s 520055
+trial 2 shot 5 at 4.91s 520055
+trial 2 shot 6 at 6.14s 520055
+trial 2 shot 7 at 7.52s 520055
+trial 2 shot 8 at 8.38s 520055
+trial 2 shot 9 at 9.23s 520055
+trial 2 shot 10 at 10.09s 520055
+trial 2 shot 11 at 10.70s 520055
+trial 2 am start finished at 10.70s
+trial 3 shot 0 at 1.53s 1364451
+trial 3 shot 1 at 2.17s 520055
+trial 3 shot 2 at 2.67s 520055
+trial 3 shot 3 at 3.14s 520055
+trial 3 shot 4 at 3.62s 520055
+trial 3 shot 5 at 4.05s 520055
+trial 3 shot 6 at 4.53s 520055
+trial 3 shot 7 at 4.95s 520055
+trial 3 shot 8 at 5.41s 520055
+trial 3 shot 9 at 5.88s 520055
+trial 3 shot 10 at 6.42s 520055
+trial 3 shot 11 at 6.97s 520055
+trial 3 am start finished at 6.97s
+DONE
