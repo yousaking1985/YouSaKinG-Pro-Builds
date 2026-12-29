@@ -289,6 +289,15 @@ jobs:
               sh("pm grant %s android.permission.READ_MEDIA_AUDIO" % PRO)
               sh("pm grant %s android.permission.POST_NOTIFICATIONS" % PRO)
               sh("appops set %s POST_NOTIFICATION allow" % PRO)
+              # the splash, cold, at Joe's own size: a few frames right after the start, before the app draws
+              sh("am force-stop " + PRO)
+              time.sleep(2)
+              sh("am start -n " + PRO + "/com.yousaking.pro.MainActivity")
+              for i in range(8):
+                  shot("PRO-00-splash%d.png" % i)
+                  time.sleep(0.1)
+              time.sleep(3)
+              note("PRO splash focus:", focus())
               sh("mkdir -p /sdcard/Music")
               for f in sorted(os.listdir("audio")):
                   adb("push", "audio/" + f, "/sdcard/Music/" + f)
