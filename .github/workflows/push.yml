@@ -1,0 +1,67 @@
+name: Push
+# The Pro app's own notification: one FCM v1 send to a topic, from this repo's own secret. It needs FCM_SA_JSON
+# (the Firebase Admin SDK service-account key for project yousaking-updates) and nothing else.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: FCM topic
+        default: yk-updates-pro
+      title:
+        description: Notification title
+        default: 'YouSaKinG Pro'
+      body:
+        description: Notification body
+        default: 'نسخة جديدة من YouSaKinG Pro جاهزة'
+      version:
+        description: versionName carried in the data payload
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send the notification
+        env:
+          FCM_SA_JSON: ${{ secrets.FCM_SA_JSON }}
+          TOPIC: ${{ inputs.topic }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          pip install --quiet google-auth requests
+          python3 - <<'PYEOF'
+          import json, os, sys
+          import requests
+          from google.oauth2 import service_account
+
+          raw = os.environ.get("FCM_SA_JSON", "").strip()
+          if not raw:
+              print("FCM_SA_JSON is empty: the secret is not set on this repo")
+              sys.exit(2)
+          info = json.loads(raw)
+          project = info.get("project_id", "")
+          creds = service_account.Credentials.from_service_account_info(
+              info, scopes=["https://www.googleapis.com/auth/firebase.messaging"])
+          token = creds.refresh(requests.Request()).token
+          payload = {
+              "message": {
+                  "topic": os.environ.get("TOPIC", "yk-updates-pro"),
+                  "notification": {"title": os.environ.get("TITLE", ""), "body": os.environ.get("BODY", "")},
+                  "android": {"priority": "high", "notification": {"channel_id": "yk_news"}},
+                  "data": {"versionName": os.environ.get("VERSION", "")},
+              }
+          }
+          url = "https://fcm.googleapis.com/v1/projects/%s/messages:send" % project
+          r = requests.post(url, headers={"Authorization": "Bearer " + token,
+                                          "Content-Type": "application/json"},
+                            data=json.dumps(payload), timeout=30)
+          print("project", project, "topic", payload["message"]["topic"], "status", r.status_code)
+          print(r.text[:1500])
+          sys.exit(0 if r.status_code == 200 else 1)
+          PYEOF
