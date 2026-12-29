@@ -289,15 +289,17 @@ jobs:
               sh("pm grant %s android.permission.READ_MEDIA_AUDIO" % PRO)
               sh("pm grant %s android.permission.POST_NOTIFICATIONS" % PRO)
               sh("appops set %s POST_NOTIFICATION allow" % PRO)
-              # the splash, cold, at Joe's own size: a few frames right after the start, before the app draws
+              # the splash, cold, at Joe's own size. screencap is far too slow to catch it (the app draws in well
+              # under a second), so the cold start is recorded and the frames are pulled out afterwards.
               sh("am force-stop " + PRO)
               time.sleep(2)
+              sh("screenrecord --size 1080x2340 --bit-rate 8000000 --time-limit 8 /sdcard/splash.mp4 &")
+              time.sleep(1)
               sh("am start -n " + PRO + "/com.yousaking.pro.MainActivity")
-              for i in range(8):
-                  shot("PRO-00-splash%d.png" % i)
-                  time.sleep(0.1)
-              time.sleep(3)
-              note("PRO splash focus:", focus())
+              time.sleep(9)
+              adb("pull", "/sdcard/splash.mp4", "PRO-00-splash.mp4")
+              note("PRO splash video:", os.path.getsize("PRO-00-splash.mp4") if os.path.exists("PRO-00-splash.mp4") else "missing")
+              time.sleep(2)
               sh("mkdir -p /sdcard/Music")
               for f in sorted(os.listdir("audio")):
                   adb("push", "audio/" + f, "/sdcard/Music/" + f)
@@ -592,6 +594,8 @@ jobs:
                   shot(tag + "-11-marquee%d.png" % i)
                   time.sleep(1.4)
               note(tag, "marquee title:", (find(ns, "Cmp", 200, 1200) or {}).get("t"))
+              if is_pro:
+                  note("PRO marquee measure:", sh("logcat -d -s YKMARQ | tail -4").replace("\n", " ~ ")[:400])
               # the speed button at its decimal values: main's 11px number has to stay inside the button
               sp = next((n for n in ns if "\u00d7" in (n["t"] or "")), None)
               note(tag, "speed node:", sp["t"] if sp else None)
@@ -674,7 +678,7 @@ jobs:
       - name: Publish the behaviour output
         if: always()
         run: |
-          mkdir -p /tmp/bh && cp *.png behave.txt behave.log /tmp/bh/ 2>/dev/null || true
+          mkdir -p /tmp/bh && cp *.png *.mp4 behave.txt behave.log /tmp/bh/ 2>/dev/null || true
           cd /tmp/bh && git init -q && git checkout -q -b behave && git config user.email a@b.c && git config user.name ci
           git add . && git commit -q -m "behave ${{ github.sha }}" || true
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" behave || true
