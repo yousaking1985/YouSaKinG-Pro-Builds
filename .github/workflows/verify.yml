@@ -298,7 +298,14 @@ jobs:
           ed = next((n for n in ns if "\u062A\u0639\u062F\u064A\u0644 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631" in (n["d"] or "")), None)
           note("pencil:", ed)
 
-          # 1. the title: a tap must do nothing at all
+          # 1. the title: a tap must do nothing at all (fresh bounds, the sheet may have shifted since the shots)
+          ns = dump()
+          for n in ns:
+              if n["t"] and ("\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631" in n["t"] or "Queue (" in n["t"]):
+                  q = n
+          ed = next((n for n in ns if "\u062A\u0639\u062F\u064A\u0644 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631" in (n["d"] or "")), None)
+          note("fresh queue title:", q, "pencil:", ed)
+          shot("P-03a-before-title.png")
           if q:
               tap(q)
               time.sleep(2)
