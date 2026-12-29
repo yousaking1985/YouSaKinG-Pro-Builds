@@ -180,6 +180,8 @@ jobs:
           time.sleep(4)
           note("install", adb("install", "-r", "pro.apk").strip()[-60:])
           sh("pm grant %s android.permission.POST_NOTIFICATIONS" % PKG)
+          sh("pm grant %s android.permission.READ_MEDIA_AUDIO" % PKG)
+          sh("appops set %s POST_NOTIFICATION allow" % PKG)
           sh("mkdir -p /sdcard/Music")
           for f in sorted(os.listdir("audio")):
               adb("push", "audio/" + f, "/sdcard/Music/" + f)
@@ -195,19 +197,21 @@ jobs:
               sh("run-as %s mkdir -p shared_prefs" % PKG)
               sh("run-as %s cp /data/local/tmp/%s shared_prefs/%s" % (PKG, name, name))
 
-          # the cold start, recorded: 10 frames a second from the tap to well past the first screen
+          # the cold start: screenrecord on this emulator returns one frozen frame, so stills are taken as fast
+          # as screencap allows from the moment the activity is started
           sh("am force-stop " + PKG)
           time.sleep(2)
-          rec = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "9", "--bit-rate", "8000000", "/sdcard/cold.mp4"])
-          time.sleep(2.0)
-          note("cold start", sh("am start -W -n " + ACT).strip().replace("\n", " ")[:160])
-          time.sleep(7.5)
-          try:
-              rec.wait(timeout=25)
-          except Exception:
-              rec.kill()
-          adb("pull", "/sdcard/cold.mp4", "cold.mp4")
-          note("cold mp4", os.path.getsize("cold.mp4") if os.path.exists("cold.mp4") else -1)
+          sh("input keyevent KEYCODE_HOME")
+          time.sleep(2)
+          t0 = time.time()
+          proc = subprocess.Popen(["adb", "shell", "am", "start", "-n", ACT],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          for i in range(12):
+              with open("S-%02d.png" % i, "wb") as f:
+                  subprocess.run(["bash", "-c", "adb exec-out screencap -p"], stdout=f)
+              note("cold shot", i, "at %.2fs" % (time.time() - t0), os.path.getsize("S-%02d.png" % i))
+          proc.wait(timeout=30)
+          note("am start finished at %.2fs" % (time.time() - t0))
           sh("logcat -c")
 
           # the library, then the long name in the player
@@ -290,7 +294,16 @@ jobs:
               OUT.flush()
 
 
-          if os.path.exists("cold.mp4"):
+          shots = sorted(glob.glob("S-*.png"))
+          for f in shots:
+              a = np.asarray(Image.open(f).convert("RGB")).astype(int)
+              h, w, _ = a.shape
+              gold = int(((a[:, :, 0] > 110) & (a[:, :, 1] > 80) & (a[:, :, 2] < 170)
+                          & (a[:, :, 0] > a[:, :, 2] + 20)).sum())
+              note("%s corner=%s top=%s centre=%s gold=%6d mean=%5.1f" % (
+                  f, tuple(int(v) for v in a[8, 8]), tuple(int(v) for v in a[12, w // 2]),
+                  tuple(int(v) for v in a[h // 2, w // 2]), gold, float(a.mean())))
+          if False:
               os.makedirs("frames", exist_ok=True)
               subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "cold.mp4", "-vf", "fps=10", "frames/f%03d.png"])
               files = sorted(glob.glob("frames/*.png"))
