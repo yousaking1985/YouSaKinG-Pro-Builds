@@ -38,6 +38,7 @@ jobs:
           python3 - <<'PYEOF'
           import json, os, sys
           import requests
+          from google.auth.transport.requests import Request
           from google.oauth2 import service_account
 
           raw = os.environ.get("FCM_SA_JSON", "").strip()
@@ -48,7 +49,8 @@ jobs:
           project = info.get("project_id", "")
           creds = service_account.Credentials.from_service_account_info(
               info, scopes=["https://www.googleapis.com/auth/firebase.messaging"])
-          token = creds.refresh(requests.Request()).token
+          creds.refresh(Request())
+          token = creds.token
           payload = {
               "message": {
                   "topic": os.environ.get("TOPIC", "yk-updates-pro"),
