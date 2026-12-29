@@ -555,6 +555,11 @@ jobs:
                   note(tag, "A/B times on screen:", [n["t"] for n in ns if re.match(r"^\d+:\d\d$", n["t"] or "")])
                   shot(tag + "-9-" + lab + ".png")
                   ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
+              # the marquee: a name longer than the card's space must have moved between two shots 2.5s apart
+              shot(tag + "-11-marquee1.png")
+              time.sleep(2.5)
+              shot(tag + "-11-marquee2.png")
+              note(tag, "marquee title:", (find(ns, "Cmp", 200, 1200) or {}).get("t"))
               # the speed button at its decimal values: main's 11px number has to stay inside the button
               sp = next((n for n in ns if "\u00d7" in (n["t"] or "")), None)
               note(tag, "speed node:", sp["t"] if sp else None)
