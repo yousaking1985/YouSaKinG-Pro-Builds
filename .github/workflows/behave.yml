@@ -345,6 +345,7 @@ jobs:
               note("==========", tag, "==========")
               ns = start(pkg)
               note(tag, "launch texts:", " | ".join(texts(ns))[:300])
+              sh("logcat -c")
               if is_pro:
                   # the player on a cold open with nothing playing: no bars at all, and the card still 918
                   touch(950, 2184)
@@ -431,11 +432,15 @@ jobs:
               ns = dump()
               shot(tag + "-1-player.png")
               note(tag, "player texts:", " | ".join(texts(ns))[:300])
+              if is_pro:
+                  note("PRO viz bars t1:", sh("logcat -d -s YKQVIZ | tail -2").replace("\n", " ~ ")[:600])
               note(tag, "player media:", media())
               if is_pro:
                   note("PRO prefs while playing:", pro_prefs())
               time.sleep(9)
               note(tag, "media after 9s:", media())
+              if is_pro:
+                  note("PRO viz bars t2:", sh("logcat -d -s YKQVIZ | tail -3").replace("\n", " ~ ")[:900])
               if is_pro:
                   note("PRO prefs after 9s:", pro_prefs())
               # pause with the media key so no coordinate can miss
