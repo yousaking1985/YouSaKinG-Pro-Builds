@@ -511,11 +511,15 @@ jobs:
                   if not node:
                       note(tag, "A/B missing node", lab)
                       continue
+                  sh("logcat -c")
                   tap(node)
-                  time.sleep(2.5)
+                  time.sleep(0.35)
+                  shot(tag + "-9-" + lab + "-fast.png")
+                  time.sleep(2.2)
                   ns = dump()
                   note(tag, "A/B after " + lab + ":", " | ".join(texts(ns))[:300])
                   note(tag, "A/B times on screen:", [n["t"] for n in ns if re.match(r"^\d+:\d\d$", n["t"] or "")])
+                  note(tag, "A/B log:", sh("logcat -d -s YKQ | tail -12").replace("\n", " ~ "))
                   shot(tag + "-9-" + lab + ".png")
                   ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
               # E) the sleep button — bring the app back to the front first: after the cover step it can be behind the
