@@ -434,6 +434,17 @@ jobs:
               note(tag, "player texts:", " | ".join(texts(ns))[:300])
               if is_pro:
                   note("PRO viz bars t1:", sh("logcat -d -s YKQVIZ | tail -2").replace("\n", " ~ ")[:600])
+                  # the volume number must be a percentage of the phone's own max step, not the step itself
+                  note("PRO volume range:", sh("cmd media_session volume --stream 3 --get").strip().replace("\n", " "))
+                  for v in (3, 7, 12):
+                      sh("cmd media_session volume --stream 3 --set %d" % v)
+                      time.sleep(2)
+                      ns2 = dump()
+                      note("PRO volume set", v, "->", [n["t"] for n in ns2 if (n["t"] or "").strip().isdigit()][:8])
+                  sh("cmd media_session volume --stream 3 --set 15")
+                  time.sleep(2)
+                  ns2 = dump()
+                  note("PRO volume set 15 ->", [n["t"] for n in ns2 if (n["t"] or "").strip().isdigit()][:8])
               note(tag, "player media:", media())
               if is_pro:
                   note("PRO prefs while playing:", pro_prefs())
