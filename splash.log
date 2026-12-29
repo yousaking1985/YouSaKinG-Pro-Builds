@@ -1,0 +1,21 @@
+size Physical size: 1080x2340 density Physical density: 440
+Override density: 480
+install a Performing Streamed Install
+Success
+a1 start Starting: Intent { cmp=com.yousaking.pro.debug/com.yousaking.pro.MainActivity } Status: ok LaunchState: COLD Activity: com.yousaking.pro.debug/com.yousaking.pro.MainActivity TotalTime: 4938 WaitTime: 
+a1 mp4 bytes 855618
+a2 start Starting: Intent { cmp=com.yousaking.pro.debug/com.yousaking.pro.MainActivity } Status: ok LaunchState: COLD Activity: com.yousaking.pro.debug/com.yousaking.pro.MainActivity TotalTime: 5791 WaitTime: 
+a2 mp4 bytes 851764
+install b Performing Streamed Install
+Success
+b1 start Starting: Intent { cmp=com.yousaking.pro.debug/com.yousaking.pro.MainActivity } Status: ok LaunchState: COLD Activity: com.yousaking.pro.debug/com.yousaking.pro.MainActivity TotalTime: 4819 WaitTime: 
+b1 mp4 bytes 920166
+b2 start Starting: Intent { cmp=com.yousaking.pro.debug/com.yousaking.pro.MainActivity } Status: ok LaunchState: COLD Activity: com.yousaking.pro.debug/com.yousaking.pro.MainActivity TotalTime: 4714 WaitTime: 
+b2 mp4 bytes 1052685
+install c Performing Streamed Install
+Success
+c1 start Starting: Intent { cmp=com.yousaking.pro.debug/com.yousaking.pro.MainActivity } Status: ok LaunchState: COLD Activity: com.yousaking.pro.debug/com.yousaking.pro.MainActivity TotalTime: 3631 WaitTime: 
+c1 mp4 bytes 1346932
+c2 start Starting: Intent { cmp=com.yousaking.pro.debug/com.yousaking.pro.MainActivity } Status: ok LaunchState: COLD Activity: com.yousaking.pro.debug/com.yousaking.pro.MainActivity TotalTime: 3680 WaitTime: 
+c2 mp4 bytes 1327278
+DONE
