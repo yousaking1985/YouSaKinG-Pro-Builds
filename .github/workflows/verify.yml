@@ -282,9 +282,9 @@ jobs:
               tap(row)
               time.sleep(9)
               # the player tab, the way behave reaches the player card
-              touch(950, 2184)
-              # the marquee holds one second at shift=0 when the player appears, so a burst of stills right now
-              # catches the start of the name with its margin
+              # no sleep after the tap: the marquee holds one second at shift=0 the moment the player appears, and
+              # touch() waits 1.8s, which was long enough for the hold to end before the first still
+              sh("input swipe 950 2184 950 2184 140")
               for i in range(8):
                   with open("M-%02d.png" % i, "wb") as f:
                       subprocess.run(["bash", "-c", "adb exec-out screencap -p"], stdout=f)
