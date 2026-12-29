@@ -278,7 +278,10 @@ jobs:
           note("row:", row)
           if row:
               tap(row)
-              time.sleep(5)
+              time.sleep(9)
+              # the player tab, the way behave reaches the player card
+              touch(950, 2184)
+              time.sleep(4)
           ns = dump()
           note("player:", " | ".join(n["t"] for n in ns if n["t"])[:200])
           shot("P-00-player.png")
