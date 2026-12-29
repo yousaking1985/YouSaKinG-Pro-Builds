@@ -1,0 +1,71 @@
+install main: Performing Streamed Install
+Success
+install pro: Performing Streamed Install
+Success
+
+========== PRO ==========
+   launcher com.yousaking.pro.debug com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+   start com.yousaking.pro.debug attempt 1 mCurrentFocus=Window{47e5bc u0 com.yousaking.pro.debug/com.yousaking.pro.MainActivity}
+PRO launch texts: YouSaKinG | v3.141 | EN | اختار أغاني من المكتبة | 0:00 | 0:00 | 33 | B | A | ‎×1 | قائمة الانتظار (0) | المشغل | المكتبة | الصوت | أونلاين | المظهر
+PRO add-folder node: أضف مجلد
+   shot PRO-0a-picker.png 143401
+PRO picker texts: sdk_gphone64_x86_64 | Files on sdk_gphone64_x86_64 | sdk_gphone64_x86_64 | Can’t use this folder | To protect your privacy, choose another folder | CREATE NEW FOLDER | Alarms | Android | Audiobooks | DCIM | Documents | Download | Movies | Music | Notifications | Pictures | Podcasts | Recordings | Ri
+   shot PRO-0b-after-pick.png 222364
+PRO after pick: YouSaKinG | v3.141 | EN | أضف أغاني وكلمات | أضف مجلد | ⋮ | ابحث بالاسم أو الفنان أو الألبوم | تاريخ الملف | الكل | الألبومات | الفنانين | القوايم | المفضلة | الأكثر | الأخيرة | الكل (6) | Cmp06 Echo | Hana | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | Cmp0
+PRO library texts: YouSaKinG | v3.141 | EN | أضف أغاني وكلمات | أضف مجلد | ⋮ | ابحث بالاسم أو الفنان أو الألبوم | تاريخ الملف | الكل | الألبومات | الفنانين | القوايم | المفضلة | الأكثر | الأخيرة | الكل (6) | Cmp06 Echo | Hana | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | Cmp04 Delta | Nour | Cmp03 Soulaf Al Warhani - A3rfak ya ghali - very long title for the strip | Cmp03 |
+   shot PRO-0-library.png 222364
+PRO song node: {'t': 'Cmp06 Echo', 'd': '', 'x1': 699, 'y1': 1166, 'x2': 973, 'y2': 1243}
+   shot PRO-1-player.png 249630
+PRO player texts: YouSaKinG | v3.141 | EN | Cmp06 Echo | Hana | 0:17 | 0:40 | 33 | B | A | ‎×1 | قائمة الانتظار (6) | ⋮⋮ | Cmp06 Echo | Hana | × | ⋮⋮ | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | × | ⋮⋮ | Cmp04 Delta | Nour | × | المشغل | المكتبة | الصوت | أونلاين | المظهر
+PRO player media: metadata: null || state=PlaybackState {state=PLAYING(3), position=14928, buffered position=40045, speed=1.0, updated=176079, actions=7340031, custom actions=[], active item id=0, error=null} || metadata: size=6, description=Cmp06 Echo, Hana, CmpAlbum || metadata: null || metadata: null || metadata: null || metadata: null || state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=1.0, updated=30975, actions=8192, custom actions=[], active item id=-1, error=null} || metadata: nu
+PRO prefs while playing: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <string name="last_id">content://com.android.externalstorage.documents/tree/primary%3AMusic/document/primary%3AMusic%2FCmp06%20-%20Echo.mp3</string>     <string name="queue">content://com.android.externalstorage.documents/tree/primar
+PRO media after 9s: metadata: null || state=PlaybackState {state=PLAYING(3), position=26035, buffered position=40045, speed=1.0, updated=187202, actions=7340031, custom actions=[], active item id=0, error=null} || metadata: size=6, description=Cmp06 Echo, Hana, CmpAlbum || metadata: null || metadata: null || metadata: null || metadata: null || state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=1.0, updated=30975, actions=8192, custom actions=[], active item id=-1, error=null} || metadata: nu
+PRO prefs after 9s: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <string name="last_id">content://com.android.externalstorage.documents/tree/primary%3AMusic/document/primary%3AMusic%2FCmp06%20-%20Echo.mp3</string>     <string name="queue">content://com.android.externalstorage.documents/tree/primar
+PRO paused media: metadata: null || state=PlaybackState {state=PAUSED(2), position=28698, buffered position=40045, speed=0.0, updated=189865, actions=7340031, custom actions=[], active item id=0, error=null} || metadata: size=6, description=Cmp06 Echo, Hana, CmpAlbum || metadata: null || metadata: null || metadata: null || metadata: null || state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=1.0, updated=30975, actions=8192, custom actions=[], active item id=-1, error=null} || metadata: nul
+   shot PRO-2-paused.png 211046
+PRO prefs after pause: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <string name="last_id">content://com.android.externalstorage.documents/tree/primary%3AMusic/document/primary%3AMusic%2FCmp06%20-%20Echo.mp3</string>     <string name="queue">content://com.android.externalstorage.documents/tree/primar
+   launcher com.yousaking.pro.debug com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+   start com.yousaking.pro.debug attempt 1 mCurrentFocus=Window{b3306a7 u0 com.yousaking.pro.debug/com.yousaking.pro.MainActivity}
+   shot PRO-3-relaunch.png 208359
+PRO A relaunch texts: YouSaKinG | v3.141 | EN | Cmp06 Echo | Hana | 0:28 | 0:40 | 33 | B | A | ‎×1 | قائمة الانتظار (6) | ⋮⋮ | Cmp06 Echo | Hana | × | ⋮⋮ | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | × | ⋮⋮ | Cmp04 Delta | Nour | × | المشغل | المكتبة | الصوت | أونلاين | المظهر
+PRO A relaunch media: metadata: null || metadata: null || metadata: null || metadata: null || metadata: null || state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=1.0, updated=30975, actions=8192, custom actions=[], active item id=-1, error=null} || metadata: null || state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=1.0, updated=33162, actions=11828, custom actions=[], active item id=-1, error=Please sign in to YouTube Music.} || metadata: null || state=PlaybackState 
+PRO prefs after relaunch: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <string name="last_id">content://com.android.externalstorage.documents/tree/primary%3AMusic/document/primary%3AMusic%2FCmp06%20-%20Echo.mp3</string>     <string name="queue">content://com.android.externalstorage.documents/tree/primar
+PRO queue header: قائمة الانتظار (6)
+   shot PRO-4-queue.png 180956
+PRO queue rows: 4 ['Cmp03 Soulaf Al Warhani - A3rfak ya ghali - very long title for the strip', 'Cmp03', 'Cmp02 Apple', 'Cmp01 زهرة في الربيع']
+PRO D holding row: Cmp03 1613
+   shot PRO-5-longpress.png 180956
+PRO D after long-press: YouSaKinG | v3.141 | EN | Cmp06 Echo | Hana | 0:28 | 0:40 | قائمة الانتظار (6) | ⋮⋮ | Cmp06 Echo | Hana | × | ⋮⋮ | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | × | ⋮⋮ | Cmp04 Delta | Nour | × | ⋮⋮ | Cmp03 Soulaf Al Warhani - A3rfak ya ghali - very long title for the strip | Cmp03 | × | ⋮⋮ | Cmp02 Apple | Zed | × | ⋮⋮ | Cmp01 زهرة في الربيع | منى | × | المش
+   shot PRO-5b-longpress-long.png 191065
+PRO D long title row: Cmp03 Soulaf Al Warhani - A3rfak ya ghali - very long title 
+PRO B title node: {'t': 'Cmp06 Echo', 'd': '', 'x1': 454, 'y1': 391, 'x2': 750, 'y2': 495}
+   shot PRO-6-title-tap.png 180956
+PRO B after title tap: YouSaKinG | v3.141 | EN | Cmp06 Echo | Hana | 0:28 | 0:40 | قائمة الانتظار (6) | ⋮⋮ | Cmp06 Echo | Hana | × | ⋮⋮ | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | × | ⋮⋮ | Cmp04 Delta | Nour | × | ⋮⋮ | Cmp03 Soulaf Al Warhani - A3rfak ya ghali - very long title
+   shot PRO-7-cover-tap.png 1344325
+PRO C after cover tap: Tue, Dec 29 | Gmail | Photos | YouTube | Phone | Messages | Chrome | YouSaKinG Pro
+   launcher com.yousaking.pro.debug com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+   start com.yousaking.pro.debug attempt 1 mCurrentFocus=Window{67a0f7e u0 com.yousaking.pro.debug/com.yousaking.pro.MainActivity}
+PRO A/B nodes: [('B', 137, 1093, 161, 1166), ('A', 293, 1093, 317, 1166)]
+PRO A/B after A: YouSaKinG | v3.141 | EN | Cmp06 Echo | Hana | 0:12 | 0:40 | 33 | B | A | 0:07 | ‎×1 | قائمة الانتظار (6) | ⋮⋮ | Cmp06 Echo | Hana | × | ⋮⋮ | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | × | ⋮⋮ | Cmp04 Delta | Nour | × | المشغل | المكتبة | الصوت | أونلاين | ا
+PRO A/B times on screen: ['0:12', '0:40', '0:07']
+   shot PRO-9-A.png 258013
+PRO A/B after B: YouSaKinG | v3.141 | EN | Cmp06 Echo | Hana | 0:12 | 0:40 | 33 | B | 0:15 | A | 0:07 | ‎×1 | قائمة الانتظار (6) | ⋮⋮ | Cmp06 Echo | Hana | × | ⋮⋮ | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | × | ⋮⋮ | Cmp04 Delta | Nour | × | المشغل | المكتبة | الصوت | أونل
+PRO A/B times on screen: ['0:12', '0:40', '0:15', '0:07']
+   shot PRO-9-B.png 262960
+   launcher com.yousaking.pro.debug com.yousaking.pro.debug/com.yousaking.pro.MainActivity
+   start com.yousaking.pro.debug attempt 1 mCurrentFocus=Window{fe165de u0 com.yousaking.pro.debug/com.yousaking.pro.MainActivity}
+PRO E sleep node: {'t': '', 'd': 'مؤقّت النوم', 'x1': 636, 'y1': 187, 'x2': 777, 'y2': 331}
+   shot PRO-8-sleep.png 137543
+PRO E sleep dialog: مؤقّت النوم | مطفي. اكتب عدد الدقايق واضغط ابدأ | ١٥ دقيقة | ٣٠ دقيقة | ٤٥ دقيقة | ٦٠ دقيقة | ٩٠ دقيقة | ابدأ
+
+========== MAIN ==========
+   launcher com.YouSaKinG.app com.YouSaKinG.app/.MainActivity
+   start com.YouSaKinG.app attempt 1 mCurrentFocus=Window{2c88e60 u0 com.google.android.permissioncontroller/com.android.permissioncontro
+   start com.YouSaKinG.app attempt 2 mCurrentFocus=Window{6a841a0 u0 com.YouSaKinG.app/com.YouSaKinG.app.MainActivity}
+MAIN launch texts: 
+   shot MAIN-0-picker.png 149276
+MAIN library texts: 
+   shot MAIN-0-library.png 148910
+MAIN song node: None
+
+DONE
