@@ -611,7 +611,7 @@ jobs:
                   shot(tag + "-11-marquee%d.png" % i)
                   time.sleep(1.4)
               if is_pro:
-                  note("PRO marquee measure (after):", sh("logcat -d -s YKMARQ | tail -4").replace("\n", " ~ ")[:400])
+                  note("PRO marquee measure (after):", sh("logcat -d -s YKMARQ | tail -8").replace("\n", " ~ ")[:900])
               # the speed button at its decimal values: main's 11px number has to stay inside the button
               sp = next((n for n in ns if "\u00d7" in (n["t"] or "")), None)
               note(tag, "speed node:", sp["t"] if sp else None)
