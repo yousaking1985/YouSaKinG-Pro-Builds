@@ -469,28 +469,6 @@ jobs:
                           note(tag, "D long title row:", lng[0]["t"][:60])
                           sh("input motionevent UP %d %d" % (cx, cy))
                           time.sleep(0.8)
-              # A/B: set A, then B, and photograph the time that الأساسي prints under each letter
-              bring(pkg)
-              time.sleep(2)
-              # bring() restarts the activity on whichever tab it last showed, so land on the player first
-              touch(950 if is_pro else 920, 2184 if is_pro else 2110)
-              time.sleep(3)
-              sh("input keyevent KEYCODE_MEDIA_PLAY")
-              time.sleep(3)
-              ns = dump()
-              ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
-              note(tag, "A/B nodes:", [(n["t"], n["y1"]) for n in ab])
-              for lab in ("A", "B"):
-                  node = next((n for n in ab if n["t"] == lab), None)
-                  if not node:
-                      note(tag, "A/B missing node", lab)
-                      continue
-                  tap(node)
-                  time.sleep(2.0)
-                  shot(tag + "-9-" + lab + ".png")
-                  note(tag, "A/B after " + lab + ":", " | ".join(texts(dump()))[:300])
-                  ns = dump()
-                  ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
               # B) the title in the player card, C) the cover
               bring(pkg)
               ns = dump()
@@ -514,6 +492,29 @@ jobs:
                   ns = dump()
                   shot(tag + "-7-cover-tap.png")
                   note(tag, "C after cover tap:", " | ".join(texts(ns))[:300])
+              # A/B: set A, then B, and photograph the time that الأساسي prints under each letter. This runs after
+              # the title/cover taps, where the player is provably in front: inside the queue sheet the A and B
+              # buttons are behind the popup and never appear in the dump.
+              bring(pkg)
+              time.sleep(2)
+              touch(950 if is_pro else 920, 2184 if is_pro else 2110)
+              time.sleep(3)
+              sh("input keyevent KEYCODE_MEDIA_PLAY")
+              time.sleep(3)
+              ns = dump()
+              ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
+              note(tag, "A/B nodes:", [(n["t"], n["y1"]) for n in ab])
+              for lab in ("A", "B"):
+                  node = next((n for n in ab if n["t"] == lab), None)
+                  if not node:
+                      note(tag, "A/B missing node", lab)
+                      continue
+                  tap(node)
+                  time.sleep(2.0)
+                  shot(tag + "-9-" + lab + ".png")
+                  note(tag, "A/B after " + lab + ":", " | ".join(texts(dump()))[:300])
+                  ns = dump()
+                  ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
               # E) the sleep button — bring the app back to the front first: after the cover step it can be behind the
               # launcher, and then the tap lands on the home screen instead.
               start(pkg)
