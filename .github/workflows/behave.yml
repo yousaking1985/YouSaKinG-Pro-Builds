@@ -501,8 +501,12 @@ jobs:
               time.sleep(12)
               touch(950 if is_pro else 920, 2184 if is_pro else 2110)
               time.sleep(3)
+              # start the song from its beginning: a track change clears A and B (main does the same), so a press
+              # made near the end of a song would be wiped a second later and prove nothing
+              touch(120, 625)
+              time.sleep(1.5)
               sh("input keyevent KEYCODE_MEDIA_PLAY")
-              time.sleep(3)
+              time.sleep(2)
               ns = dump()
               ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
               note(tag, "A/B nodes:", [(n["t"], n["x1"], n["y1"], n["x2"], n["y2"]) for n in ab])
@@ -511,15 +515,11 @@ jobs:
                   if not node:
                       note(tag, "A/B missing node", lab)
                       continue
-                  sh("logcat -c")
                   tap(node)
-                  time.sleep(0.35)
-                  shot(tag + "-9-" + lab + "-fast.png")
                   time.sleep(2.2)
                   ns = dump()
                   note(tag, "A/B after " + lab + ":", " | ".join(texts(ns))[:300])
                   note(tag, "A/B times on screen:", [n["t"] for n in ns if re.match(r"^\d+:\d\d$", n["t"] or "")])
-                  note(tag, "A/B log:", sh("logcat -d -s YKQ | tail -12").replace("\n", " ~ "))
                   shot(tag + "-9-" + lab + ".png")
                   ab = [n for n in ns if n["t"] in ("A", "B") and 700 < n["y1"] < 1600]
               # E) the sleep button — bring the app back to the front first: after the cover step it can be behind the
