@@ -615,6 +615,33 @@ jobs:
                   time.sleep(1.4)
               if is_pro:
                   note("PRO marquee measure (after):", sh("logcat -d -s YKMARQ | tail -8").replace("\n", " ~ ")[:900])
+              if is_pro:
+                  # Joe's queue design: clean by default, the edit switch in the header's left corner, and main's
+                  # own confirmation dialog. Three shots at Joe's own size.
+                  pill = None
+                  for n in ns:
+                      if n["t"] and ("قائمة الانتظار" in n["t"] or "Queue (" in n["t"]):
+                          pill = n
+                  if pill:
+                      touch((pill["x1"] + pill["x2"]) // 2, (pill["y1"] + pill["y2"]) // 2)
+                      time.sleep(2)
+                      ns = dump()
+                      shot("PRO-20-queue-clean.png")
+                      note("PRO queue clean:", " | ".join(texts(ns))[:300])
+                      ed = next((n for n in ns if "تعديل قائمة الانتظار" in (n["d"] or "")), None)
+                      note("PRO queue edit node:", ed)
+                      if ed:
+                          tap(ed)
+                          time.sleep(2)
+                          ns = dump()
+                          shot("PRO-21-queue-edit.png")
+                          x = next((n for n in ns if "إزالة من قائمة الانتظار" in (n["d"] or "")), None)
+                          note("PRO queue x node:", x)
+                          if x:
+                              tap(x)
+                              time.sleep(2)
+                              shot("PRO-22-queue-confirm.png")
+                              note("PRO queue confirm:", " | ".join(texts(dump()))[:300])
               # the speed button at its decimal values: main's 11px number has to stay inside the button
               sp = next((n for n in ns if "\u00d7" in (n["t"] or "")), None)
               note(tag, "speed node:", sp["t"] if sp else None)
