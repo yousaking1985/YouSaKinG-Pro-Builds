@@ -293,18 +293,17 @@ jobs:
               # under a second), so the cold start is recorded and the frames are pulled out afterwards.
               sh("am force-stop " + PRO)
               time.sleep(2)
-              rec = subprocess.Popen(["adb", "shell", "screenrecord", "--size", "1080x2340",
-                                      "--bit-rate", "8000000", "--time-limit", "7", "/sdcard/splash.mp4"])
-              time.sleep(1.5)
+              # The splash is the window background and the app draws over it in well under a second, which no
+              # screencap and no screenrecord on this emulator caught. The debug build can be started with
+              # yksplash=true, which leaves the window on that background with no content, so the shot below is the
+              # splash exactly as the window paints it at Joe's own size.
+              sh("am start -n " + PRO + "/com.yousaking.pro.MainActivity --ez yksplash true")
+              time.sleep(3)
+              shot("PRO-00-splash.png")
+              sh("am force-stop " + PRO)
+              time.sleep(2)
               sh("am start -n " + PRO + "/com.yousaking.pro.MainActivity")
-              try:
-                  rec.wait(timeout=40)
-              except Exception:
-                  pass
-              time.sleep(2)
-              adb("pull", "/sdcard/splash.mp4", "PRO-00-splash.mp4")
-              note("PRO splash video:", os.path.getsize("PRO-00-splash.mp4") if os.path.exists("PRO-00-splash.mp4") else "missing")
-              time.sleep(2)
+              time.sleep(6)
               sh("mkdir -p /sdcard/Music")
               for f in sorted(os.listdir("audio")):
                   adb("push", "audio/" + f, "/sdcard/Music/" + f)
