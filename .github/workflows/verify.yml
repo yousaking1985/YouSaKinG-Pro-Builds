@@ -282,10 +282,10 @@ jobs:
               tap(row)
               time.sleep(9)
               # the player tab, the way behave reaches the player card
-              # no sleep after the tap: the marquee holds one second at shift=0 the moment the player appears, and
-              # touch() waits 1.8s, which was long enough for the hold to end before the first still
+              # no sleep after the tap, and twenty stills instead of eight: the player takes about 1.5s to appear and
+              # the marquee then holds one second at shift=0, so the burst has to run through both to catch that hold
               sh("input swipe 950 2184 950 2184 140")
-              for i in range(8):
+              for i in range(20):
                   with open("M-%02d.png" % i, "wb") as f:
                       subprocess.run(["bash", "-c", "adb exec-out screencap -p"], stdout=f)
                   note("marquee burst", i, os.path.getsize("M-%02d.png" % i))
