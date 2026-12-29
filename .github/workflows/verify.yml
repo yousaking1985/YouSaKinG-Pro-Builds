@@ -19,7 +19,9 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
         run: |
           git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
+          echo "SOURCE COMMIT: $(git -C src log --oneline -1)"
           grep -n 'versionName\|versionCode' src/app/build.gradle.kts | head -3
+          grep -n 'val travel\|Spacer(Modifier.width' src/app/src/main/java/com/yousaking/pro/ui/screens/PlayerScreen.kt
 
       - uses: actions/setup-java@v4
         with:
@@ -294,7 +296,7 @@ jobs:
           shot("P-01-marquee-start.png")
           time.sleep(2.6)
           shot("P-02-marquee-mid.png")
-          note("marquee log:", sh("logcat -d -s YKMARQ | tail -3").replace("\n", " ~ ")[:400])
+          note("marquee log:", sh("logcat -d -s YKMARQ").replace("\n", " ~ ")[:1500])
 
           q = None
           for n in ns:
