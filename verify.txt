@@ -1,0 +1,55 @@
+install Performing Streamed Install
+Success
+cold shot 0 at 1.85s 1364438
+cold shot 1 at 2.25s 22466
+cold shot 2 at 2.63s 22466
+cold shot 3 at 3.12s 22466
+cold shot 4 at 3.83s 22466
+cold shot 5 at 4.63s 22466
+cold shot 6 at 5.72s 21756
+cold shot 7 at 6.26s 21756
+cold shot 8 at 6.70s 21756
+cold shot 9 at 7.36s 253693
+cold shot 10 at 7.82s 178206
+cold shot 11 at 8.28s 178206
+am start finished at 8.28s
+library: YouSaKinG | v3.154 | EN | أضف أغاني وكلمات | أضف مجلد | ⋮ | ابحث بالاسم أو الفنان أو الألبوم | تاريخ الملف | الكل | الألبومات | الفنانين | القوايم | المفضلة | الأكثر | الأخيرة | الكل (0) | ضيف مجلد ال
+add folder node: {'t': 'أضف مجلد', 'd': '', 'x1': 297, 'y1': 424, 'x2': 500, 'y2': 508}
+after folder: YouSaKinG | v3.154 | EN | أضف أغاني وكلمات | أضف مجلد | ⋮ | ابحث بالاسم أو الفنان أو الألبوم | تاريخ الملف | الكل | الألبومات | الفنانين | القوايم | المفضلة | الأكثر | الأخيرة | الكل (3) | Cmp06 Echo | Hana | Cmp05 Hadi weld elhaj - Double Vie (Live)
+row: {'t': 'Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip', 'd': '', 'x1': 330, 'y1': 1368, 'x2': 973, 'y2': 1445}
+marquee burst 0 211548
+marquee burst 1 205439
+marquee burst 2 205439
+marquee burst 3 256304
+marquee burst 4 238909
+marquee burst 5 256761
+marquee burst 6 236696
+marquee burst 7 257185
+marquee burst 8 245755
+marquee burst 9 256229
+marquee burst 10 239432
+marquee burst 11 257054
+marquee burst 12 238830
+marquee burst 13 256911
+marquee burst 14 251584
+marquee burst 15 255829
+marquee burst 16 254567
+marquee burst 17 256130
+marquee burst 18 257812
+marquee burst 19 237739
+player: YouSaKinG | v3.154 | EN | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip | Cmp05 | 0:30 | 0:30 | 33 | B | A | ‎×1 | قائمة الانتظار (3) | Cmp06 Echo | Hana | Cmp05 Hadi we
+   shot P-00-player.png 253907
+   shot P-01-marquee-start.png 244997
+   shot P-02-marquee-mid.png 254475
+marquee log: --------- beginning of main ~ 12-29 19:33:59.919  5300  5300 I YKMARQ  : box=78..750 row=162..741 shift=0 rtl=true pad=9 ~ 12-29 19:35:15.761  5300  5300 I YKMARQ  : box=78..750 row=87..1869 shift=0 rtl=false pad=9 ~ 12-29 19:35:15.782  5300  5300 I YKMARQ  : text=1782 box=672 travel=1800 playing=true ~ 12-29 19:35:15.857  5300  5300 I YKMARQ  : box=78..750 row=87..1869 shift=0 rtl=false pad=9 ~ 12-29 19:35:15.866  5300  5300 I YKMARQ  : text=1782 box=672 travel=1128 playing=true ~ 12-29 19:35:15.900  5300  5300 I YKMARQ  : box=78..750 row=87..1869 shift=0 rtl=false pad=9 ~ 12-29 19:35:16.871  5300  5300 I YKMARQ  : box=78..750 row=87..1869 shift=0 rtl=false pad=9 ~ 12-29 19:35:16.894  5300  5300 I YKMARQ  : travel start ms=9400 at 155951 ~ 12-29 19:35:16.975  5300  5300 I YKMARQ  : box=78..750 row=81..1863 shift=-6 rtl=false pad=9 ~ 12-29 19:35:17.060  5300  5300 I YKMARQ  : box=78..750 row=73..1855 shift=-13 rtl=false pad=9 ~ 12-29 19:35:17.130  5300  5300 I YKMARQ  : box=78..750 row=61..1843 shift=-25 rtl=false pad=9 ~ 12-29 19:35:17.196  5300  5300 I YKMARQ  : box=78..750 row=53..1835 shift=-33 rtl=false pad=9 ~ 12-29 19:35:17.353  5300  5300 I YKMARQ  : box=78..750 row=39..1821 shift=-48 rtl=false pad=9 ~ 12-29 19:35:17.413  5300  5300 I YKMARQ  : box=78..750 row=27..1809 shift=-59 rtl=false pad=9 ~ 12-29 19:35:17.475  5300  5300 I YKMARQ  : box=78..750 row=19..1801 shift=-67 rtl=false pad=9 ~ 12-29 19:35:17.556  5300  5300 I YKMARQ  : box=78..750 row=9..1791 shift=-78 r
+queue title: {'t': 'قائمة الانتظار (3)', 'd': '', 'x1': 582, 'y1': 1336, 'x2': 1002, 'y2': 1415}
+pencil: {'t': '', 'd': 'تعديل قائمة الانتظار', 'x1': 31, 'y1': 1306, 'x2': 175, 'y2': 1450}
+fresh queue title: {'t': 'قائمة الانتظار (3)', 'd': '', 'x1': 582, 'y1': 1336, 'x2': 1002, 'y2': 1415} pencil: {'t': '', 'd': 'تعديل قائمة الانتظار', 'x1': 31, 'y1': 1306, 'x2': 175, 'y2': 1450}
+   shot P-03a-before-title.png 253960
+   shot P-03-title-tap.png 254454
+after title tap: YouSaKinG | v3.154 | EN | Cmp01 زهرة في الربيع | منى | 0:22 | 0:30 | 33 | B | A | ‎×1 | قائمة الانتظار (3) | Cmp06 Echo | Hana | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the 
+   shot P-04-pencil-tap.png 213450
+after pencil: YouSaKinG | v3.154 | EN | Cmp01 زهرة في الربيع | منى | 0:30 | 0:30 | 33 | B | A | ‎×1 | قائمة الانتظار (3) | ⋮⋮ | Cmp06 Echo | Hana | × | ⋮⋮ | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long
+   shot P-05-grip-tap.png 152524
+after grip: YouSaKinG | v3.154 | EN | Cmp01 زهرة في الربيع | منى | 0:30 | 0:30 | قائمة الانتظار (3) | ⋮⋮ | Cmp06 Echo | Hana | × | ⋮⋮ | Cmp05 Hadi weld elhaj - Double Vie (Live) - a really long name for the strip
+DONE

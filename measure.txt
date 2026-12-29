@@ -1,0 +1,21 @@
+S-00.png corner=(155, 156, 162) top=(157, 157, 165) centre=(15, 14, 25) gold= 24387 mean= 87.1
+S-01.png corner=(14, 15, 18) top=(14, 15, 18) centre=(14, 15, 18) gold=     0 mean= 16.3
+S-02.png corner=(14, 15, 18) top=(14, 15, 18) centre=(14, 15, 18) gold=     0 mean= 16.3
+S-03.png corner=(14, 15, 18) top=(14, 15, 18) centre=(14, 15, 18) gold=     0 mean= 16.3
+S-04.png corner=(14, 15, 18) top=(14, 15, 18) centre=(14, 15, 18) gold=     0 mean= 16.3
+S-05.png corner=(14, 15, 18) top=(14, 15, 18) centre=(14, 15, 18) gold=     0 mean= 16.3
+S-06.png corner=(0, 0, 0) top=(0, 0, 0) centre=(0, 0, 0) gold=     0 mean=  0.7
+S-07.png corner=(0, 0, 0) top=(0, 0, 0) centre=(0, 0, 0) gold=     0 mean=  0.7
+S-08.png corner=(0, 0, 0) top=(0, 0, 0) centre=(0, 0, 0) gold=     0 mean=  0.7
+S-09.png corner=(2, 2, 2) top=(5, 6, 6) centre=(219, 186, 120) gold= 54501 mean= 20.2
+S-10.png corner=(0, 0, 0) top=(0, 0, 0) centre=(41, 43, 47) gold= 29459 mean= 47.9
+S-11.png corner=(0, 0, 0) top=(0, 0, 0) centre=(41, 43, 47) gold= 29459 mean= 47.9
+diff P-01-marquee-start.png -> P-02-marquee-mid.png: pixels over 12 = 19345 (0.77%), over 40 = 4449
+   changed area y 602..1212 x 110..368
+diff P-02-marquee-mid.png -> P-03-title-tap.png: pixels over 12 = 8632 (0.34%), over 40 = 8381
+   changed area y 602..1212 x 110..688
+diff P-03-title-tap.png -> P-04-pencil-tap.png: pixels over 12 = 94860 (3.75%), over 40 = 67114
+   changed area y 57..2023 x 80..995
+diff P-04-pencil-tap.png -> P-05-grip-tap.png: pixels over 12 = 647834 (25.63%), over 40 = 174989
+   changed area y 61..2051 x 30..1049
+DONE
