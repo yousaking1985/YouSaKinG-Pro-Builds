@@ -1,0 +1,218 @@
+name: Splash probe
+# What does a cold start actually show in the first second? Three variants of the same build on the emulator,
+# the launch recorded at 10 fps, and one line per frame with the background colour at the corner and the centre
+# and the number of gold pixels — so "the gold frame is gone" is a number, not an opinion.
+#   a = as it ships now (system splash icon = splash_icon.png)
+#   b = no system icon (@android:color/transparent), background #1A1B1F
+#   c = no system icon, transparent system background
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  splash:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the source from the private repo
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
+          ls src/app/src/main/res/values-v31/
+          cat src/app/src/main/res/values-v31/themes.xml
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build a, b and c
+        working-directory: src
+        run: |
+          set -e
+          TH=app/src/main/res/values-v31/themes.xml
+          cp "$TH" /tmp/themes.orig
+          echo "=== a: as it ships"
+          gradle assembleDebug --no-daemon -q
+          cp app/build/outputs/apk/debug/*.apk ../a.apk
+          echo "=== b: no system icon, background #1A1B1F"
+          python3 -c "p='$TH'; s=open(p).read(); s=s.replace('@drawable/splash_icon','@android:color/transparent'); open(p,'w').write(s)"
+          grep -n 'windowSplash' "$TH"
+          gradle assembleDebug --no-daemon -q
+          cp app/build/outputs/apk/debug/*.apk ../b.apk
+          echo "=== c: no system icon, transparent system background"
+          python3 -c "p='$TH'; s=open(p).read(); s=s.replace('<item name=\"android:windowSplashScreenBackground\">#1A1B1F</item>','<item name=\"android:windowSplashScreenBackground\">@android:color/transparent</item>'); open(p,'w').write(s)"
+          grep -n 'windowSplash' "$TH"
+          gradle assembleDebug --no-daemon -q
+          cp app/build/outputs/apk/debug/*.apk ../c.apk
+          ls -l ../a.apk ../b.apk ../c.apk
+
+      - name: Free emulator disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Write the probe script
+        run: |
+          cat > splash.py <<'PYEOF'
+          import subprocess, time, os
+
+          PKG = "com.yousaking.pro.debug"
+          ACT = PKG + "/com.yousaking.pro.MainActivity"
+          LOG = open("splash.txt", "w", encoding="utf-8")
+
+
+          def note(*a):
+              s = " ".join(str(x) for x in a)
+              print(s, flush=True)
+              LOG.write(s + "\n")
+              LOG.flush()
+
+
+          def run(*a):
+              return subprocess.run(list(a), capture_output=True, text=True)
+
+
+          def adb(*a):
+              return run("adb", *a).stdout
+
+
+          def sh(c):
+              return adb("shell", c)
+
+
+          for i in range(120):
+              if sh("getprop sys.boot_completed").strip() == "1":
+                  break
+              time.sleep(5)
+          sh("settings put global window_animation_scale 0")
+          sh("settings put global transition_animation_scale 0")
+          sh("settings put global animator_duration_scale 1")
+          sh("settings put system screen_off_timeout 1800000")
+          sh("svc power stayon true")
+          sh("input keyevent KEYCODE_WAKEUP")
+          sh("wm dismiss-keyguard")
+          time.sleep(2)
+          sh("wm size 1080x2340")
+          sh("wm density 480")
+          time.sleep(8)
+          sh("input keyevent KEYCODE_HOME")
+          time.sleep(5)
+          note("size", sh("wm size").strip(), "density", sh("wm density").strip())
+
+          for name in ("a", "b", "c"):
+              note("install", name, adb("install", "-r", name + ".apk").strip()[-80:])
+              sh("pm grant %s android.permission.POST_NOTIFICATIONS" % PKG)
+              for trial in (1, 2):
+                  tag = "%s%d" % (name, trial)
+                  sh("am force-stop " + PKG)
+                  time.sleep(2)
+                  sh("input keyevent KEYCODE_HOME")
+                  time.sleep(1.5)
+                  rec = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "9",
+                                          "--bit-rate", "8000000", "/sdcard/%s.mp4" % tag])
+                  time.sleep(2.0)
+                  note(tag, "start", sh("am start -W -n " + ACT).strip().replace("\n", " ")[:200])
+                  time.sleep(7.5)
+                  try:
+                      rec.wait(timeout=25)
+                  except Exception:
+                      rec.kill()
+                  adb("pull", "/sdcard/%s.mp4" % tag, "%s.mp4" % tag)
+                  note(tag, "mp4 bytes", os.path.getsize("%s.mp4" % tag) if os.path.exists("%s.mp4" % tag) else -1)
+
+          note("DONE")
+          LOG.close()
+          PYEOF
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disk-size: 2048M
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          disable-animations: true
+          script: python3 splash.py 2>&1 | tee splash.log
+
+      - name: Measure the frames
+        if: always()
+        run: |
+          pip install --quiet pillow numpy
+          cat > measure.py <<'PYEOF'
+          import glob, os, subprocess
+          import numpy as np
+          from PIL import Image
+
+          OUT = open("measure.txt", "w", encoding="utf-8")
+
+
+          def note(*a):
+              s = " ".join(str(x) for x in a)
+              print(s, flush=True)
+              OUT.write(s + "\n")
+              OUT.flush()
+
+
+          for tag in ("a1", "a2", "b1", "b2", "c1", "c2"):
+              if not os.path.exists(tag + ".mp4"):
+                  note(tag, "no recording")
+                  continue
+              d = "frames/" + tag
+              os.makedirs(d, exist_ok=True)
+              subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tag + ".mp4",
+                              "-vf", "fps=10", d + "/f%03d.png"])
+              files = sorted(glob.glob(d + "/*.png"))
+              note("=== " + tag, "frames", len(files))
+              rows = []
+              for i, f in enumerate(files):
+                  a = np.asarray(Image.open(f).convert("RGB")).astype(int)
+                  h, w, _ = a.shape
+                  corner = tuple(int(v) for v in a[8, 8])
+                  center = tuple(int(v) for v in a[h // 2, w // 2])
+                  top = tuple(int(v) for v in a[12, w // 2])
+                  gold = int(((a[:, :, 0] > 110) & (a[:, :, 1] > 80) & (a[:, :, 2] < 170)
+                              & (a[:, :, 0] > a[:, :, 2] + 20)).sum())
+                  mean = float(a.mean())
+                  rows.append((i, corner, center, top, gold, mean))
+              dark = [r for r in rows if r[5] < 70]
+              note(tag, "dark frames", len(dark), "of", len(rows), "launcher mean", round(rows[0][5], 1) if rows else -1)
+              if dark:
+                  start = dark[0][0]
+                  note("first dark frame index", start)
+                  for r in rows[start:start + 26]:
+                      note("  t=%4.1fs corner=%s top=%s centre=%s gold=%6d mean=%5.1f" % (
+                          (r[0] - start) / 10.0, r[1], r[3], r[2], r[4], r[5]))
+                  for label, off in (("t000", 0), ("t030", 3), ("t060", 6), ("t100", 10), ("t150", 15)):
+                      idx = start + off
+                      if idx < len(files):
+                          Image.open(files[idx]).save("SHOT-%s-%s.png" % (tag, label))
+          note("DONE")
+          OUT.close()
+          PYEOF
+          python3 measure.py
+
+      - name: Publish the frames and the numbers
+        if: always()
+        run: |
+          mkdir -p /tmp/sp && cp SHOT-*.png splash.txt splash.log measure.txt *.mp4 /tmp/sp/ 2>/dev/null || true
+          cp -r frames /tmp/sp/ 2>/dev/null || true
+          cd /tmp/sp && git init -q && git checkout -q -b splash && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -q -m "splash probe ${{ github.sha }}" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" splash || true
