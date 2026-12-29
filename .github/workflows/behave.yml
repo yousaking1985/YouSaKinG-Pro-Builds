@@ -345,6 +345,14 @@ jobs:
               note("==========", tag, "==========")
               ns = start(pkg)
               note(tag, "launch texts:", " | ".join(texts(ns))[:300])
+              if is_pro:
+                  # the player on a cold open with nothing playing: no bars at all, and the card still 918
+                  touch(950, 2184)
+                  time.sleep(3)
+                  shot(tag + "-0c-empty-player.png")
+                  note(tag, "empty player texts:", " | ".join(texts(dump()))[:200])
+                  touch(400, 2184)
+                  time.sleep(3)
               if not is_pro:
                   # الأساسي's welcome sheet lives inside the WebView, so it never appears in the a11y tree: tap «يلا نبدأ».
                   touch(540, 1740)
