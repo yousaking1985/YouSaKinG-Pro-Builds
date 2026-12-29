@@ -453,6 +453,20 @@ jobs:
                       sh("input keyevent 24")
                       time.sleep(1)
                   vol_state("after 2 up")
+                  # Joe's bug: the level is moved from OUTSIDE the app (home, then the phone's own keys) and the
+                  # app is reopened. The number must be the phone's new level, not the level the app last wrote.
+                  sh("input keyevent 3")
+                  time.sleep(2)
+                  for _ in range(4):
+                      sh("input keyevent 25")
+                      time.sleep(1)
+                  vol_state("outside 4 down")
+                  sh("am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity")
+                  time.sleep(5)
+                  touch(950, 2184)
+                  time.sleep(4)
+                  vol_state("back in the app")
+                  shot("PRO-1b-volume-back-in-app.png")
               note(tag, "player media:", media())
               if is_pro:
                   note("PRO prefs while playing:", pro_prefs())
