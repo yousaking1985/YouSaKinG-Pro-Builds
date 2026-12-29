@@ -436,12 +436,23 @@ jobs:
                   note("PRO viz bars t1:", sh("logcat -d -s YKQVIZ | tail -2").replace("\n", " ~ ")[:600])
                   # the volume number must be a percentage of the phone's own max step, not the step itself
                   note("PRO volume range:", sh("cmd media_session volume --stream 3 --get").strip().replace("\n", " "))
-                  for v in (3, 7, 12, 15):
-                      sh("cmd media_session volume --stream 3 --set %d" % v)
+                  # `cmd media_session volume --set` did nothing on this image (the phone stayed at 5), so the
+                  # volume is moved the way Joe moves it: the phone's own keys, KEYCODE_VOLUME_DOWN / _UP.
+                  def vol_state(label):
                       time.sleep(2)
                       ns2 = dump()
                       got = sh("cmd media_session volume --stream 3 --get").strip().split("volume is")[-1].strip()
-                      note("PRO volume set", v, "phone says", got, "app shows", [n["t"] for n in ns2 if (n["t"] or "").strip().isdigit()][:8])
+                      note("PRO volume", label, "phone says", got, "app shows",
+                           [n["t"] for n in ns2 if (n["t"] or "").strip().isdigit()][:8])
+                  vol_state("start")
+                  for _ in range(3):
+                      sh("input keyevent 25")
+                      time.sleep(1)
+                  vol_state("after 3 down")
+                  for _ in range(2):
+                      sh("input keyevent 24")
+                      time.sleep(1)
+                  vol_state("after 2 up")
               note(tag, "player media:", media())
               if is_pro:
                   note("PRO prefs while playing:", pro_prefs())
@@ -575,8 +586,11 @@ jobs:
                   if lng:
                       tap(lng)
                       time.sleep(4)
-                      touch(730, 2184)
-                      time.sleep(3)
+                      ns2 = dump()
+                      lib = find_exact(ns2, "Library") or find(ns2, "Library")
+                      if lib:
+                          tap(lib)
+                          time.sleep(3)
                       ns2 = dump()
                       shot(tag + "-12-english.png")
                       note(tag, "English library texts:", " | ".join(texts(ns2))[:400])
