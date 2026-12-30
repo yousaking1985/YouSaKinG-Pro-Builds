@@ -149,13 +149,29 @@ jobs:
               sh("adb", "shell", "run-as", PRO, "sh", "-c",
                  "mkdir -p shared_prefs; cp /data/local/tmp/%s shared_prefs/%s" % (src, dst))
 
+          def dismiss_welcome():
+              for _ in range(3):
+                  xml = dump("w")
+                  for label in ("يلا نبدأ", "ابدأ", "Let's start"):
+                      b = find(xml, label)
+                      if b:
+                          print("WELCOME", label)
+                          tap(b)
+                          time.sleep(1)
+                          return True
+                  return False
+
           start(PRO)
-          time.sleep(4)
+          time.sleep(5)
+          dismiss_welcome()
+          time.sleep(2)
           xml = dump("pro-0")
           b = find(xml, "المكتبة")
+          print("PRO library tab:", b)
           if b:
               tap(b)
-              time.sleep(2)
+              time.sleep(3)
+          dismiss_welcome()
           shot("pro-full")
 
           for label, tag in (("المفضلة", "pro-fav"), ("الأكثر", "pro-most"), ("الأخيرة", "pro-recent")):
@@ -192,12 +208,16 @@ jobs:
 
           # ---------- الأساسي ----------
           start(MAIN)
-          time.sleep(6)
+          time.sleep(8)
+          dismiss_welcome()
+          time.sleep(2)
           xml = dump("main-0")
           b = find(xml, "المكتبة")
+          print("MAIN library tab:", b)
           if b:
               tap(b)
-              time.sleep(3)
+              time.sleep(4)
+          dismiss_welcome()
           shot("main-full")
           for label, tag in (("المفضلة", "main-fav"), ("الأكثر", "main-most"), ("الأخيرة", "main-recent")):
               xml = dump("main-nav-" + tag)
