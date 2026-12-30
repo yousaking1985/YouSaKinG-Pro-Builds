@@ -150,16 +150,22 @@ jobs:
                  "mkdir -p shared_prefs; cp /data/local/tmp/%s shared_prefs/%s" % (src, dst))
 
           def dismiss_welcome():
-              for _ in range(3):
+              # Pro shows a first-run welcome and then a background-playback prompt; each one blocks the
+              # a11y tree, so clear them one by one before navigating.
+              for _ in range(6):
                   xml = dump("w")
-                  for label in ("يلا نبدأ", "ابدأ", "Let's start"):
+                  hit = None
+                  for label in ("يلا نبدأ", "موافق", "لاحقًا", "حسناً", "إغلاق", "ابدأ"):
                       b = find(xml, label)
                       if b:
-                          print("WELCOME", label)
-                          tap(b)
-                          time.sleep(1)
-                          return True
-                  return False
+                          hit = (label, b)
+                          break
+                  if not hit:
+                      return False
+                  print("DISMISS", hit[0])
+                  tap(hit[1])
+                  time.sleep(1)
+              return True
 
           start(PRO)
           time.sleep(5)
@@ -209,15 +215,15 @@ jobs:
           # ---------- الأساسي ----------
           start(MAIN)
           time.sleep(8)
-          dismiss_welcome()
-          time.sleep(2)
+          # الأساسي is a WebView: its a11y tree carries no text, so the bottom nav is tapped by position.
+          # 5 tabs across 1080px; المكتبة is the second from the right (centre 756) and the bar sits at y 2214.
+          sh("adb", "shell", "input", "tap", "756", "2214")
+          time.sleep(4)
           xml = dump("main-0")
           b = find(xml, "المكتبة")
-          print("MAIN library tab:", b)
           if b:
               tap(b)
-              time.sleep(4)
-          dismiss_welcome()
+              time.sleep(3)
           shot("main-full")
           for label, tag in (("المفضلة", "main-fav"), ("الأكثر", "main-most"), ("الأخيرة", "main-recent")):
               xml = dump("main-nav-" + tag)
