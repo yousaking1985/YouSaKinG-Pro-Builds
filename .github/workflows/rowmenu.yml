@@ -1,0 +1,190 @@
+name: Row menu
+# Proof capture for the row's options pill: tap the button on the first row and on a low row, and show where
+# the pill lands each time. Joe, 30/12: it must come out of the button, open downward when the row is at the
+# very top and upward otherwise, and close on an outside tap.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rowmenu:
+    if: contains(github.event.head_commit.message, '[rowmenu]') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free emulator disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Fetch the Pro APK
+        run: |
+          set -e
+          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.170-370-debug.apk"
+          ls -l pro.apk
+
+      - name: Seed test audio and prefs
+        run: |
+          python3 - <<'TONE'
+          import wave, math, struct
+          names = [("01_first", 440), ("02_second", 523), ("03_third", 659), ("04_fourth", 784),
+                   ("05_fifth", 300), ("06_sixth", 350), ("07_seventh", 392), ("08_eighth", 466),
+                   ("09_ninth", 587), ("10_tenth", 698), ("11_eleven", 330), ("12_twelve", 349)]
+          for nm, hz in names:
+              with wave.open('/tmp/%s.wav' % nm, 'wb') as f:
+                  f.setparams((1, 2, 22050, 0, 'NONE', 'not compressed'))
+                  f.writeframes(b''.join(struct.pack('<h', int(5000*math.sin(2*math.pi*hz*i/22050))) for i in range(22050*6)))
+          TONE
+          cat > f.xml <<'XEOF'
+          <?xml version='1.0' encoding='utf-8' standalone='no' ?>
+          <map>
+              <boolean name="auto_picked" value="true" />
+              <set name="msOn"><string>ms|Music</string></set>
+          </map>
+          XEOF
+          cat > w.xml <<'WEOF'
+          <?xml version='1.0' encoding='utf-8' standalone='no' ?>
+          <map><boolean name="welcomed" value="true" /></map>
+          WEOF
+          cat > a.xml <<'AEOF'
+          <?xml version='1.0' encoding='utf-8' standalone='no' ?>
+          <map><boolean name="bgask" value="true" /></map>
+          AEOF
+
+      - name: Write the capture driver
+        run: |
+          cat > drive.py <<'PYEOF'
+          import subprocess, time, os, re
+          os.makedirs("shots", exist_ok=True)
+          PRO = "com.yousaking.pro.debug"
+
+          def sh(*a):
+              return subprocess.run(a, capture_output=True, text=True)
+
+          def dump(tag):
+              for _ in range(3):
+                  r = sh("adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml")
+                  if "dumped" in (r.stdout or "") + (r.stderr or ""):
+                      txt = sh("adb", "shell", "cat", "/sdcard/ui.xml").stdout
+                      if txt.strip():
+                          open("shots/%s.xml" % tag, "w", encoding="utf-8").write(txt)
+                          return txt
+                  time.sleep(1)
+              return ""
+
+          def nodes(xml):
+              out = []
+              for m in re.finditer(r'<node[^>]*>', xml):
+                  t = m.group(0)
+                  b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
+                  if not b: continue
+                  desc = re.search(r'content-desc="([^"]*)"', t)
+                  txt = re.search(r'text="([^"]*)"', t)
+                  out.append(dict(b=[int(x) for x in b.groups()],
+                                  desc=(desc.group(1) if desc else ""),
+                                  text=(txt.group(1) if txt else "")))
+              return out
+
+          def find(xml, *names):
+              for n in nodes(xml):
+                  for w in names:
+                      if w and (w == n["text"] or w == n["desc"]): return n["b"]
+              return None
+
+          def tapxy(x, y, wait=2.0):
+              sh("adb", "shell", "input", "tap", str(int(x)), str(int(y)))
+              time.sleep(wait)
+
+          def tap(box, wait=2.0):
+              tapxy((box[0]+box[2])//2, (box[1]+box[3])//2, wait)
+
+          def shot(tag):
+              sh("adb", "shell", "screencap", "-p", "/sdcard/%s.png" % tag)
+              sh("adb", "pull", "/sdcard/%s.png" % tag, "shots/%s.png" % tag)
+              dump(tag)
+              print("SHOT", tag)
+
+          sh("adb", "install", "-r", "pro.apk")
+          sh("adb", "shell", "mkdir", "-p", "/sdcard/Music")
+          for f in os.listdir("/tmp"):
+              if f.endswith(".wav"): sh("adb", "push", "/tmp/" + f, "/sdcard/Music/" + f)
+          sh("adb", "shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Music")
+          for p in ("android.permission.READ_MEDIA_AUDIO", "android.permission.READ_EXTERNAL_STORAGE"):
+              sh("adb", "shell", "pm", "grant", PRO, p)
+          sh("adb", "push", "f.xml", "/data/local/tmp/f.xml")
+          sh("adb", "push", "w.xml", "/data/local/tmp/w.xml")
+          sh("adb", "push", "a.xml", "/data/local/tmp/a.xml")
+          for src, dst in (("f.xml", "folders.xml"), ("w.xml", "welcome.xml"), ("a.xml", "bgask.xml")):
+              sh("adb", "shell", "run-as", PRO, "sh", "-c",
+                 "mkdir -p shared_prefs; cp /data/local/tmp/%s shared_prefs/%s" % (src, dst))
+
+          sh("adb", "shell", "am", "force-stop", PRO)
+          sh("adb", "shell", "monkey", "-p", PRO, "-c", "android.intent.category.LAUNCHER", "1")
+          time.sleep(8)
+          for _ in range(6):
+              xml = dump("w")
+              hit = None
+              for label in ("يلا نبدأ", "موافق", "لاحقًا", "حسناً", "إغلاق", "ابدأ"):
+                  b = find(xml, label)
+                  if b: hit = b; break
+              if not hit: break
+              tap(hit, 1.5)
+          xml = dump("lib0")
+          b = find(xml, "المكتبة")
+          if b: tap(b, 3)
+          shot("lib")
+
+          def buttons():
+              return [n for n in nodes(dump("q")) if n["desc"] == "خيارات الأغنية"]
+
+          bs = buttons()
+          print("buttons found:", len(bs), [b["b"] for b in bs[:4]])
+          if bs:
+              first = bs[0]["b"]
+              print("TOP button at", first)
+              tap(first, 2.5)
+              shot("menu-top")
+              # outside tap closes it
+              tapxy(60, 200, 2.0)
+              shot("menu-top-closed")
+
+          # scroll so the list sits high, then open the last visible row
+          sh("adb", "shell", "input", "swipe", "540", "1500", "540", "700", "300")
+          time.sleep(2)
+          bs = buttons()
+          if bs:
+              low = bs[-1]["b"]
+              print("LOW button at", low)
+              tap(low, 2.5)
+              shot("menu-low")
+          PYEOF
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          script: |
+            python3 drive.py || true
+
+      - name: Publish shots
+        run: |
+          ls -l shots | head -30
+          mkdir -p pub && cp shots/* pub/ 2>/dev/null || true
+          cd pub && git init -q && git checkout -q -b rowmenu && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -q -m "row menu capture" || true
+          git push -f "https://x-access-token:${{ secrets.GH_PAT }}@github.com/yousaking1985/YouSaKinG-Pro-Builds.git" rowmenu || true
