@@ -27,7 +27,7 @@ jobs:
       - name: Fetch the Pro APK
         run: |
           set -e
-          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.179-379-debug.apk"
+          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.180-380-debug.apk"
           ls -l pro.apk
 
       - name: Seed test audio and prefs
@@ -125,9 +125,17 @@ jobs:
                  "mkdir -p shared_prefs; cp /data/local/tmp/%s shared_prefs/%s" % (src, dst))
 
           # launch straight into the library tab (the debug build's own capture hook)
+          sh("adb", "shell", "logcat", "-c")
           sh("adb", "shell", "am", "force-stop", PRO)
           sh("adb", "shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity", "--es", "tab", "library")
           time.sleep(10)
+          # a launch that lands on the system App Info page usually means the app died — keep the trace
+          log = sh("adb", "shell", "logcat", "-d", "-v", "brief").stdout or ""
+          open("shots/logcat.txt", "w", encoding="utf-8").write(log[-200000:])
+          crash = [l for l in log.splitlines() if "FATAL" in l or "AndroidRuntime" in l]
+          open("shots/crash.txt", "w", encoding="utf-8").write("\n".join(crash[:200]))
+          print("CRASH LINES:", len(crash))
+          for l in crash[:20]: print(l)
           for _ in range(6):
               xml = dump("w")
               hit = None
@@ -139,6 +147,7 @@ jobs:
           shot("lib")
 
           b = find(dump("f"), "الألبومات")
+          print("albums pill:", b)
           if b:
               tap(b, 3)
               shot("albums")
