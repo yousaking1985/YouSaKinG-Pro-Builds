@@ -201,7 +201,7 @@ def run_pro():
     # «حماق» runs by itself (Albumaty answers it; the Latin spelling only returns its site-search page).
     qfile = os.path.join(tempfile.gettempdir(), "ykq.txt")
     open(qfile, "w", encoding="utf-8").write("\u062d\u0645\u0627\u0642")
-    print("push ykq:", sh("adb", "push", qfile, "/sdcard/ykq.txt").stdout.strip(), flush=True)
+    print("push ykq:", sh("adb", "push", qfile, "/sdcard/Android/data/com.yousaking.pro.debug/files/ykq.txt").stdout.strip(), flush=True)
     sh("adb", "shell", "am", "force-stop", PRO)
     sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online")
     time.sleep(18)
