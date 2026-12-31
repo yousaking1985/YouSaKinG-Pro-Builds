@@ -52,9 +52,15 @@ def tapxy(x, y, wait=2.0):
     sh("adb", "shell", "input", "tap", str(int(x)), str(int(y)))
     time.sleep(wait)
 
+LONG_PRESS = {"on": False}   # main's WebView ignores a short synthetic tap; a held touch works
+
 def tap(b, wait=2.0):
     x, y = center(b)
-    tapxy(x, y, wait)
+    if LONG_PRESS["on"]:
+        sh("adb", "shell", "input", "swipe", str(int(x)), str(int(y)), str(int(x)), str(int(y)), "90")
+        time.sleep(wait)
+    else:
+        tapxy(x, y, wait)
 
 def scroll(px=800, wait=1.5):
     sh("adb", "shell", "input", "swipe", "540", "1500", "540", str(1500 - px), "300")
@@ -218,6 +224,7 @@ def run_main():
     """Replay the same states on main with the coordinates Pro recorded."""
     open_app(MAIN)
     # main's WebView exposes no nodes, so its Online tab is opened by the coordinate Pro reported.
+    LONG_PRESS["on"] = True     # every tap on main is a held touch from here on
     if C.get("nav"):
         tap(C["nav"], 4)
     shot("main-songs")
