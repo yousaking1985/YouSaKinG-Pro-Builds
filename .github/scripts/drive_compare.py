@@ -236,6 +236,18 @@ def run_pro():
     clear_obstacles()
     shot("pro-results")
 
+    # main shows its player card the moment a result plays; tap the first row's play button and capture it.
+    if SECTION == "songs":
+        b = None
+        for n in nodes(dump() or ""):
+            if n["desc"] in ("تشغيل", "Play"):
+                b = n["b"]; break
+        if b:
+            tap(b, 10)
+            shot("pro-playing")
+        else:
+            print("no play button found in the results", flush=True)
+
     # a search, so the results state is captured too
     inp = None
     for n in nodes(dump()):
