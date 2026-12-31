@@ -67,48 +67,47 @@ for f in ("welcome.xml", "bgask.xml", "capture.xml"):
 
 sh("adb", "shell", "run-as", PRO, "rm", "-f", "files/crash.txt")
 
+def pkg_of(xml):
+    m = re.search(r'package="([^"]+)"', xml or "")
+    return m.group(1) if m else ""
+
 def launch():
     sh("adb", "shell", "logcat", "-c")
     sh("adb", "shell", "am", "force-stop", PRO)
     r = sh("adb", "shell", "am", "start", "-W", "-n", PRO + "/com.yousaking.pro.MainActivity", "--es", "tab", "sound")
     print("AM START:", (r.stdout or "")[:200], (r.stderr or "")[:200], flush=True)
-    time.sleep(15)
+    time.sleep(14)
     return dump("launch")
 
 xml = launch()
-if not find(xml, "إكوالايزر", "Equalizer", "الصوت", "Sound"):
-    # the launch landed on the system App Info page — the app died. Keep the evidence and try once more.
-    sh("adb", "shell", "screencap", "-p", "/sdcard/dead.png")
-    sh("adb", "pull", "/sdcard/dead.png", "shots/dead.png")
-    cf = sh("adb", "shell", "run-as", PRO, "cat", "files/crash.txt")
-    open("shots/app-crash.txt", "w", encoding="utf-8").write((cf.stdout or "") + (cf.stderr or ""))
-    print("APP CRASH FILE:", (cf.stdout or "")[:1500], flush=True)
-    sh("adb", "shell", "am", "force-stop", PRO)
-    time.sleep(2)
-    xml = launch()
-
-log = sh("adb", "shell", "logcat", "-d", "-v", "brief").stdout or ""
-open("shots/logcat.txt", "w", encoding="utf-8").write(log[-200000:])
-crash = [l for l in log.splitlines() if "FATAL EXCEPTION" in l or ("AndroidRuntime" in l and "yousaking" in l)]
-open("shots/crash.txt", "w", encoding="utf-8").write("\n".join(crash[:200]))
-print("CRASH LINES:", len(crash), flush=True)
-
-# dismiss the welcome / permission dialogs if they still come up
-for _ in range(6):
-    xml = dump("w")
+# clear whatever stands between us and the sound screen: the welcome card, a permission ask,
+# and the system App Info page the app can land on when it asks for storage access.
+for step in range(10):
+    xml = dump("s%d" % step)
+    p = pkg_of(xml)
+    if p == "com.android.settings":
+        sh("adb", "shell", "input", "keyevent", "4")
+        time.sleep(2)
+        continue
     hit = None
-    for label in ("يلا نبدأ", "موافق", "لاحقًا", "حسناً", "إغلاق", "ابدأ", "سماح", "Allow"):
+    for label in ("يلا نبدأ", "موافق", "لاحقًا", "حسناً", "سماح", "Allow", "While using the app"):
         b = find(xml, label)
         if b:
             hit = b
             break
-    if not hit:
+    if hit:
+        tap(hit, 2)
+        continue
+    if find(xml, "إكوالايزر", "Equalizer", "النغمة", "Tone"):
         break
-    tap(hit, 1.5)
+    nav = find(xml, "الصوت", "Sound")
+    if nav:
+        tap(nav, 4)
+        continue
+    time.sleep(2)
 
 xml = dump("sound")
 if not find(xml, "إكوالايزر", "Equalizer"):
-    # the launch landed somewhere else: reach the sound tab from the bottom nav
     b = find(xml, "الصوت", "Sound")
     if b:
         tap(b, 4)
