@@ -30,7 +30,7 @@ jobs:
       - name: Fetch Pro APK
         run: |
           set -e
-          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.264-464-debug.apk"
+          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.265-465-debug.apk"
           ls -l pro.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -39,7 +39,7 @@ jobs:
           arch: x86_64
           profile: Nexus 5
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 6144 -cores 4
           script: |
             adb install -r pro.apk || true
             python3 .github/scripts/drive_compare.py || true
