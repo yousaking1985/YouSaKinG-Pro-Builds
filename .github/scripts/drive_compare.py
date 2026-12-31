@@ -71,6 +71,38 @@ def screen_size():
     m = re.search(r"(\d+)x(\d+)", out or "")
     return (int(m.group(1)), int(m.group(2))) if m else (540, 1140)
 
+
+def lime_button():
+    """Find the accent-coloured button on screen (main's «يلا نبدأ») from a screenshot and tap its centre.
+
+    main's welcome card is a WebView: uiautomator exposes nothing and a blind tap at a guessed height missed,
+    so the button is located from the pixels themselves. Returns True when a lime block was found and tapped.
+    """
+    from PIL import Image
+    sh("adb", "shell", "screencap", "-p", "/sdcard/find.png")
+    sh("adb", "pull", "/sdcard/find.png", "/tmp/find.png")
+    try:
+        im = Image.open("/tmp/find.png").convert("RGB")
+    except Exception:
+        return False
+    w, h = im.size
+    px = im.load()
+    xs = []
+    ys = []
+    for y in range(h // 2, h, 3):
+        for x in range(0, w, 3):
+            r, g, b = px[x, y]
+            if 140 < r < 240 and g > 220 and b < 100:
+                xs.append(x); ys.append(y)
+    if len(xs) < 200:
+        return False
+    xs.sort(); ys.sort()
+    cx, cy = xs[len(xs) // 2], ys[len(ys) // 2]
+    print("lime button at", cx, cy, "of", w, h, "px", len(xs), flush=True)
+    sh("adb", "shell", "input", "tap", str(cx), str(cy))
+    time.sleep(2.5)
+    return True
+
 def clear_obstacles():
     w, h = screen_size()
     labels = ("يلا نبدأ", "Let's start", "Start", "انتظر", "Wait", "موافق", "Allow",
@@ -93,7 +125,9 @@ def clear_obstacles():
         nav = find(xml, "أونلايد", "Online", "أونلاين")
         if nav:
             tap(nav, 4); continue
-        tapxy(w * 0.5, h * 0.79, 2.5)   # main's welcome button, where it is drawn
+        # main's welcome button: find it in the pixels, fall back to the drawn position
+        if not lime_button():
+            tapxy(w * 0.5, h * 0.79, 2.5)
 
 def open_app(pkg):
     sh("adb", "shell", "am", "force-stop", pkg)
