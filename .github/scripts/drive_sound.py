@@ -113,18 +113,38 @@ if not find(xml, "إكوالايزر", "Equalizer"):
         tap(b, 4)
         xml = dump("sound2")
 
+def top():
+    for _ in range(3):
+        sh("adb", "shell", "input", "swipe", "540", "600", "540", "1900", "200")
+        time.sleep(0.7)
+
 shot("sound-eq-top")
-scroll(700); shot("sound-eq-bands")
-scroll(900); shot("sound-eq-presets")
 
-b = find(dump("t"), "النغمة", "Tone")
+top()
+b = find(dump("tone"), "النغمة", "Tone")
 if b:
-    tap(b, 3); shot("sound-tone-top"); scroll(900); shot("sound-tone-2")
+    tap(b, 3)
+    shot("sound-tone-top")
+    scroll(900); shot("sound-tone-2")
 
-b = find(dump("e"), "تحسين الصوت", "Enhance")
+top()
+b = find(dump("enh"), "تحسين الصوت", "Enhance")
 if b:
-    tap(b, 3); shot("sound-enh-top"); scroll(900); shot("sound-enh-2"); scroll(900); shot("sound-enh-3")
+    tap(b, 3)
+    shot("sound-enh-top")
+    scroll(900); shot("sound-enh-2")
+    scroll(900); shot("sound-enh-3")
 
-b = find(dump("r"), "الصدى", "Reverb")
+top()
+b = find(dump("rev"), "الصدى", "Reverb")
 if b:
-    tap(b, 3); shot("sound-reverb-top"); scroll(900); shot("sound-reverb-2")
+    tap(b, 3)
+    shot("sound-reverb-top")
+    scroll(900); shot("sound-reverb-2")
+
+top()
+b = find(dump("eq2"), "إكوالايزر", "Equalizer")
+if b:
+    tap(b, 3)
+    scroll(700); shot("sound-eq-bands")
+    scroll(900); shot("sound-eq-presets")
