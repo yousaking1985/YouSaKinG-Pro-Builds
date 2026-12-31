@@ -9,6 +9,7 @@ PRO = "com.yousaking.pro.debug"
 ACTS = {MAIN: MAIN + "/com.YouSaKinG.app.MainActivity",
         PRO: PRO + "/com.yousaking.pro.MainActivity"}
 C = {}   # coordinates recorded on Pro, replayed on main
+SECTION = os.environ.get("SECTION", "")   # "", "songs" or "rest": the emulator dies after ~5 minutes
 
 def sh(*a):
     return subprocess.run(a, capture_output=True, text=True)
@@ -181,6 +182,9 @@ def _safe(fn):
 def run_pro():
     """Drive Pro by nodes and record every coordinate it needs for the replay on main."""
     open_app(PRO)
+    if SECTION == "rest":
+        run_pro_rest()
+        return
     nav = find(dump(), "أونلاين", "Online")
     if nav:
         C["nav"] = nav
@@ -247,50 +251,35 @@ def run_pro():
         time.sleep(1)
         shot("pro-results")
 
-    if C.get("radio"):
-        tap(C["radio"], 3)
-        shot("pro-radio")
-        scroll(800); shot("pro-radio2")
-        for label in ("قرآن", "أخبار", "دراما", "ماسبيرو", "موسيقى ومنوعات"):
-            c = find(dump(), label)
-            if c:
-                C["cat"] = c; tap(c, 3); break
-        st = None
-        for n in nodes(dump()):
-            if n["desc"].startswith("تشغيل ") or n["desc"].startswith("Play "):
-                st = n["b"]; break
-        if st:
-            C["play"] = st
-            tap(st, 8)
-            shot("pro-radio-playing")
-
-    if C.get("library"):
-        tap(C["library"], 3)
-        shot("pro-library")
-        # the reciter button: any node inside the library pane whose text is a reader name, else the
-        # left-hand dropdown (recorded from the previous run as a 960x72 strip under the search field)
-        rec = None
-        for n in nodes(dump()):
-            w = n["b"][2] - n["b"][0]
-            h = n["b"][3] - n["b"][1]
-            if w > 700 and 50 < h < 90 and n["b"][1] > 700 and n["b"][1] < 1200:
-                rec = n["b"]; break
-        if rec is None:
-            rec = [540, 900, 1020, 960]
-        C["reciter"] = rec
-        tap(rec, 3); shot("pro-dlg-reciter")
-        c = find(dump(), "إغلاق", "Close")
+def run_pro_rest():
+    """Radio, library and the two library dialogs — a fresh boot, because the emulator does not survive the whole pass."""
+    C["radio"] = [489, 276, 592, 366]
+    C["library"] = [126, 276, 258, 366]
+    C["reciter"] = [540, 1026, 600, 1062]
+    C["riwaya"] = [80, 1026, 520, 1062]
+    tap(C["radio"], 3)
+    shot("pro-radio")
+    scroll(800); shot("pro-radio2")
+    for label in ("قرآن", "أخبار", "دراما", "ماسبيرو", "موسيقى ومنوعات"):
+        c = find(dump(), label)
         if c:
-            C["close"] = c; tap(c, 2)
-        else:
-            tapxy(540, 1830, 2)
-        # the riwaya button sits to the left of the reciter one, same band
-        riw = [rec[0] - 460 if rec[0] > 460 else 60, rec[1], rec[0] - 20 if rec[0] > 460 else 520, rec[3]]
-        C["riwaya"] = riw
-        tap(riw, 3); shot("pro-dlg-riwayat")
-        c = find(dump(), "إغلاق", "Close")
-        if c: tap(c, 2)
-        else: tapxy(540, 1830, 2)
+            C["cat"] = c; tap(c, 3); break
+    st = None
+    for n in nodes(dump()):
+        if n["desc"].startswith("تشغيل ") or n["desc"].startswith("Play "):
+            st = n["b"]; break
+    if st:
+        C["play"] = st
+        tap(st, 8)
+        shot("pro-radio-playing")
+    tap(C["library"], 3)
+    shot("pro-library")
+    if C.get("reciter"):
+        tap(C["reciter"], 3); shot("pro-dlg-reciter")
+        sh("adb", "shell", "input", "keyevent", "4"); time.sleep(1.5)
+    if C.get("riwaya"):
+        tap(C["riwaya"], 3); shot("pro-dlg-riwayat")
+
 
 def run_main():
     """Replay the same states on main with the coordinates Pro recorded."""

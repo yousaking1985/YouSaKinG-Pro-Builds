@@ -2,6 +2,10 @@ name: Pro shot
 # Real screenshots of the Pro app alone, at 360dp, for the side-by-side against Joe's 5.4.7 photos.
 on:
   workflow_dispatch:
+    inputs:
+      section:
+        description: "songs (songs+results) or rest (radio+library+dialogs)"
+        default: "rest"
   push:
     paths:
       - '.github/workflows/proshot.yml'
@@ -11,6 +15,8 @@ jobs:
   shot:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      SECTION: ${{ github.event.inputs.section || 'rest' }}
     steps:
       - uses: actions/checkout@v4
       - name: Free disk
