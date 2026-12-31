@@ -73,7 +73,13 @@ sh("adb", "shell", "settings", "put", "system", "font_scale", "1.0")
 sh("adb", "shell", "am", "force-stop", MAIN)
 sh("adb", "shell", "am", "start", "-W", "-n", ACT, "--es", "tab", "online")
 time.sleep(18)
-for _ in range(5):
+# main's welcome card is a WebView overlay that ignores synthetic taps; its "seen" flag is written when it is
+# shown, so a relaunch is the reliable way past it.
+sh("adb", "shell", "am", "force-stop", MAIN)
+time.sleep(1)
+sh("adb", "shell", "am", "start", "-W", "-n", ACT, "--es", "tab", "online")
+time.sleep(18)
+for _ in range(3):
     if not lime_button():
         break
     time.sleep(2)
