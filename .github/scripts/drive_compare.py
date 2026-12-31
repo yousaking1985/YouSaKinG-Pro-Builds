@@ -67,10 +67,13 @@ def scroll(px=800, wait=1.5):
     time.sleep(wait)
 
 def shot(tag):
-    sh("adb", "shell", "screencap", "-p", "/sdcard/%s.png" % tag)
-    sh("adb", "pull", "/sdcard/%s.png" % tag, "shots/%s.png" % tag)
+    # exec-out keeps the bytes on the host: the screencap+pull pair silently produced no file for the main
+    # pass on the last run, and the run published Pro only.
+    path = "shots/%s.png" % tag
+    with open(path, "wb") as f:
+        subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f)
+    print("SHOT", tag, os.path.getsize(path), flush=True)
     dump(tag)
-    print("SHOT", tag, flush=True)
 
 def screen_size():
     out = sh("adb", "shell", "wm", "size").stdout
