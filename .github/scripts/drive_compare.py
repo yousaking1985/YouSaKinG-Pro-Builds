@@ -67,12 +67,18 @@ def scroll(px=800, wait=1.5):
     time.sleep(wait)
 
 def shot(tag):
-    # exec-out keeps the bytes on the host: the screencap+pull pair silently produced no file for the main
-    # pass on the last run, and the run published Pro only.
+    """Screenshot with a retry: a 0-byte or missing file silently broke a whole comparison run."""
     path = "shots/%s.png" % tag
-    with open(path, "wb") as f:
-        subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f)
-    print("SHOT", tag, os.path.getsize(path), flush=True)
+    for attempt in range(4):
+        sh("adb", "shell", "screencap", "-p", "/sdcard/%s.png" % tag)
+        r = sh("adb", "pull", "/sdcard/%s.png" % tag, path)
+        size = os.path.getsize(path) if os.path.exists(path) else 0
+        if size > 20000:
+            break
+        print("shot retry", tag, attempt, size, (r.stderr or "").strip()[:200], flush=True)
+        time.sleep(2)
+    size = os.path.getsize(path) if os.path.exists(path) else -1
+    print("SHOT", tag, size, "fg=%s" % ("pro" if foreground(PRO) else ("main" if foreground(MAIN) else "other")), flush=True)
     dump(tag)
 
 def screen_size():
