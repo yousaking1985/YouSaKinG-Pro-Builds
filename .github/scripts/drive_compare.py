@@ -197,20 +197,33 @@ def run_pro():
     b2 = find(dump(), "مكتبة", "Library")
     if b2: C["library"] = b2
 
-    # Results: adb cannot type Arabic, so the debug build reads the proof query from /sdcard/ykq.txt on start.
+    # Results: the debug build reads the proof query from /sdcard/ykq.txt on start, so the Arabic search
+    # «حماق» runs by itself (Albumaty answers it; the Latin spelling only returns its site-search page).
     qfile = os.path.join(tempfile.gettempdir(), "ykq.txt")
     open(qfile, "w", encoding="utf-8").write("\u062d\u0645\u0627\u0642")
-    sh("adb", "push", qfile, "/sdcard/ykq.txt")
+    print("push ykq:", sh("adb", "push", qfile, "/sdcard/ykq.txt").stdout.strip(), flush=True)
     sh("adb", "shell", "am", "force-stop", PRO)
     sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online")
-    time.sleep(16)
-    print("foreground after ykq launch:", foreground(PRO), flush=True)
+    time.sleep(18)
+    xml = dump()
+    print("ykq in screen:", "\u062d\u0645\u0627\u0642" in (xml or ""), flush=True)
+    if "\u062d\u0645\u0627\u0642" not in (xml or ""):
+        print("arabic query did not load; typing the latin one instead", flush=True)
+        inp = None
+        for n in nodes(xml or ""):
+            h = n["b"][3] - n["b"][1]
+            if 40 < h < 90 and n["b"][2] - n["b"][0] > 300 and n["b"][1] > 300:
+                inp = n["b"]; break
+        if inp:
+            C["input"] = inp
+            tap(inp, 1.5)
+            sh("adb", "shell", "input", "text", "fairuz")
+            time.sleep(1)
+            b = find(dump(), "بحث", "Search")
+            if b: tap(b, 1)
+    time.sleep(28)
     clear_obstacles()
     shot("pro-results")
-    b = find(dump(), "المصادر", "Sources", "مصادر")
-    if b:
-        C["sources"] = b
-        tap(b, 2); shot("pro-sources"); tap(b, 1)
 
     # a search, so the results state is captured too
     inp = None
