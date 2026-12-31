@@ -1,179 +1,22 @@
 name: Compare
-# Side-by-side measurement run: builds Pro, then captures the main app 5.4.7 and Pro on the same
-# emulator, the same songs, the same size/density/language, and prints the numbers for both.
+# الأساسي 5.4.7 and Pro, same emulator, same 360dp states, side by side.
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/compare.yml'
+      - '.github/scripts/drive_compare.py'
+      - '.github/scripts/compose_compare.py'
 
 permissions:
   contents: write
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Fetch the source from the private repo
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
-        run: git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
-      - name: Use the permanent signing key
-        run: |
-          printf '%s' "${{ secrets.PRO_KS_B64 }}" | base64 -d > "$RUNNER_TEMP/pro.keystore"
-          echo "PRO_KS_PATH=$RUNNER_TEMP/pro.keystore" >> "$GITHUB_ENV"
-          echo "PRO_KS_PASS=${{ secrets.PRO_KS_PASS }}" >> "$GITHUB_ENV"
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Build debug APK
-        working-directory: src
-        run: |
-          set +e
-          gradle assembleDebug --no-daemon --stacktrace > /tmp/build.log 2>&1
-          code=$?
-          grep -nE '^e: |error:|FAILURE:|What went wrong|Caused by|Execution failed' /tmp/build.log | head -40
-          tail -20 /tmp/build.log
-          exit $code
-      - name: Collect the APK
-        run: |
-          mkdir -p apk && cp src/app/build/outputs/apk/debug/*.apk apk/pro.apk && ls -l apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pro-apk
-          path: apk/pro.apk
-
   compare:
-    needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: pro-apk
-          path: apk
-      - name: Fetch the published main app
-        run: |
-          curl -sL -o main.apk "https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.4.7-b117/YouSaKinG-5.4.7.apk"
-          ls -l main.apk apk/pro.apk
-      - name: Make the test songs
-        run: |
-          mkdir -p audio
-          python3 - <<'TONEEOF'
-          import wave, math, struct
-          names = ["Cmp01 زهرة","Cmp02 Apple","Cmp03 بحر","Cmp04 Delta","Cmp05 وردة","Cmp06 Echo",
-                   "Cmp07 نجمة","Cmp08 Golf","Cmp09 قمر","Cmp10 India","Cmp11 شمس","Cmp12 Kilo"]
-          for i, n in enumerate(names):
-              path = "audio/%s.wav" % n
-              with wave.open(path, "wb") as f:
-                  f.setparams((1, 2, 22050, 0, "NONE", "not compressed"))
-                  hz = 300 + 40 * (i + 1)
-                  f.writeframes(b"".join(struct.pack("<h", int(5000 * math.sin(2 * math.pi * hz * j / 22050))) for j in range(22050 * 8)))
-          print("made", len(names), "files")
-          TONEEOF
-          ls -l audio | head -4
-      - name: Write the comparison script
-        run: |
-          cat > cmp.py <<'PYEOF'
-          import subprocess, time, re, os
-
-          def sh(*a):
-              return subprocess.run(a, capture_output=True, text=True)
-
-          def adb(*a):
-              return sh("adb", *a)
-
-          def dump():
-              return adb("exec-out", "uiautomator", "dump", "/dev/tty").stdout
-
-          def dumpfile(name):
-              xml = dump()
-              open(name, "w").write(xml)
-              return xml
-
-          def shot(name):
-              png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
-              open(name, "wb").write(png)
-
-          def nodes(xml):
-              out = []
-              for m in re.finditer(r'<node[^>]*?(?:text="([^"]*)"|content-desc="([^"]*)")[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-                  t = m.group(1) or m.group(2) or ""
-                  out.append((t, *map(int, m.groups()[2:])))
-              return out
-
-          PRO = "com.yousaking.pro.debug"
-
-          def write_pref(name, body):
-              open("/tmp/" + name, "w").write(body)
-              adb("push", "/tmp/" + name, "/data/local/tmp/" + name)
-              adb("shell", "run-as", PRO, "cp", "/data/local/tmp/" + name, "shared_prefs/" + name)
-
-          def start_pro(tab):
-              write_pref("capture.xml",
-                  '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><string name="tab">%s</string></map>' % tab)
-              adb("shell", "am", "force-stop", PRO)
-              time.sleep(1)
-              adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity")
-              time.sleep(7)
-
-          def first_row(limit=40):
-              t0 = time.time()
-              while time.time() - t0 < limit:
-                  if "Cmp" in dump():
-                      return round(time.time() - t0, 1)
-                  time.sleep(0.4)
-              return None
-
-          def main():
-              adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
-              adb("shell", "svc", "power", "stayon", "true")
-              adb("shell", "wm", "size", "720x1600")
-              adb("shell", "wm", "density", "320")
-              adb("shell", "settings", "put", "system", "font_scale", "1.0")
-              for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
-                  adb("shell", "settings", "put", "global", k, "0")
-              adb("install", "-r", "apk/pro.apk")
-              adb("shell", "pm", "grant", PRO, "android.permission.READ_MEDIA_AUDIO")
-              adb("shell", "pm", "grant", PRO, "android.permission.POST_NOTIFICATIONS")
-              adb("shell", "mkdir", "-p", "/sdcard/Music/Cmp")
-              for f in sorted(os.listdir("audio")):
-                  adb("push", "audio/" + f, "/sdcard/Music/Cmp/" + f)
-                  adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
-                      "-d", "file:///sdcard/Music/Cmp/" + f)
-              adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
-              time.sleep(6)
-              q = adb("shell", "content", "query", "--uri", "content://media/external/audio/media",
-                      "--projection", "_display_name:is_music", "--where", "_display_name LIKE 'Cmp%'").stdout
-              log = open("compare.txt", "w")
-              def note(*a):
-                  line = " ".join(str(x) for x in a)
-                  print(line); log.write(line + "\n"); log.flush()
-              note("MEDIASTORE rows:", q.count("_display_name"))
-              adb("shell", "run-as", PRO, "mkdir", "-p", "shared_prefs")
-              write_pref("folders.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /><set name="msOn"><string>ms|Music</string></set></map>')
-              write_pref("welcome.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>')
-              write_pref("app.xml", '<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="bgask" value="true" /></map>')
-
-              for tab in ("player", "library", "sound", "appearance", "online"):
-                  start_pro(tab)
-                  if tab == "library":
-                      note("PRO library cold-start first row seconds:", first_row())
-                      time.sleep(2)
-                  xml = dumpfile("pro-%s.xml" % tab)
-                  shot("pro-%s.png" % tab)
-                  note("PRO", tab, "texts:", [t for t, *_ in nodes(xml) if t][:18])
-
-              # reopen the library in the same process: no rescan expected
-              adb("shell", "am", "force-stop", PRO); time.sleep(1)
-              adb("shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity"); time.sleep(6)
-              note("PRO reopen (player) seconds:", first_row(15))
-              log.close()
-
-          main()
-          PYEOF
       - name: Free emulator disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
@@ -183,21 +26,31 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Fetch both APKs
+        run: |
+          set -e
+          curl -sL -o main.apk "https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.4.7-b117/YouSaKinG-5.4.7.apk"
+          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.241-441-debug.apk"
+          ls -l main.apk pro.apk
+      - name: Pillow
+        run: pip install --quiet pillow
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
           target: google_apis
           arch: x86_64
-          profile: pixel_5
-          disk-size: 2048M
+          profile: Nexus 5
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
-          disable-animations: true
-          script: python3 cmp.py 2>&1 | tee cmp.log
-      - name: Publish the comparison
-        if: always()
+          script: |
+            adb install -r main.apk || true
+            adb install -r pro.apk || true
+            python3 .github/scripts/drive_compare.py || true
+            python3 .github/scripts/compose_compare.py || true
+      - name: Publish
         run: |
-          mkdir -p pub && cp cmp.log compare.txt *.png *.xml pub/ 2>/dev/null || true
+          ls -l shots | head -60
+          mkdir -p pub && cp shots/*.png pub/ 2>/dev/null || true
           cd pub && git init -q && git checkout -q -b cmp && git config user.email a@b.c && git config user.name ci
-          git add . && git commit -q -m "compare ${{ github.sha }}" || true
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" cmp || true
+          git add . && git commit -q -m "compare capture" || true
+          git push -f "https://x-access-token:${{ secrets.GH_PAT }}@github.com/yousaking1985/YouSaKinG-Pro-Builds.git" cmp || true
