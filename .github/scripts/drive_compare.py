@@ -66,34 +66,34 @@ def screen_size():
     return (int(m.group(1)), int(m.group(2))) if m else (540, 1140)
 
 def clear_obstacles(tag):
-    # The welcome card («أهلاً بيك» / «يلا نبدأ») is a WebView, so uiautomator sometimes reports no nodes at
-    # all; fall back to tapping the button where it is drawn.
+    """Dismiss the welcome card and any system/ask dialogs, then land on the Online tab.
+
+    main's welcome lives in a WebView: uiautomator sometimes sees no nodes at all there, so the button is
+    also tapped where it is drawn (the middle of the card, ~79% down the screen).
+    """
     w, h = screen_size()
-    for _ in range(3):
-        xml = dump()
-        if find(xml, "يلا نبدأ", "Let's start", "Let\u2019s start", "Start"):
-            break
-        if "أهلاً" in (xml or "") or "YouSaKinG" in (xml or "") or True:
-            tapxy(w * 0.5, h * 0.79, 2.5)
-        if find(dump(), "الأغاني", "Songs", "راديو"):
-            break
-    for step in range(10):
+    labels = ("يلا نبدأ", "Let's start", "Let\u2019s start", "Start", "انتظر", "Wait", "موافق", "Allow",
+              "حسناً", "حسنا", "لاحقًا", "لاحقا", "سماح", "OK")
+    for step in range(14):
         xml = dump()
         p = re.search(r'package="([^"]+)"', xml or "")
         if p and p.group(1) == "com.android.settings":
             sh("adb", "shell", "input", "keyevent", "4"); time.sleep(2); continue
         hit = None
-        for label in ("Wait", "انتظر", "يلا نبدأ", "موافق", "لاحقًا", "حسناً", "سماح", "Allow", "لاحقا"):
+        for label in labels:
             b = find(xml, label)
-            if b: hit = b; break
+            if b:
+                hit = b; break
         if hit:
-            tap(hit, 2); continue
-        if find(xml, "الأغاني", "راديو", "مكتبة", "Songs"):
+            print("dismiss", hit, flush=True)
+            tap(hit, 2.5); continue
+        if find(xml, "الأغاني", "Songs", "راديو", "Radio"):
             return xml
         nav = find(xml, "أونلاين", "Online")
         if nav:
             tap(nav, 4); continue
-        time.sleep(2)
+        # nothing recognisable: the welcome button sits at ~79% height, centred
+        tapxy(w * 0.5, h * 0.79, 2.5)
     return dump()
 
 def capture(pkg, prefix):
