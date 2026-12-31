@@ -266,7 +266,13 @@ for p in ("android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_M
 # Pin 1080x1920 at 480dpi so every screenshot is a true 360dp render.
 sh("adb", "shell", "wm", "size", "1080x1920")
 sh("adb", "shell", "wm", "density", "480")
+# The AVD also ships a raised font scale, which inflates every sp label while fixed-dp boxes stay put —
+# that is what made Pro's text look bigger than main's. Joe's phone is at the default.
+sh("adb", "shell", "settings", "put", "system", "font_scale", "1.0")
+sh("adb", "shell", "settings", "put", "system", "font_scale_2", "1.0")
+sh("adb", "shell", "am", "broadcast", "-a", "android.intent.action.CONFIGURATION_CHANGED")
 time.sleep(3)
+print("FONT_SCALE:", sh("adb", "shell", "settings", "get", "system", "font_scale").stdout.strip(), flush=True)
 print("WM:", sh("adb", "shell", "wm", "size").stdout.strip(), sh("adb", "shell", "wm", "density").stdout.strip(), flush=True)
 
 run_pro()
