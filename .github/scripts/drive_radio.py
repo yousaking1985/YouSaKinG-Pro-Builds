@@ -36,6 +36,15 @@ sh("adb", "shell", "am", "force-stop", MAIN)
 sh("adb", "shell", "am", "start", "-W", "-n", ACTS[MAIN])
 time.sleep(14)
 shot("main-1-launch")
+# a fresh install opens a welcome card with «يلا يبدأ» in the middle; without this tap every later tap
+# lands on the card and the shots stay identical.
+tap(180, 495, 3)
+shot("main-1b-after-welcome")
+# the app renders LTR until its own language button is used once: the nav came out mirrored vs Joe's phone
+tap(330, 65, 4)
+shot("main-1c-lang")
+tap(330, 65, 4)
+shot("main-1d-lang2")
 # bottom nav: المشغل | المكتبة | الصوت | أونلاين | المظهر (left to right), bar 44dp tall at the bottom
 tap(245, 588, 5)          # أونلاين
 shot("main-2-online")
