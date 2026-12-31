@@ -262,7 +262,12 @@ for p in ("android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_M
           "android.permission.POST_NOTIFICATIONS"):
     sh("adb", "shell", "pm", "grant", PRO, p)
     sh("adb", "shell", "pm", "grant", MAIN, p)
-print("WM:", sh("adb", "shell", "wm", "size").stdout.strip(), flush=True)
+# The AVD profile reports its own density, which came out ~456dp wide — not the 360dp of Joe's phone.
+# Pin 1080x1920 at 480dpi so every screenshot is a true 360dp render.
+sh("adb", "shell", "wm", "size", "1080x1920")
+sh("adb", "shell", "wm", "density", "480")
+time.sleep(3)
+print("WM:", sh("adb", "shell", "wm", "size").stdout.strip(), sh("adb", "shell", "wm", "density").stdout.strip(), flush=True)
 
 run_pro()
 print("COORDS", C, flush=True)
