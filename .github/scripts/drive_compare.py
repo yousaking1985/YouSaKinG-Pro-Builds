@@ -135,6 +135,13 @@ def clear_obstacles():
         if not lime_button():
             tapxy(w * 0.5, h * 0.79, 2.5)
 
+def foreground(pkg):
+    out = sh("adb", "shell", "dumpsys", "window", "windows")
+    m = re.findall(r'mCurrentFocus=[^\n]*?' + re.escape(pkg), out or "")
+    if m:
+        return True
+    return (pkg in (out or "")) and ("mCurrentFocus" in (out or "")) and bool(re.search(r'mCurrentFocus=[^\n]*' + re.escape(pkg), out or ""))
+
 def open_app(pkg):
     sh("adb", "shell", "am", "force-stop", pkg)
     sh("adb", "shell", "am", "start", "-W", "-n", ACTS[pkg], "--es", "tab", "online")
@@ -169,9 +176,15 @@ def run_pro():
     if b2: C["library"] = b2
 
     # Results: adb cannot type Arabic, so the debug build takes the query as an intent extra («ykq»).
+    # Percent-encoded: a raw Arabic argv on adb shell left the launch on the launcher screen.
     sh("adb", "shell", "am", "force-stop", PRO)
-    sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online", "--es", "ykq", "\u062d\u0645\u0627\u0642")
-    time.sleep(20)
+    sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online", "--es", "ykq", "%D8%AD%D9%85%D8%A7%D9%82")
+    time.sleep(16)
+    if not foreground(PRO):
+        print("launch with ykq failed, relaunching plain", flush=True)
+        sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online", "--es", "ykq", "%D8%AD%D9%85%D8%A7%D9%82")
+        time.sleep(14)
+    print("foreground:", foreground(PRO), flush=True)
     clear_obstacles()
     shot("pro-results")
     b = find(dump(), "المصادر", "Sources", "مصادر")
