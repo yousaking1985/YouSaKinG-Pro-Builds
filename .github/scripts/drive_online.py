@@ -112,6 +112,38 @@ if inp:
     shot("online-results")
     scroll(800); shot("online-results-2")
 
+    # what the app actually got back, and what the emulator can reach
+    sh("adb", "shell", "logcat", "-d", "-v", "time", "-s", "chromium:*", "System.err:*", "AndroidRuntime:E")
+    open("shots/logcat-search.txt", "w", encoding="utf-8").write(
+        sh("adb", "shell", "logcat", "-d", "-v", "time").stdout[-400000:])
+    probe = []
+    for u in ("https://itunes.apple.com/search?term=fairuz&limit=2",
+              "https://api.deezer.com/search?q=fairuz&limit=2",
+              "https://albumaty.com/search.php?q=fairuz"):
+        r = sh("adb", "shell", "toybox", "wget", "-O", "-", u)
+        probe.append("== %s\nexit=%s out=%s\nerr=%s" % (u, r.returncode, (r.stdout or "")[:400], (r.stderr or "")[:200]))
+    open("shots/network-probe.txt", "w", encoding="utf-8").write("\n".join(probe))
+    print("PROBE", "\n".join(probe)[:1500], flush=True)
+
+    # the sources button, open, so every source state is visible
+    b = find(dump("src"), "المصادر", "Sources", "مصادر")
+    if b:
+        tap(b, 2); shot("online-sources"); tap(b, 1)
+
+    # a second query, an English song
+    tap(inp, 1.5)
+    sh("adb", "shell", "input", "keyevent", "123")  # end
+    for _ in range(30):
+        sh("adb", "shell", "input", "keyevent", "67")
+    sh("adb", "shell", "input", "text", "adele")
+    time.sleep(1)
+    b2 = find(dump("q2"), "بحث", "Search")
+    if b2: tap(b2, 1)
+    time.sleep(10)
+    sh("adb", "shell", "input", "keyevent", "4")
+    time.sleep(1)
+    shot("online-results-adele")
+
 b = find(dump("r"), "راديو", "Radio")
 if b:
     tap(b, 3)
