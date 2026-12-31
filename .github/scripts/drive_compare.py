@@ -133,6 +133,14 @@ def open_app(pkg):
     sh("adb", "shell", "am", "force-stop", pkg)
     sh("adb", "shell", "am", "start", "-W", "-n", ACTS[pkg], "--es", "tab", "online")
     time.sleep(20 if pkg == MAIN else 14)
+    if pkg == MAIN:
+        # main's own code: `if(!ls0('yk-wel')){$('wel').hidden=false;ls('yk-wel',1)}` — the welcome card is
+        # shown once and flagged straight away, so a second launch never shows it. Taps into its WebView were
+        # being ignored, so relaunching is the reliable way past it.
+        sh("adb", "shell", "am", "force-stop", pkg)
+        time.sleep(1)
+        sh("adb", "shell", "am", "start", "-W", "-n", ACTS[pkg], "--es", "tab", "online")
+        time.sleep(18)
     clear_obstacles()
 
 def run_pro():
