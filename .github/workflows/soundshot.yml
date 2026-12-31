@@ -31,7 +31,7 @@ jobs:
       - name: Fetch the Pro APK
         run: |
           set -e
-          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.237-437-debug.apk"
+          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.239-439-debug.apk"
           ls -l pro.apk
 
       - name: Seed prefs

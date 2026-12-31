@@ -56,6 +56,11 @@ def shot(tag):
     print("SHOT", tag, flush=True)
 
 sh("adb", "install", "-r", "pro.apk")
+# Joe's phone is 360dp wide (1080 px at 480 dpi); the pixel_4 AVD is 393dp, so pin the density to match his screen.
+sh("adb", "shell", "wm", "density", "480")
+sh("adb", "shell", "wm", "size", "1080x1920")
+time.sleep(3)
+print("WM:", sh("adb", "shell", "wm", "size").stdout.strip(), sh("adb", "shell", "wm", "density").stdout.strip(), flush=True)
 for p in ("android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_AUDIO",
           "android.permission.POST_NOTIFICATIONS"):
     sh("adb", "shell", "pm", "grant", PRO, p)
