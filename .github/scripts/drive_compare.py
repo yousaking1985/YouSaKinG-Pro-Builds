@@ -163,6 +163,11 @@ def open_app(pkg):
         time.sleep(1)
         sh("adb", "shell", "am", "start", "-W", "-n", ACTS[pkg], "--es", "tab", "online")
         time.sleep(18)
+        # The card can still be up if the relaunch was too quick; tap its lime button until it is gone.
+        for _ in range(4):
+            if not lime_button():
+                break
+            time.sleep(2)
     clear_obstacles()
 
 def _safe(fn):
