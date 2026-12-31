@@ -65,14 +65,31 @@ for f in ("welcome.xml", "bgask.xml", "capture.xml"):
     sh("adb", "shell", "run-as", PRO, "sh", "-c",
        "mkdir -p shared_prefs; cp /data/local/tmp/%s shared_prefs/%s" % (f, f))
 
-sh("adb", "shell", "logcat", "-c")
-sh("adb", "shell", "am", "force-stop", PRO)
-sh("adb", "shell", "am", "start", "-n", PRO + "/com.yousaking.pro.MainActivity", "--es", "tab", "sound")
-time.sleep(14)
+sh("adb", "shell", "run-as", PRO, "rm", "-f", "files/crash.txt")
+
+def launch():
+    sh("adb", "shell", "logcat", "-c")
+    sh("adb", "shell", "am", "force-stop", PRO)
+    r = sh("adb", "shell", "am", "start", "-W", "-n", PRO + "/com.yousaking.pro.MainActivity", "--es", "tab", "sound")
+    print("AM START:", (r.stdout or "")[:200], (r.stderr or "")[:200], flush=True)
+    time.sleep(15)
+    return dump("launch")
+
+xml = launch()
+if not find(xml, "إكوالايزر", "Equalizer", "الصوت", "Sound"):
+    # the launch landed on the system App Info page — the app died. Keep the evidence and try once more.
+    sh("adb", "shell", "screencap", "-p", "/sdcard/dead.png")
+    sh("adb", "pull", "/sdcard/dead.png", "shots/dead.png")
+    cf = sh("adb", "shell", "run-as", PRO, "cat", "files/crash.txt")
+    open("shots/app-crash.txt", "w", encoding="utf-8").write((cf.stdout or "") + (cf.stderr or ""))
+    print("APP CRASH FILE:", (cf.stdout or "")[:1500], flush=True)
+    sh("adb", "shell", "am", "force-stop", PRO)
+    time.sleep(2)
+    xml = launch()
 
 log = sh("adb", "shell", "logcat", "-d", "-v", "brief").stdout or ""
 open("shots/logcat.txt", "w", encoding="utf-8").write(log[-200000:])
-crash = [l for l in log.splitlines() if "FATAL" in l or "AndroidRuntime" in l]
+crash = [l for l in log.splitlines() if "FATAL EXCEPTION" in l or ("AndroidRuntime" in l and "yousaking" in l)]
 open("shots/crash.txt", "w", encoding="utf-8").write("\n".join(crash[:200]))
 print("CRASH LINES:", len(crash), flush=True)
 
