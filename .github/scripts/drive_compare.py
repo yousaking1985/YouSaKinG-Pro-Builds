@@ -206,19 +206,30 @@ def run_pro():
     if C.get("library"):
         tap(C["library"], 3)
         shot("pro-library")
+        # the reciter button: any node inside the library pane whose text is a reader name, else the
+        # left-hand dropdown (recorded from the previous run as a 960x72 strip under the search field)
+        rec = None
         for n in nodes(dump()):
-            if "الشاطري" in n["text"] or "القارئ" in n["text"] or n["desc"].startswith("اختر"):
-                C["reciter"] = n["b"]; tap(n["b"], 3); shot("pro-dlg-reciter")
-                c = find(dump(), "إغلاق", "Close")
-                if c:
-                    C["close"] = c; tap(c, 2)
-                break
-        for n in nodes(dump()):
-            if "حفص" in n["text"] or "عاصم" in n["text"] or n["desc"].startswith("الروايات"):
-                C["riwaya"] = n["b"]; tap(n["b"], 3); shot("pro-dlg-riwayat")
-                c = find(dump(), "إغلاق", "Close")
-                if c: tap(c, 2)
-                break
+            w = n["b"][2] - n["b"][0]
+            h = n["b"][3] - n["b"][1]
+            if w > 700 and 50 < h < 90 and n["b"][1] > 700 and n["b"][1] < 1200:
+                rec = n["b"]; break
+        if rec is None:
+            rec = [540, 900, 1020, 960]
+        C["reciter"] = rec
+        tap(rec, 3); shot("pro-dlg-reciter")
+        c = find(dump(), "إغلاق", "Close")
+        if c:
+            C["close"] = c; tap(c, 2)
+        else:
+            tapxy(540, 1830, 2)
+        # the riwaya button sits to the left of the reciter one, same band
+        riw = [rec[0] - 460 if rec[0] > 460 else 60, rec[1], rec[0] - 20 if rec[0] > 460 else 520, rec[3]]
+        C["riwaya"] = riw
+        tap(riw, 3); shot("pro-dlg-riwayat")
+        c = find(dump(), "إغلاق", "Close")
+        if c: tap(c, 2)
+        else: tapxy(540, 1830, 2)
 
 def run_main():
     """Replay the same states on main with the coordinates Pro recorded."""
