@@ -266,5 +266,6 @@ print("WM:", sh("adb", "shell", "wm", "size").stdout.strip(), flush=True)
 
 run_pro()
 print("COORDS", C, flush=True)
-run_main()
+if "main" in (os.environ.get("SHOOT") or ""):
+    run_main()
 print("DONE", flush=True)
