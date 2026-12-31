@@ -1,0 +1,53 @@
+name: Main shots
+# الأساسي 5.4.7 and Pro, same emulator, same 360dp states, side by side.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/compare.yml'
+      - '.github/scripts/drive_main.py'
+      - '.github/scripts/compose_compare.py'
+
+permissions:
+  contents: write
+
+jobs:
+  mainshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free emulator disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Fetch both APKs
+        run: |
+          set -e
+          curl -sL -o main.apk "https://github.com/yousaking1985/YouSaKinG-Updates/releases/download/v5.4.7-b117/YouSaKinG-5.4.7.apk"
+          ls -l main.apk
+      - name: Pillow
+        run: pip install --quiet pillow
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 5
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          script: |
+            adb install -r main.apk
+            python3 .github/scripts/drive_main.py || true
+      - name: Publish
+        run: |
+          ls -l shots | head -60
+          mkdir -p pub && cp shots/*.png pub/ 2>/dev/null || true
+          cd pub && git init -q && git checkout -q -b mainshots && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -q -m "compare capture" || true
+          git push -f "https://x-access-token:${{ secrets.GH_PAT }}@github.com/yousaking1985/YouSaKinG-Pro-Builds.git" mainshots || true
