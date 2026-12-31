@@ -46,6 +46,6 @@ jobs:
       - name: Publish
         run: |
           mkdir -p pub && cp shots/pro-*.png pub/ 2>/dev/null || true
-          cd pub && git init -q && git checkout -q -b pro && git config user.email a@b.c && git config user.name ci
+          cd pub && git init -q && git checkout -q -b pro-$SECTION && git config user.email a@b.c && git config user.name ci
           git add . && git commit -q -m "pro shots" || true
-          git push -f "https://x-access-token:${{ secrets.GH_PAT }}@github.com/yousaking1985/YouSaKinG-Pro-Builds.git" pro || true
+          git push -f "https://x-access-token:${{ secrets.GH_PAT }}@github.com/yousaking1985/YouSaKinG-Pro-Builds.git" pro-$SECTION || true
