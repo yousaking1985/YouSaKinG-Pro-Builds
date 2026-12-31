@@ -136,11 +136,11 @@ def clear_obstacles():
             tapxy(w * 0.5, h * 0.79, 2.5)
 
 def foreground(pkg):
-    out = sh("adb", "shell", "dumpsys", "window", "windows")
-    m = re.findall(r'mCurrentFocus=[^\n]*?' + re.escape(pkg), out or "")
-    if m:
-        return True
-    return (pkg in (out or "")) and ("mCurrentFocus" in (out or "")) and bool(re.search(r'mCurrentFocus=[^\n]*' + re.escape(pkg), out or ""))
+    """True when the focused window belongs to pkg (the launch extra is easy to get wrong)."""
+    r = sh("adb", "shell", "dumpsys", "window", "windows")
+    out = (r.stdout or "") + (r.stderr or "")
+    m = re.search(r'mCurrentFocus=[^\n]*', out)
+    return bool(m) and (pkg in m.group(0))
 
 def open_app(pkg):
     sh("adb", "shell", "am", "force-stop", pkg)
