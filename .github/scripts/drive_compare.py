@@ -121,8 +121,10 @@ def lime_button():
 
 def clear_obstacles():
     w, h = screen_size()
+    # an ANR dialog («Pixel Launcher isn't responding») once ended up in a library screenshot.
     labels = ("يلا نبدأ", "Let's start", "Start", "انتظر", "Wait", "موافق", "Allow",
-              "حسناً", "حسنا", "لاحقًا", "لاحقا", "سماح", "OK")
+              "حسناً", "حسنا", "لاحقًا", "لاحقا", "سماح", "OK",
+              "Close app", "إغلاق التطبيق", "إغلاق")
     for step in range(14):
         xml = dump()
         p = re.search(r'package="([^"]+)"', xml or "")
