@@ -222,6 +222,10 @@ def run_pro():
             b = find(dump(), "بحث", "Search")
             if b: tap(b, 1)
     time.sleep(28)
+    # Why a search comes back empty: the app logs its query (YKQ) and we test the network from the device.
+    print("logcat YKQ:", sh("adb", "logcat", "-d", "-s", "YKQ").stdout.strip()[-800:], flush=True)
+    print("net test:", sh("adb", "shell", "ping", "-c", "2", "www.albumaty.com").stdout.strip()[:300], flush=True)
+    print("http test:", sh("adb", "shell", "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "https://www.albumaty.com/search.php?q=%D8%AD%D9%85%D8%A7%D9%82").stdout.strip()[:120], flush=True)
     clear_obstacles()
     shot("pro-results")
 
