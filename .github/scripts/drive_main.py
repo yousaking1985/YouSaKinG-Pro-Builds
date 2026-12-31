@@ -28,6 +28,37 @@ def held(x, y, wait=2.5):
     time.sleep(wait)
 
 
+
+def tabs_present():
+    """True when the three tab boxes (y 88..126dp) are on screen: that is main's Online tab."""
+    from PIL import Image
+    import numpy as np
+    sh("adb", "shell", "screencap", "-p", "/sdcard/chk.png")
+    sh("adb", "pull", "/sdcard/chk.png", "/tmp/chk.png")
+    try:
+        a = np.array(Image.open("/tmp/chk.png").convert("RGB")).astype(int)
+    except Exception:
+        return False
+    band = a[88*3:126*3, :, :].mean(2) > 70
+    return band.sum() > 3000
+
+
+def open_online():
+    """main's WebView sometimes eats the nav tap; try a short tap, then a held one, and verify."""
+    for method in ("tap", "held"):
+        for attempt in range(3):
+            if method == "tap":
+                sh("adb", "shell", "input", "tap", str(NAV[0]), str(NAV[1]))
+                time.sleep(2.5)
+            else:
+                held(*NAV, wait=2.5)
+            if tabs_present():
+                print("online open via", method, attempt, flush=True)
+                return True
+            print("nav tap did not open online:", method, attempt, flush=True)
+    print(sh("adb", "shell", "dumpsys", "activity", "activities").stdout[-1500:], flush=True)
+    return False
+
 def shot(tag):
     path = "shots/%s.png" % tag
     for _ in range(4):
@@ -84,7 +115,7 @@ for _ in range(3):
         break
     time.sleep(2)
 
-held(*NAV, wait=5)
+open_online()
 shot("main-songs")
 held(*SRC, wait=2.5)
 shot("main-sources")
