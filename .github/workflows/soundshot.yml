@@ -55,7 +55,7 @@ jobs:
           api-level: 33
           target: google_apis
           arch: x86_64
-          profile: pixel_4
+          profile: Nexus 5
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
           script: |
