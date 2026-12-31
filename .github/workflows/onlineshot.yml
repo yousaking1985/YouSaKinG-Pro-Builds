@@ -28,7 +28,7 @@ jobs:
       - name: Fetch the Pro APK
         run: |
           set -e
-          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.239-439-debug.apk"
+          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.240-440-debug.apk"
           ls -l pro.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
