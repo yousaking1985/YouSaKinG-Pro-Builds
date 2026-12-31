@@ -1,5 +1,7 @@
 # Radio tab, both apps, same CI emulator at 360dp. The main app is a WebView: it exposes no accessibility
-# nodes, so it is driven by fixed coordinates (its layout is deterministic at 360dp), not by node search.
+# nodes, so it is driven by fixed coordinates (its layout is deterministic at 360dp). A plain `input tap`
+# turned out to be swallowed by the WebView, so every press is a 120ms touch and is retried until the
+# screenshot actually changes.
 import subprocess, time, os
 
 os.makedirs("shots", exist_ok=True)
@@ -12,33 +14,33 @@ S = 3  # 1080px / 360dp
 def sh(*a):
     return subprocess.run(a, capture_output=True, text=True)
 
-def shot(name):
-    with open("shots/%s.png" % name, "wb") as f:
-        subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f)
-    print("shot", name, flush=True)
-
-def tap(x_dp, y_dp, wait=3.0):
-    sh("adb", "shell", "input", "tap", str(int(x_dp * S)), str(int(y_dp * S)))
-    print("tap", x_dp, y_dp, flush=True)
-    time.sleep(wait)
-
 def cap():
     return subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
 
-def tap_until(name, x_dp, y_dp, tries=5, wait=4.0):
-    """Tap and keep tapping until the screen actually changes: the WebView ignores taps while it loads."""
+def save(name, data):
+    with open("shots/%s.png" % name, "wb") as f:
+        f.write(data)
+    print("shot", name, flush=True)
+
+def press(x_dp, y_dp, ms=120, wait=3.0):
+    px, py = int(x_dp * S), int(y_dp * S)
+    sh("adb", "shell", "input", "swipe", str(px), str(py), str(px), str(py), str(ms))
+    print("press", x_dp, y_dp, flush=True)
+    time.sleep(wait)
+
+def press_until(name, points, tries=3, wait=4.0):
     prev = cap()
-    for i in range(tries):
-        sh("adb", "shell", "input", "tap", str(int(x_dp * S)), str(int(y_dp * S)))
-        time.sleep(wait)
-        cur = cap()
-        if cur != prev:
-            open("shots/%s.png" % name, "wb").write(cur)
-            print("tap_until", name, "changed on try", i + 1, flush=True)
-            return True
-        prev = cur
-    open("shots/%s.png" % name, "wb").write(prev)
-    print("tap_until", name, "NO CHANGE after", tries, flush=True)
+    for t in range(tries):
+        for (x, y) in points:
+            press(x, y, 120, wait)
+            cur = cap()
+            if cur != prev:
+                save(name, cur)
+                print("changed on", (x, y), "try", t + 1, flush=True)
+                return True
+            prev = cur
+    save(name, prev)
+    print("NO CHANGE for", name, flush=True)
     return False
 
 sh("adb", "shell", "wm", "size", "1080x1920")
@@ -54,26 +56,30 @@ print("FONT:", sh("adb", "shell", "settings", "get", "system", "font_scale").std
 sh("adb", "shell", "am", "force-stop", MAIN)
 sh("adb", "shell", "am", "start", "-W", "-n", ACTS[MAIN])
 time.sleep(20)
-shot("main-1-launch")
-# a fresh install opens a welcome card with «يلا يبدأ» in the middle; without this tap every later tap
-# lands on the card and the shots stay identical.
-tap_until("main-1b-after-welcome", 180, 495)
-# the app renders LTR until its own language button is used once: the nav came out mirrored vs Joe's phone
-tap(330, 65, 4)
-shot("main-1c-lang")
-tap(330, 65, 4)
-shot("main-1d-lang2")
-# bottom nav: المشغل | المكتبة | الصوت | أونلاين | المظهر (left to right), bar 44dp tall at the bottom
-tap_until("main-2-online", 245, 588)   # أونلاين
-# online tabs: مكتبة | راديو | الأغاني, 39dp tall, the row starts 113dp from the top
-tap_until("main-3-radio", 180, 132)    # راديو
+save("main-1-launch", cap())
+print("focus:", sh("adb", "shell", "dumpsys", "window", "|", "grep", "-i", "mCurrentFocus").stdout.strip(), flush=True)
+
+# a fresh install opens a welcome card with «يلا يبدأ» in the middle
+ok = press_until("main-1b-after-welcome", [(180, 505), (180, 500), (150, 505), (210, 505)])
+if not ok:
+    sh("adb", "shell", "input", "keyevent", "4")
+    time.sleep(4)
+    save("main-1c-back", cap())
+
+# bottom nav: أونلاين is the 4th button from the left in Arabic (x 212..278), the 2nd in LTR
+press_until("main-2-online", [(245, 588), (107, 588)])
+# online tabs: مكتبة | راديو | الأغاني - راديو is the middle one either way
+press_until("main-3-radio", [(180, 132), (180, 130)])
 time.sleep(3)
-shot("main-4-radio")
+save("main-4-radio", cap())
+print("focus2:", sh("adb", "shell", "dumpsys", "window", "|", "grep", "-i", "mCurrentFocus").stdout.strip(), flush=True)
 
 # --- البرو ---
 sh("adb", "shell", "am", "force-stop", PRO)
 sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online")
-time.sleep(12)
-tap(180, 116, 4)          # راديو (Pro's tab row sits 16dp higher; measured, not guessed)
-shot("pro-radio")
+time.sleep(14)
+save("pro-1-online", cap())
+press_until("pro-radio", [(180, 116)])
+time.sleep(2)
+save("pro-radio2", cap())
 print("DONE", flush=True)
