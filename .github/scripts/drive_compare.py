@@ -168,6 +168,17 @@ def run_pro():
     b2 = find(dump(), "مكتبة", "Library")
     if b2: C["library"] = b2
 
+    # Results: adb cannot type Arabic, so the debug build takes the query as an intent extra («ykq»).
+    sh("adb", "shell", "am", "force-stop", PRO)
+    sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online", "--es", "ykq", "\u062d\u0645\u0627\u0642")
+    time.sleep(20)
+    clear_obstacles()
+    shot("pro-results")
+    b = find(dump(), "المصادر", "Sources", "مصادر")
+    if b:
+        C["sources"] = b
+        tap(b, 2); shot("pro-sources"); tap(b, 1)
+
     # a search, so the results state is captured too
     inp = None
     for n in nodes(dump()):
