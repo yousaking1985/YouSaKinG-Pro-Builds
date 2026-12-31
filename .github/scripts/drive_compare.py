@@ -1,7 +1,7 @@
 # Real screenshots of BOTH apps on the same CI emulator at 360dp (Nexus 5), same states.
 # Pro is driven by accessibility nodes; main is a WebView that exposes none, so its states are replayed
 # with the coordinates recorded while driving Pro (both apps share the same 360dp layout).
-import subprocess, time, os, re
+import subprocess, time, os, re, tempfile
 
 os.makedirs("shots", exist_ok=True)
 MAIN = "com.YouSaKinG.app"
@@ -156,6 +156,14 @@ def open_app(pkg):
         time.sleep(18)
     clear_obstacles()
 
+def _safe(fn):
+    try:
+        fn()
+    except Exception as e:
+        import traceback; traceback.print_exc()
+        print("section failed:", e, flush=True)
+
+
 def run_pro():
     """Drive Pro by nodes and record every coordinate it needs for the replay on main."""
     open_app(PRO)
@@ -308,8 +316,9 @@ time.sleep(3)
 print("FONT_SCALE:", sh("adb", "shell", "settings", "get", "system", "font_scale").stdout.strip(), flush=True)
 print("WM:", sh("adb", "shell", "wm", "size").stdout.strip(), sh("adb", "shell", "wm", "density").stdout.strip(), flush=True)
 
-run_pro()
+_safe(run_pro)
 print("COORDS", C, flush=True)
-if "main" in (os.environ.get("SHOOT") or ""):
-    run_main()
+# compare.yml does not set SHOOT, and main is exactly what it needs: default to capturing both apps.
+if "main" in (os.environ.get("SHOOT") or "main"):
+    _safe(run_main)
 print("DONE", flush=True)
