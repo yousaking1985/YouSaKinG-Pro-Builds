@@ -2,7 +2,8 @@
 import os, glob
 from PIL import Image, ImageDraw, ImageFont
 
-STATES = ["songs", "results", "radio", "radio2", "library"]
+STATES = ["songs", "sources", "results", "radio", "radio2", "radio-playing", "library",
+          "dlg-reciter", "dlg-riwayat"]
 LABELS = {"main": "MAIN 5.4.7", "pro": "PRO"}
 font = None
 for c in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",

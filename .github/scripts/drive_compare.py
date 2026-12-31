@@ -104,16 +104,47 @@ def capture(pkg, prefix):
         time.sleep(1)
         shot(prefix + "-results")
 
+    # the sources panel, open, in the same state for both apps
+    b = find(dump(), "المصادر", "Sources", "مصادر")
+    if b:
+        tap(b, 2); shot(prefix + "-sources"); tap(b, 1)
+
     b = find(dump(), "راديو", "Radio")
     if b:
         tap(b, 3)
         shot(prefix + "-radio")
         scroll(800); shot(prefix + "-radio2")
+        # open the first category and start the first station, so the playing strip is captured too
+        for label in ("قرآن", "أخبار", "دراما", "ماسبيرو", "موسيقى ومنوعات"):
+            c = find(dump(), label)
+            if c:
+                tap(c, 3)
+                break
+        st = None
+        for n in nodes(dump()):
+            if n["desc"].startswith("تشغيل ") or n["desc"].startswith("Play "):
+                st = n["b"]; break
+        if st:
+            tap(st, 8)
+            shot(prefix + "-radio-playing")
 
     b = find(dump(), "مكتبة", "Library")
     if b:
         tap(b, 3)
         shot(prefix + "-library")
+        # the two library dialogs: the reciter picker and the riwaya list
+        for n in nodes(dump()):
+            if n["desc"].startswith("اختر") or "الشاطري" in n["text"] or "القارئ" in n["text"]:
+                tap(n["b"], 3); shot(prefix + "-dlg-reciter")
+                c = find(dump(), "إغلاق", "Close")
+                if c: tap(c, 2)
+                break
+        for n in nodes(dump()):
+            if "حفص" in n["text"] or "عاصم" in n["text"] or n["desc"].startswith("الروايات"):
+                tap(n["b"], 3); shot(prefix + "-dlg-riwayat")
+                c = find(dump(), "إغلاق", "Close")
+                if c: tap(c, 2)
+                break
 
 for p in ("android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_AUDIO",
           "android.permission.POST_NOTIFICATIONS"):
