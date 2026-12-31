@@ -60,7 +60,23 @@ def shot(tag):
     dump(tag)
     print("SHOT", tag, flush=True)
 
+def screen_size():
+    out = sh("adb", "shell", "wm", "size").stdout
+    m = re.search(r"(\d+)x(\d+)", out or "")
+    return (int(m.group(1)), int(m.group(2))) if m else (540, 1140)
+
 def clear_obstacles(tag):
+    # The welcome card («أهلاً بيك» / «يلا نبدأ») is a WebView, so uiautomator sometimes reports no nodes at
+    # all; fall back to tapping the button where it is drawn.
+    w, h = screen_size()
+    for _ in range(3):
+        xml = dump()
+        if find(xml, "يلا نبدأ", "Let's start", "Let\u2019s start", "Start"):
+            break
+        if "أهلاً" in (xml or "") or "YouSaKinG" in (xml or "") or True:
+            tapxy(w * 0.5, h * 0.79, 2.5)
+        if find(dump(), "الأغاني", "Songs", "راديو"):
+            break
     for step in range(10):
         xml = dump()
         p = re.search(r'package="([^"]+)"', xml or "")
