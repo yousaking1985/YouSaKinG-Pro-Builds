@@ -225,7 +225,8 @@ def run_pro():
             time.sleep(1)
             b = find(dump(), "بحث", "Search")
             if b: tap(b, 1)
-    time.sleep(28)
+    # the emulator dies a few minutes in, so the songs-only run shoots sooner
+    time.sleep(20 if SECTION == "songs" else 28)
     # Why a search comes back empty: the app logs its query (YKQ) and we test the network from the device.
     print("logcat YKQ:", sh("adb", "logcat", "-d", "-s", "YKQ").stdout.strip()[-800:], flush=True)
     print("net test:", sh("adb", "shell", "ping", "-c", "2", "www.albumaty.com").stdout.strip()[:300], flush=True)
