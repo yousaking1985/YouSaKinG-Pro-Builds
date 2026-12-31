@@ -41,7 +41,6 @@ jobs:
             adb install -r main.apk || true
             adb install -r pro.apk || true
             pip install --quiet pillow
-            python3 .github/scripts/probe_main_input.py || true
             python3 .github/scripts/drive_radio.py || true
       - name: Publish
         run: |

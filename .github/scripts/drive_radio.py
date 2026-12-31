@@ -1,15 +1,16 @@
-# Radio tab, both apps, same CI emulator at 360dp. The main app is a WebView: it exposes no accessibility
-# nodes, so it is driven by fixed coordinates (its layout is deterministic at 360dp). A plain `input tap`
-# turned out to be swallowed by the WebView, so every press is a 120ms touch and is retried until the
-# screenshot actually changes.
-import subprocess, time, os
+# Radio tab, both apps, same CI emulator at 360dp. الأساسي is a WebView with no accessibility nodes, so it
+# is driven by fixed coordinates. Two things bit us: a permission dialog sat on top of the app (so every tap
+# went to the dialog), and a cold start can take longer than the wait (the launcher still had focus). Both
+# are handled here: permissions are pre-granted and every step waits for the app window to own the focus.
+import subprocess, time, os, io
+from PIL import Image, ImageChops
 
 os.makedirs("shots", exist_ok=True)
 MAIN = "com.YouSaKinG.app"
 PRO = "com.yousaking.pro.debug"
 ACTS = {MAIN: MAIN + "/com.YouSaKinG.app.MainActivity",
         PRO: PRO + "/com.yousaking.pro.MainActivity"}
-S = 3  # 1080px / 360dp
+S = 3
 
 def sh(*a):
     return subprocess.run(a, capture_output=True, text=True)
@@ -18,30 +19,53 @@ def cap():
     return subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
 
 def save(name, data):
-    with open("shots/%s.png" % name, "wb") as f:
-        f.write(data)
+    open("shots/%s.png" % name, "wb").write(data)
     print("shot", name, flush=True)
 
-def press(x_dp, y_dp, ms=120, wait=3.0):
+def focus():
+    return sh("adb", "shell", "dumpsys", "window", "|", "grep", "-i", "mCurrentFocus").stdout.strip()
+
+def wait_focus(pkg, secs=90):
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        if pkg in focus():
+            print("focus ok:", pkg, "after", int(time.time() - t0), "s", flush=True)
+            return True
+        time.sleep(3)
+    print("focus NEVER:", pkg, "last:", focus(), flush=True)
+    return False
+
+def diff(a, b):
+    ia = Image.open(io.BytesIO(a)).convert("L").crop((0, 120, 1080, 1920))
+    ib = Image.open(io.BytesIO(b)).convert("L").crop((0, 120, 1080, 1920))
+    d = ImageChops.difference(ia, ib)
+    h = d.histogram()
+    return round(sum(h[25:]) / (ia.size[0] * ia.size[1]) * 100, 2)
+
+def press(x_dp, y_dp, ms=120, wait=3.5):
     px, py = int(x_dp * S), int(y_dp * S)
     sh("adb", "shell", "input", "swipe", str(px), str(py), str(px), str(py), str(ms))
-    print("press", x_dp, y_dp, flush=True)
     time.sleep(wait)
 
-def press_until(name, points, tries=3, wait=4.0):
+def press_until(name, points, tries=3, wait=4.0, need=2.0):
     prev = cap()
     for t in range(tries):
         for (x, y) in points:
             press(x, y, 120, wait)
             cur = cap()
-            if cur != prev:
+            d = diff(prev, cur)
+            if d >= need:
                 save(name, cur)
-                print("changed on", (x, y), "try", t + 1, flush=True)
+                print(name, "changed on", (x, y), "try", t + 1, "diff%", d, flush=True)
                 return True
             prev = cur
     save(name, prev)
-    print("NO CHANGE for", name, flush=True)
+    print(name, "NO CHANGE", flush=True)
     return False
+
+GRANTS = ["android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_IMAGES",
+          "android.permission.READ_MEDIA_VIDEO", "android.permission.POST_NOTIFICATIONS",
+          "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
 
 sh("adb", "shell", "wm", "size", "1080x1920")
 sh("adb", "shell", "wm", "density", "480")
@@ -52,32 +76,38 @@ time.sleep(3)
 print("WM:", sh("adb", "shell", "wm", "size").stdout.strip(), sh("adb", "shell", "wm", "density").stdout.strip(), flush=True)
 print("FONT:", sh("adb", "shell", "settings", "get", "system", "font_scale").stdout.strip(), flush=True)
 
+for pkg in (MAIN, PRO):
+    for g in GRANTS:
+        sh("adb", "shell", "pm", "grant", pkg, g)
+print("grants done", flush=True)
+
 # --- الأساسي 5.4.7 ---
 sh("adb", "shell", "am", "force-stop", MAIN)
-sh("adb", "shell", "am", "start", "-W", "-n", ACTS[MAIN])
-time.sleep(20)
+sh("adb", "shell", "am", "start", "-n", ACTS[MAIN])
+wait_focus(MAIN)
+time.sleep(8)
 save("main-1-launch", cap())
-print("focus:", sh("adb", "shell", "dumpsys", "window", "|", "grep", "-i", "mCurrentFocus").stdout.strip(), flush=True)
 
 # a fresh install opens a welcome card with «يلا يبدأ» in the middle
-ok = press_until("main-1b-after-welcome", [(180, 505), (180, 500), (150, 505), (210, 505)])
-if not ok:
+if not press_until("main-1b-after-welcome", [(180, 505), (180, 500), (150, 505), (210, 505)]):
     sh("adb", "shell", "input", "keyevent", "4")
     time.sleep(4)
     save("main-1c-back", cap())
 
-# bottom nav: أونلاين is the 4th button from the left in Arabic (x 212..278), the 2nd in LTR
+# bottom nav: أونلاين is the 4th button from the left in Arabic (212..278), the 2nd in LTR (75..139)
 press_until("main-2-online", [(245, 588), (107, 588)])
+save("main-2b-online", cap())
 # online tabs: مكتبة | راديو | الأغاني - راديو is the middle one either way
 press_until("main-3-radio", [(180, 132), (180, 130)])
 time.sleep(3)
 save("main-4-radio", cap())
-print("focus2:", sh("adb", "shell", "dumpsys", "window", "|", "grep", "-i", "mCurrentFocus").stdout.strip(), flush=True)
+print("focus_radio:", focus(), flush=True)
 
 # --- البرو ---
 sh("adb", "shell", "am", "force-stop", PRO)
-sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online")
-time.sleep(14)
+sh("adb", "shell", "am", "start", "-n", ACTS[PRO], "--es", "tab", "online")
+wait_focus(PRO)
+time.sleep(8)
 save("pro-1-online", cap())
 press_until("pro-radio", [(180, 116)])
 time.sleep(2)
