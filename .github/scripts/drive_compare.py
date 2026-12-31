@@ -146,6 +146,10 @@ def open_app(pkg):
 def run_pro():
     """Drive Pro by nodes and record every coordinate it needs for the replay on main."""
     open_app(PRO)
+    nav = find(dump(), "أونلاين", "Online")
+    if nav:
+        C["nav"] = nav
+        tap(nav, 4)
     shot("pro-songs")
 
     b = find(dump(), "المصادر", "Sources", "مصادر")
@@ -213,6 +217,9 @@ def run_pro():
 def run_main():
     """Replay the same states on main with the coordinates Pro recorded."""
     open_app(MAIN)
+    # main's WebView exposes no nodes, so its Online tab is opened by the coordinate Pro reported.
+    if C.get("nav"):
+        tap(C["nav"], 4)
     shot("main-songs")
     if C.get("sources"):
         tap(C["sources"], 2); shot("main-sources"); tap(C["sources"], 1)
