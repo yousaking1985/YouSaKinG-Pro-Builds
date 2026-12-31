@@ -175,16 +175,14 @@ def run_pro():
     b2 = find(dump(), "مكتبة", "Library")
     if b2: C["library"] = b2
 
-    # Results: adb cannot type Arabic, so the debug build takes the query as an intent extra («ykq»).
-    # Percent-encoded: a raw Arabic argv on adb shell left the launch on the launcher screen.
+    # Results: adb cannot type Arabic, so the debug build reads the proof query from /sdcard/ykq.txt on start.
+    qfile = os.path.join(tempfile.gettempdir(), "ykq.txt")
+    open(qfile, "w", encoding="utf-8").write("\u062d\u0645\u0627\u0642")
+    sh("adb", "push", qfile, "/sdcard/ykq.txt")
     sh("adb", "shell", "am", "force-stop", PRO)
-    sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online", "--es", "ykq", "%D8%AD%D9%85%D8%A7%D9%82")
+    sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online")
     time.sleep(16)
-    if not foreground(PRO):
-        print("launch with ykq failed, relaunching plain", flush=True)
-        sh("adb", "shell", "am", "start", "-W", "-n", ACTS[PRO], "--es", "tab", "online", "--es", "ykq", "%D8%AD%D9%85%D8%A7%D9%82")
-        time.sleep(14)
-    print("foreground:", foreground(PRO), flush=True)
+    print("foreground after ykq launch:", foreground(PRO), flush=True)
     clear_obstacles()
     shot("pro-results")
     b = find(dump(), "المصادر", "Sources", "مصادر")
