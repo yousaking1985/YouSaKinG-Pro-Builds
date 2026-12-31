@@ -16,8 +16,8 @@ def save(n, d):
     open("shots/%s.png" % n, "wb").write(d); print("shot", n, flush=True)
 
 def diff(a, b):
-    ia = Image.open(io.BytesIO(a)).convert("L").crop((0, 120, 1080, 1920))
-    ib = Image.open(io.BytesIO(b)).convert("L").crop((0, 120, 1080, 1920))
+    ia = Image.open(io.BytesIO(a)).convert("L").crop((0, 120, 1080, 2460))
+    ib = Image.open(io.BytesIO(b)).convert("L").crop((0, 120, 1080, 2460))
     h = ImageChops.difference(ia, ib).histogram()
     return round(sum(h[25:]) / (ia.size[0] * ia.size[1]) * 100, 2)
 
@@ -28,7 +28,7 @@ def step(name, cmd, wait=3.5, prev=None):
     print(name, "diff%:", diff(prev, cur) if prev else "-", "err:", (r.stderr or "").strip()[:100], flush=True)
     return cur
 
-sh("adb", "shell", "wm", "size", "1080x1920")
+sh("adb", "shell", "wm", "size", "1080x2460")
 sh("adb", "shell", "wm", "density", "480")
 sh("adb", "shell", "settings", "put", "system", "font_scale", "1.0")
 sh("adb", "shell", "settings", "put", "global", "block_untrusted_touches", "0")

@@ -36,8 +36,8 @@ def wait_focus(pkg, secs=90):
     return False
 
 def diff(a, b):
-    ia = Image.open(io.BytesIO(a)).convert("L").crop((0, 120, 1080, 1920))
-    ib = Image.open(io.BytesIO(b)).convert("L").crop((0, 120, 1080, 1920))
+    ia = Image.open(io.BytesIO(a)).convert("L").crop((0, 120, 1080, 2460))
+    ib = Image.open(io.BytesIO(b)).convert("L").crop((0, 120, 1080, 2460))
     d = ImageChops.difference(ia, ib)
     h = d.histogram()
     return round(sum(h[25:]) / (ia.size[0] * ia.size[1]) * 100, 2)
@@ -63,11 +63,27 @@ def press_until(name, points, tries=3, wait=4.0, need=2.0):
     print(name, "NO CHANGE", flush=True)
     return False
 
+
+def find_accent_button(data, ymin=1200):
+    """Locate the big accent button («يلا يبدأ») instead of guessing its centre."""
+    im = Image.open(io.BytesIO(data)).convert("RGB")
+    w, h = im.size
+    px = im.load()
+    xs, ys = [], []
+    for y in range(ymin, h, 4):
+        for x in range(0, w, 4):
+            r, g, b = px[x, y]
+            if g > 200 and r < 140 and b < 120:
+                xs.append(x); ys.append(y)
+    if not xs:
+        return None
+    return (sum(xs) / len(xs) / S, sum(ys) / len(ys) / S)
+
 GRANTS = ["android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_IMAGES",
           "android.permission.READ_MEDIA_VIDEO", "android.permission.POST_NOTIFICATIONS",
           "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
 
-sh("adb", "shell", "wm", "size", "1080x1920")
+sh("adb", "shell", "wm", "size", "1080x2460")
 sh("adb", "shell", "wm", "density", "480")
 sh("adb", "shell", "settings", "put", "system", "font_scale", "1.0")
 sh("adb", "shell", "settings", "put", "system", "font_scale_2", "1.0")
@@ -88,8 +104,12 @@ wait_focus(MAIN)
 time.sleep(8)
 save("main-1-launch", cap())
 
-# a fresh install opens a welcome card with «يلا يبدأ» in the middle
-if not press_until("main-1b-after-welcome", [(180, 505), (180, 500), (150, 505), (210, 505)]):
+# a fresh install opens a welcome card with «يلا يبدأ» in the middle; find the button, do not guess it
+btn = find_accent_button(cap())
+print("welcome button at", btn, flush=True)
+pts = [btn] if btn else []
+pts += [(180, 505), (180, 512), (150, 505), (210, 505)]
+if not press_until("main-1b-after-welcome", pts):
     sh("adb", "shell", "input", "keyevent", "4")
     time.sleep(4)
     save("main-1c-back", cap())
