@@ -193,10 +193,14 @@ else:
 # Results, deterministic: leave only ألبوماتي switched on, so the results are the Albumaty list - the rows
 # Joe's phone shows - instead of whichever provider answers first.
 if sb:
+    if flt:
+        tapxy(flt[0], flt[1], 2.5)      # the panel was closed again above, so open it first
     panel_y = sb[1] + 337 - 42          # first chip row's centre (the panel's own geometry)
     for (cx, cy) in ((290, panel_y), (180, panel_y), (70, panel_y), (70, panel_y + 42), (180, panel_y + 42)):
         tapxy(cx, cy, 1.2)
     print("sources left: albumaty only", flush=True)
+    if flt:
+        tapxy(flt[0], flt[1], 1.5)      # close the panel again before searching
 
 # Results: the debug build reads the proof query from its files dir on start.
 qfile = os.path.join(tempfile.gettempdir(), "ykq.txt")
