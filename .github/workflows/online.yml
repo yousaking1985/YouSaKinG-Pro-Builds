@@ -1,4 +1,4 @@
-name: Online shot
+# Online shot (capture 3.317)
 on:
   workflow_dispatch:
   push:
