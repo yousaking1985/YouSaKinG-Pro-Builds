@@ -170,6 +170,10 @@ def seed(name, path, text):
     print("push " + name + ":", sh("adb", "push", path, tmp).stdout.strip(), sh("adb", "push", path, tmp).stderr.strip(), flush=True)
     r = sh("adb", "shell", "run-as", PRO, "cp", tmp, "files/" + name)
     print("run-as cp " + name + ":", (r.stdout or "").strip(), (r.stderr or "").strip(), flush=True)
+    # say whether the file really landed - the favourites panel has been coming up empty because the copy
+    # was failing silently.
+    ls = sh("adb", "shell", "run-as", PRO, "ls", "-l", "files/")
+    print("files after " + name + ":", (ls.stdout or "").strip().replace("\n", " | "), (ls.stderr or "").strip(), flush=True)
 
 seed("ykfav.txt", favfile, "s|fav1|\u062d\u0645\u0648 \u0627\u0644\u0642\u0645\u0627\u0634\ns|fav2|\u0645\u062d\u0645\u0648\u062f \u0627\u0644\u0634\u0627\u0639\u0631\ng|fav3|\u0639\u0644\u0649 \u0641\u0631\u0627\u0643\u0643|\u0645\u062d\u0645\u062f \u062d\u0645\u0627\u0642\u064a\ng|fav4|\u0631\u0627\u062c\u0639 \u062d\u0633\u0627\u0628\u0627\u062a\u0643|\u0645\u062d\u0645\u062f \u062d\u0645\u0627\u0642\u064a\n")
 # Joe's phone runs الأساسي on the «محيط» accent (#4FD1E0): the capture has to use the same colour or the
