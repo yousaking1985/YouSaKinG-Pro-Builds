@@ -114,11 +114,12 @@ jobs:
           set -e
           VN=$(echo "$APK_NAME" | sed -E 's/.*-v([0-9.]+)-[0-9]+-debug\.apk/\1/')
           echo "release v$VN from $APK_NAME"
-          if gh release view "v$VN" >/dev/null 2>&1; then
-            gh release upload "v$VN" apk/*.apk --clobber
+          REPO="${{ github.repository }}"
+          if gh release view "v$VN" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "v$VN" apk/*.apk --clobber --repo "$REPO"
           else
-            gh release create "v$VN" apk/*.apk --title "YouSaKinG Pro v$VN" \
-              --notes "YouSaKinG Pro v$VN ($APK_NAME) - build ${{ github.sha }}" 
+            gh release create "v$VN" apk/*.apk --repo "$REPO" --target "${{ github.sha }}" \
+              --title "YouSaKinG Pro v$VN" --notes "YouSaKinG Pro v$VN ($APK_NAME) - build ${{ github.sha }}"
           fi
           echo "https://github.com/${{ github.repository }}/releases/download/v$VN/$APK_NAME"
 
