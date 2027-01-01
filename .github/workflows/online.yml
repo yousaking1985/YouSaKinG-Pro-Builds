@@ -1,5 +1,5 @@
 name: Online shot
-# capture 3.353 - chips open, then Deezer rows with covers
+# capture 3.353 - chips open, then scroll to the Deezer rows (covers)
 on:
   workflow_dispatch:
   push:

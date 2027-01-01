@@ -262,6 +262,14 @@ if sbq:
     field = (800, yc - 20, 1000, yc + 20)
 print("FIELD", field, "SEARCHBTN", sbq, flush=True)
 if field:
+    # the app starts with the seeded query already in the field, so the field is emptied first - otherwise
+    # the typed text lands on top of it («fairuzfairuz» searched nothing).
+    for _ in range(3):
+        clr = find(dump(), "\u0645\u0633\u062d", "Clear")
+        if clr:
+            tap(clr, 1)
+        else:
+            break
     tap(field, 1.5)
     sh("adb", "shell", "input", "text", "fairuz")
     time.sleep(1)
@@ -277,24 +285,15 @@ sb5 = find(dump(), "\u0628\u062d\u062b", "Search")
 if sb5:
     tapxy(sb5[0] + 246, (sb5[1] + sb5[3]) // 2, 3)
 shot("pro-results")
-# Joe's own results photo (1000163423) has Piped, Audius, Archive and iTunes switched OFF - only Deezer and
-# ألبوماتي are on - which is why his list shows Deezer rows with their covers. Tap those four chips by their
-# own labels (never blind coordinates), search again, and capture the Deezer rows with the covers.
-x2 = dump()
-for lbl in ("Internet Archive", "Audius", "\u064a\u0648\u062a\u064a\u0648\u0628 (Piped)", "iTunes (30\u062b)"):
-    b2 = find(x2, lbl)
-    if b2:
-        tap(b2, 1.5)
-    else:
-        print("chip not found:", lbl, flush=True)
+# The covers only exist on the Deezer and iTunes rows, and Piped answers first, so the list is scrolled
+# down to the Deezer band instead of switching sources off (blind chip taps have burned this run before).
 sb6 = find(dump(), "\u0628\u062d\u062b", "Search")
 if sb6:
-    tap(sb6, 1)
-time.sleep(25)
-shot("pro-results-deezer")
-sh("adb", "shell", "input", "swipe", "540", "1900", "540", "1200", "400")
-time.sleep(3)
-shot("pro-results-deezer2")
+    tapxy(sb6[0] + 246, (sb6[1] + sb6[3]) // 2, 2)   # close the chips panel so the list has the height
+for i in range(3):
+    sh("adb", "shell", "input", "swipe", "540", "2000", "540", "1000", "400")
+    time.sleep(3)
+    shot("pro-results-scroll%d" % i)
 time.sleep(10)
 shot("pro-results2")
 print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
