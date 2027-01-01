@@ -255,11 +255,11 @@ open_online()
 # capture proves the search path itself. Latin text because adb cannot type Arabic.
 xmlq = dump()
 sbq = find(xmlq, "\u0628\u062d\u062b", "Search")
+# The field is the wide box on the same band as the «بحث» button, to its inline end (the right in RTL).
 field = None
-for n in nodes(xmlq):
-    if n["b"][1] < 400 and n["b"][2] - n["b"][0] > 500 and n["b"][3] - n["b"][1] < 200:
-        field = n["b"]
-        break
+if sbq:
+    yc = (sbq[1] + sbq[3]) // 2
+    field = (800, yc - 20, 1000, yc + 20)
 print("FIELD", field, "SEARCHBTN", sbq, flush=True)
 if field:
     tap(field, 1.5)
