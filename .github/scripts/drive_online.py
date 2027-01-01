@@ -252,9 +252,27 @@ print("ext ls:", (sh("adb", "shell", "ls", "-l", ext).stdout or "").strip().repl
 # shows. Pressing «بحث» again would run every source and lose the Albumaty card, so the run waits for the
 # automatic search instead.
 open_online()
-time.sleep(24)
+# Do not rely on the app's own start-up search: type the query into the field and press «بحث», so the
+# capture proves the search path itself. Latin text because adb cannot type Arabic.
+xmlq = dump()
+sbq = find(xmlq, "\u0628\u062d\u062b", "Search")
+field = None
+for n in nodes(xmlq):
+    if n["b"][1] < 400 and n["b"][2] - n["b"][0] > 500 and n["b"][3] - n["b"][1] < 200:
+        field = n["b"]
+        break
+print("FIELD", field, "SEARCHBTN", sbq, flush=True)
+if field:
+    tap(field, 1.5)
+    sh("adb", "shell", "input", "text", "hamaki")
+    time.sleep(1)
+    if sbq:
+        tap(sbq, 1)
+    else:
+        sh("adb", "shell", "input", "keyevent", "66")
+    time.sleep(25)
 shot("pro-results")
-time.sleep(8)
+time.sleep(10)
 shot("pro-results2")
 print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
 
