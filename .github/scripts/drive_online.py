@@ -154,6 +154,11 @@ def open_online():
             tapxy(245 * S, 763 * S, 4)
     return dump("pro-online")
 
+# Debug builds read a one-shot favourites seed from files/ykfav.txt (see SongsTab), so the panel can be
+# captured with rows in it instead of the empty line.
+favfile = os.path.join(tempfile.gettempdir(), "ykfav.txt")
+open(favfile, "w", encoding="utf-8").write("s|fav1|\u062d\u0645\u0648 \u0627\u0644\u0642\u0645\u0627\u0634\ns|fav2|\u0645\u062d\u0645\u0648\u062f \u0627\u0644\u0634\u0627\u0639\u0631\n")
+sh("adb", "push", favfile, "/sdcard/Android/data/%s/files/ykfav.txt" % PRO)
 open_online()
 shot("pro-online")
 
@@ -233,6 +238,11 @@ print("ROWS", [(n["text"][:24], n["b"]) for n in rs[:8]], flush=True)
 if rs:
     tap(rs[0]["b"], 16)
     shot("pro-drill")
+    sb3 = find(dump(), "بحث", "Search")
+    if sb3:
+        tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 3)
+        shot("pro-drill-nocard-sources")
+        tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 2)
     xml = dump()
     rs2 = rows(xml)
     print("ROWS2", [(n["text"][:24], n["b"]) for n in rs2[:8]], flush=True)
