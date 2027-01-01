@@ -229,6 +229,24 @@ shot("pro-results")
 time.sleep(8)
 shot("pro-results2")
 
+# Favourites through the UI (the file seed never lands): tap the heart on the first two result rows, then
+# open the favourites panel so it is captured with rows in it.
+xml = dump()
+tapped = 0
+for n in rows(xml)[:4]:
+    if "\u0641\u0646\u0627\u0646" in n["text"] or n["text"] in ("Deezer", "\u0623\u0644\u0628\u0648\u0645\u0627\u062a\u064a"):
+        continue
+    tapxy(258, (n["b"][1] + n["b"][3]) // 2, 2)
+    tapped += 1
+    if tapped >= 2:
+        break
+print("HEARTS tapped", tapped, flush=True)
+sb4 = find(dump(), "\u0628\u062d\u062b", "Search")
+if sb4:
+    tapxy(sb4[0] + 246 + 138, (sb4[1] + sb4[3]) // 2, 3)
+    shot("pro-fav-full")
+    tapxy(sb4[0] + 246 + 138, (sb4[1] + sb4[3]) // 2, 2)
+
 # Joe's photos are of a screen where a song is playing, and the player card, the stop button and the
 # playing-row state only exist then. Tap the first result row: a singer opens the results line (back +
 # «نتائج البحث» + name + heart) with the ألبوماتي list under it, a song starts playing.

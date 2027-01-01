@@ -1,5 +1,5 @@
 name: Online shot
-# capture 3.321b
+# capture 3.322
 on:
   workflow_dispatch:
   push:
@@ -25,7 +25,7 @@ jobs:
       - name: Fetch Pro APK
         run: |
           set -e
-          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.321-521-debug.apk"
+          curl -sL -o pro.apk "https://raw.githubusercontent.com/yousaking1985/YouSaKinG-Pro-Builds/apk/YouSaKinG-Pro-v3.322-522-debug.apk"
           ls -l pro.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
