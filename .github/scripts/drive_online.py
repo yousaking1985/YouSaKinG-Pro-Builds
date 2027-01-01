@@ -274,6 +274,10 @@ sb4 = find(dump(), "\u0628\u062d\u062b", "Search")
 if sb4:
     tapxy(sb4[0] + 246 + 138, (sb4[1] + sb4[3]) // 2, 3)
     shot("pro-fav-full")
+    # Joe: tapping a singer in the favourites must close the panel and put the results in its place.
+    # The first row's play button sits at the card's inline end (the left in RTL), ~150px in, mid-card.
+    tapxy(150, 851, 4)
+    shot("pro-fav-singer")
     tapxy(sb4[0] + 246 + 138, (sb4[1] + sb4[3]) // 2, 2)
 
 # the singer drill-down: the row whose subtitle says «فنان · اضغط لعرض الأغاني», tap the title above it.
