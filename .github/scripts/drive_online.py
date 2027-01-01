@@ -263,7 +263,7 @@ if sbq:
 print("FIELD", field, "SEARCHBTN", sbq, flush=True)
 if field:
     tap(field, 1.5)
-    sh("adb", "shell", "input", "text", "hamaki")
+    sh("adb", "shell", "input", "text", "fairuz")
     time.sleep(1)
     if sbq:
         tap(sbq, 1)
