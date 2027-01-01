@@ -239,7 +239,7 @@ if flt:
 
 # Results: the debug build reads the proof query from its files dir on start.
 qfile = os.path.join(tempfile.gettempdir(), "ykq.txt")
-open(qfile, "w", encoding="utf-8").write("\u062d\u0645\u0627\u0642")
+open(qfile, "w", encoding="utf-8").write("fairuz")
 # The query seed is read from the app's EXTERNAL files dir (getExternalFilesDir), not the internal one.
 # run-as cannot create /sdcard/Android, but adb push as the shell user can write inside the app's own dir
 # once the app has created it on its first launch.
@@ -277,6 +277,24 @@ sb5 = find(dump(), "\u0628\u062d\u062b", "Search")
 if sb5:
     tapxy(sb5[0] + 246, (sb5[1] + sb5[3]) // 2, 3)
 shot("pro-results")
+# Joe's own results photo (1000163423) has Piped, Audius, Archive and iTunes switched OFF - only Deezer and
+# ألبوماتي are on - which is why his list shows Deezer rows with their covers. Tap those four chips by their
+# own labels (never blind coordinates), search again, and capture the Deezer rows with the covers.
+x2 = dump()
+for lbl in ("Internet Archive", "Audius", "\u064a\u0648\u062a\u064a\u0648\u0628 (Piped)", "iTunes (30\u062b)"):
+    b2 = find(x2, lbl)
+    if b2:
+        tap(b2, 1.5)
+    else:
+        print("chip not found:", lbl, flush=True)
+sb6 = find(dump(), "\u0628\u062d\u062b", "Search")
+if sb6:
+    tap(sb6, 1)
+time.sleep(25)
+shot("pro-results-deezer")
+sh("adb", "shell", "input", "swipe", "540", "1900", "540", "1200", "400")
+time.sleep(3)
+shot("pro-results-deezer2")
 time.sleep(10)
 shot("pro-results2")
 print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
