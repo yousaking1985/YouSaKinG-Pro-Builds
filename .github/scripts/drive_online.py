@@ -158,7 +158,12 @@ def open_online():
 # captured with rows in it instead of the empty line.
 favfile = os.path.join(tempfile.gettempdir(), "ykfav.txt")
 open(favfile, "w", encoding="utf-8").write("s|fav1|\u062d\u0645\u0648 \u0627\u0644\u0642\u0645\u0627\u0634\ns|fav2|\u0645\u062d\u0645\u0648\u062f \u0627\u0644\u0634\u0627\u0639\u0631\n")
-sh("adb", "push", favfile, "/sdcard/Android/data/%s/files/ykfav.txt" % PRO)
+print("push ykfav:", sh("adb", "push", favfile, "/sdcard/Android/data/%s/files/ykfav.txt" % PRO).stdout.strip() or sh("adb", "push", favfile, "/sdcard/Android/data/%s/files/ykfav.txt" % PRO).stderr.strip(), flush=True)
+# Joe's phone runs الأساسي on the «محيط» accent (#4FD1E0): the capture has to use the same colour or the
+# colours cannot be compared. Debug builds read this one-shot seed.
+thfile = os.path.join(tempfile.gettempdir(), "ykth.txt")
+open(thfile, "w", encoding="utf-8").write("4FD1E0")
+print("push ykth:", sh("adb", "push", thfile, "/sdcard/Android/data/%s/files/ykth.txt" % PRO).stderr.strip(), flush=True)
 open_online()
 shot("pro-online")
 
