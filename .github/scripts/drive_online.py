@@ -184,6 +184,10 @@ seed("ykfav.txt", favfile, "s|fav1|\u062d\u0645\u0648 \u0627\u0644\u0642\u0645\u
 seed("ykth.txt", os.path.join(tempfile.gettempdir(), "ykth.txt"), "4FD1E0")
 open_online()
 shot("pro-online")
+# Joe wants to know whether the online search really works on the emulator, so say what the network does
+# and what the app itself logged while searching, instead of guessing from the screenshot.
+print("NET ping:", (sh("adb", "shell", "ping", "-c", "2", "-W", "2", "8.8.8.8").stdout or "").strip().replace("\n", " | ")[-300:], flush=True)
+print("NET dns:", (sh("adb", "shell", "ping", "-c", "1", "-W", "2", "itunes.apple.com").stdout or "").strip().replace("\n", " | ")[-300:], flush=True)
 
 # The search row is laid out LTR (بحث, filter, heart, field): take the clickable nodes that share the
 # «بحث» button's band and order them by x, instead of guessing 71/117 again.
@@ -246,6 +250,7 @@ time.sleep(24)
 shot("pro-results")
 time.sleep(8)
 shot("pro-results2")
+print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
 
 # Favourites through the UI: find the hearts by their content description in the a11y dump and tap the first
 # two, then open the favourites panel so it is captured with rows in it. No file seed, no guessed x.
