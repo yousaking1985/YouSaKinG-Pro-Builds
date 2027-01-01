@@ -241,7 +241,7 @@ if flt:
 # Results: the debug build reads the proof query from its files dir on start.
 qfile = os.path.join(tempfile.gettempdir(), "ykq.txt")
 open(qfile, "w", encoding="utf-8").write("\u062d\u0645\u0627\u0642")
-print("push ykq:", sh("adb", "push", qfile, "/sdcard/Android/data/%s/files/ykq.txt" % PRO).stdout.strip(), flush=True)
+seed("ykq.txt", qfile, "\u062d\u0645\u0627\u0642")
 # The debug build searches on its own at start, through the Albumaty path - the same list Joe's phone
 # shows. Pressing «بحث» again would run every source and lose the Albumaty card, so the run waits for the
 # automatic search instead.
