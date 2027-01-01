@@ -72,9 +72,13 @@ def shot(tag):
     dump(tag)
 
 def focus():
-    r = sh("adb", "shell", "dumpsys", "window", "windows")
-    m = re.search(r'mCurrentFocus=[^\n]*', (r.stdout or "") + (r.stderr or ""))
-    return m.group(0) if m else ""
+    for cmd in (["dumpsys", "window"], ["dumpsys", "activity", "activities"]):
+        r = sh("adb", "shell", *cmd)
+        out = (r.stdout or "") + (r.stderr or "")
+        m = re.search(r'(mCurrentFocus|mFocusedApp|mResumedActivity|topResumedActivity)=[^\n]*', out)
+        if m:
+            return m.group(0)
+    return ""
 
 def clear():
     """Whatever is on top: the welcome card, a permission dialog, an ANR sheet."""
@@ -112,19 +116,29 @@ for g in ["android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_
 def wait_focus(secs=90):
     t0 = time.time()
     while time.time() - t0 < secs:
-        if PRO in focus():
-            print("focus ok after", int(time.time() - t0), "s", flush=True)
+        f = focus()
+        if PRO in f:
+            print("focus ok after", int(time.time() - t0), "s:", f, flush=True)
             return True
         time.sleep(3)
     print("focus NEVER:", focus(), flush=True)
     return False
 
 def open_online():
-    sh("adb", "shell", "am", "force-stop", PRO)
-    sh("adb", "shell", "am", "start", "-W", "-n", ACT, "--es", "tab", "online")
-    wait_focus()
-    time.sleep(8)
-    clear()
+    # The first launch after `adb install -r` has twice come up on the launcher instead of the app, so the
+    # launch is retried until Pro's own online screen answers with its nodes.
+    for attempt in range(4):
+        sh("adb", "shell", "am", "force-stop", PRO)
+        time.sleep(1)
+        sh("adb", "shell", "am", "start", "-W", "-n", ACT, "--es", "tab", "online")
+        ok = wait_focus(45)
+        time.sleep(6)
+        clear()
+        xml = dump()
+        if ok and find(xml, "الأغاني", "راديو") and not find(xml, "يلا يبدأ", "يلا نبدأ"):
+            print("online screen up, attempt", attempt + 1, flush=True)
+            break
+        print("launch attempt", attempt + 1, "did not land on online:", focus(), flush=True)
     for _ in range(3):
         xml = dump()
         if find(xml, "الأغاني", "راديو") and not find(xml, "يلا يبدأ", "يلا نبدأ"):
