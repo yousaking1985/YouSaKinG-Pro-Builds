@@ -190,6 +190,14 @@ if hrt:
 else:
     print("no heart button found", flush=True)
 
+# Results, deterministic: leave only ألبوماتي switched on, so the results are the Albumaty list - the rows
+# Joe's phone shows - instead of whichever provider answers first.
+if sb:
+    panel_y = sb[1] + 337 - 42          # first chip row's centre (the panel's own geometry)
+    for (cx, cy) in ((290, panel_y), (180, panel_y), (70, panel_y), (70, panel_y + 42), (180, panel_y + 42)):
+        tapxy(cx, cy, 1.2)
+    print("sources left: albumaty only", flush=True)
+
 # Results: the debug build reads the proof query from its files dir on start.
 qfile = os.path.join(tempfile.gettempdir(), "ykq.txt")
 open(qfile, "w", encoding="utf-8").write("\u062d\u0645\u0627\u0642")
