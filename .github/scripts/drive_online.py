@@ -252,23 +252,24 @@ if singer:
 else:
     tap(rs[0]["b"], 16)
 shot("pro-drill")
-    sb3 = find(dump(), "بحث", "Search")
-    if sb3:
-        tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 3)
-        shot("pro-drill-nocard-sources")
-        tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 2)
-    xml = dump()
-    rs2 = rows(xml)
-    print("ROWS2", [(n["text"][:24], n["b"]) for n in rs2[:8]], flush=True)
-    play = [n for n in rs2 if "فنان" not in n["text"] and "نتائج البحث" not in n["text"]]
-    if play:
-        tap(play[0]["b"], 22)
-        shot("pro-playing")
-        # the sources panel open on top of the results line: that is the 9dp gap the phone shows
-        sb2 = find(dump(), "بحث", "Search")
-        if sb2:
-            tapxy(sb2[0] + 246, (sb2[1] + sb2[3]) // 2, 3)
-            shot("pro-drill-sources")
-            tapxy(sb2[0] + 246, (sb2[1] + sb2[3]) // 2, 2)
+if rs2 is not None:
+        sb3 = find(dump(), "بحث", "Search")
+        if sb3:
+            tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 3)
+            shot("pro-drill-nocard-sources")
+            tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 2)
+        xml = dump()
+        rs2 = rows(xml)
+        print("ROWS2", [(n["text"][:24], n["b"]) for n in rs2[:8]], flush=True)
+        play = [n for n in rs2 if "فنان" not in n["text"] and "نتائج البحث" not in n["text"]]
+        if play:
+            tap(play[0]["b"], 22)
+            shot("pro-playing")
+            # the sources panel open on top of the results line: that is the 9dp gap the phone shows
+            sb2 = find(dump(), "بحث", "Search")
+            if sb2:
+                tapxy(sb2[0] + 246, (sb2[1] + sb2[3]) // 2, 3)
+                shot("pro-drill-sources")
+                tapxy(sb2[0] + 246, (sb2[1] + sb2[3]) // 2, 2)
 print("logcat YKALB:", sh("adb", "logcat", "-d", "-s", "YKALB").stdout.strip()[-1500:], flush=True)
 print("DONE", flush=True)
