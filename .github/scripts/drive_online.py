@@ -109,18 +109,35 @@ for g in ["android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_
           "android.permission.READ_EXTERNAL_STORAGE"]:
     sh("adb", "shell", "pm", "grant", PRO, g)
 
+def wait_focus(secs=90):
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        if PRO in focus():
+            print("focus ok after", int(time.time() - t0), "s", flush=True)
+            return True
+        time.sleep(3)
+    print("focus NEVER:", focus(), flush=True)
+    return False
+
 def open_online():
     sh("adb", "shell", "am", "force-stop", PRO)
     sh("adb", "shell", "am", "start", "-W", "-n", ACT, "--es", "tab", "online")
-    time.sleep(14)
-    print("focus:", focus(), flush=True)
+    wait_focus()
+    time.sleep(8)
     clear()
-    xml = dump()
-    nav = find(xml, "أونلاين", "Online")
-    if nav:
-        tap(nav, 4)
-    else:
-        tapxy(245 * S, 763 * S, 4)
+    for _ in range(3):
+        xml = dump()
+        if find(xml, "الأغاني", "راديو") and not find(xml, "يلا يبدأ", "يلا نبدأ"):
+            break
+        nav = find(xml, "أونلاين", "Online")
+        if nav:
+            tap(nav, 4)
+        else:
+            print("nav node missing, dumping clickables", flush=True)
+            for n in nodes(xml):
+                if n["click"] and n["b"][1] > 2200:
+                    print("  nav?", n["b"], n["text"], n["desc"], flush=True)
+            tapxy(245 * S, 763 * S, 4)
     return dump("pro-online")
 
 open_online()
@@ -130,28 +147,24 @@ shot("pro-online")
 # «بحث» button's band and order them by x, instead of guessing 71/117 again.
 xml = dump()
 sb = find(xml, "بحث", "Search")
-row = []
+print("SEARCH", sb, flush=True)
+flt = hrt = None
 if sb:
-    for n in nodes(xml):
-        if n["click"] and abs(n["b"][1] - sb[1]) < 30 and n["b"][2] - n["b"][0] > 20:
-            row.append(n["b"])
-row.sort(key=lambda b: b[0])
-print("SEARCH", sb, "ROW", row, flush=True)
-
-def button(i):
-    return row[i] if len(row) > i else None
-
-flt, hrt = button(1), button(2)
+    y = (sb[1] + sb[3]) // 2
+    # from the row's left edge: بحث is 56 wide, then 6 gap + 40 filter, 6 gap + 40 heart
+    flt = (sb[0] + 246, y)
+    hrt = (sb[0] + 246 + 138, y)
+    print("FILTER", flt, "HEART", hrt, flush=True)
 if flt:
-    tap(flt, 2.5)
+    tapxy(flt[0], flt[1], 2.5)
     shot("pro-sources")
-    tap(flt, 2)
+    tapxy(flt[0], flt[1], 2)
 else:
     print("no filter button found", flush=True)
 if hrt:
-    tap(hrt, 2.5)
+    tapxy(hrt[0], hrt[1], 2.5)
     shot("pro-fav")
-    tap(hrt, 2)
+    tapxy(hrt[0], hrt[1], 2)
 else:
     print("no heart button found", flush=True)
 
