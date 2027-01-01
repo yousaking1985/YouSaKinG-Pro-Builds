@@ -172,6 +172,14 @@ if sb:
 if flt:
     tapxy(flt[0], flt[1], 2.5)
     shot("pro-sources")
+    # The chips are laid out RTL: the bottom-left one is iTunes. Turning it off must leave its label white
+    # (main only paints the selected chips with the accent), so both states are captured.
+    if sb:
+        off_x = 210
+        off_y = sb[1] + 337
+        tapxy(off_x, off_y, 2.5)
+        shot("pro-sources-off")
+        tapxy(off_x, off_y, 1.5)
     tapxy(flt[0], flt[1], 2)
 else:
     print("no filter button found", flush=True)
