@@ -230,10 +230,9 @@ if flt:
     keep = "ألبوماتي"
     chips = [n for n in nodes(xml) if n["click"] and n["text"] and n["b"][1] > sb[1] + 100]
     print("CHIPS", [(n["text"], n["b"]) for n in chips], flush=True)
-    for n in chips:
-        if keep in n["text"]:
-            continue
-        tap(n, 1.2)
+    # Joe, 1/1: turning sources off by blind taps left Albumaty itself off, so the results came back
+    # empty and the capture proved nothing. Leave every source on and just search.
+    print("chips left as they are:", [n["text"] for n in chips], flush=True)
     xml = dump()
     print("sources now:", [n["text"] for n in nodes(xml) if n["click"] and n["text"] and n["b"][1] > sb[1] + 100], flush=True)
     tapxy(flt[0], flt[1], 1.5)          # close the panel again before searching
