@@ -231,11 +231,11 @@ if flt:
 qfile = os.path.join(tempfile.gettempdir(), "ykq.txt")
 open(qfile, "w", encoding="utf-8").write("\u062d\u0645\u0627\u0642")
 print("push ykq:", sh("adb", "push", qfile, "/sdcard/Android/data/%s/files/ykq.txt" % PRO).stdout.strip(), flush=True)
+# The debug build searches on its own at start, through the Albumaty path - the same list Joe's phone
+# shows. Pressing «بحث» again would run every source and lose the Albumaty card, so the run waits for the
+# automatic search instead.
 open_online()
-sb = find(dump(), "بحث", "Search")
-if sb:
-    tap(sb, 1)
-time.sleep(20)
+time.sleep(24)
 shot("pro-results")
 time.sleep(8)
 shot("pro-results2")
