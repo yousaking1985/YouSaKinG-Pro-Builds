@@ -1,0 +1,164 @@
+# Just the one thing left to prove on the emulator: the album cover on the Deezer rows. Piped answers first
+# and fills the list, so the list is scrolled down to the Deezer band. Every shot is pushed to the branch as
+# soon as it is taken - the last run lost two good shots when the emulator died before the publish step.
+import subprocess, time, os, re, tempfile
+
+os.makedirs("shots", exist_ok=True)
+PRO = "com.yousaking.pro.debug"
+ACT = PRO + "/com.yousaking.pro.MainActivity"
+TOKEN = os.environ.get("GH_PAT", "")
+REPO = "yousaking1985/YouSaKinG-Pro-Builds"
+BRANCH = "pro-covers"
+
+def sh(*a):
+    return subprocess.run(a, capture_output=True, text=True)
+
+def push(tag):
+    """Force-push the shots taken so far to the branch, so a crash cannot lose them."""
+    d = tempfile.mkdtemp()
+    url = "https://x-access-token:%s@github.com/%s.git" % (TOKEN, REPO)
+    sh("git", "init", "-q", d)
+    for f in sorted(os.listdir("shots")):
+        if f.endswith(".png"):
+            sh("cp", "shots/" + f, d + "/" + f)
+    sh("git", "-C", d, "config", "user.email", "a@b.c")
+    sh("git", "-C", d, "config", "user.name", "ci")
+    sh("git", "-C", d, "add", "-A")
+    sh("git", "-C", d, "commit", "-q", "-m", "covers " + tag)
+    r = sh("git", "-C", d, "push", "-f", url, "HEAD:refs/heads/" + BRANCH)
+    print("PUSH", tag, (r.stdout or "").strip()[-200:], (r.stderr or "").strip()[-200:], flush=True)
+
+def dump(tag=""):
+    for _ in range(4):
+        r = sh("adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        if "dumped" in (r.stdout or "") + (r.stderr or ""):
+            txt = sh("adb", "shell", "cat", "/sdcard/ui.xml").stdout
+            if txt.strip():
+                if tag:
+                    open("shots/%s.xml" % tag, "w", encoding="utf-8").write(txt)
+                return txt
+        time.sleep(1)
+    return ""
+
+def nodes(xml):
+    out = []
+    for m in re.finditer(r'<node[^>]*>', xml or ""):
+        t = m.group(0)
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
+        if not b:
+            continue
+        desc = re.search(r'content-desc="([^"]*)"', t)
+        txt = re.search(r'text="([^"]*)"', t)
+        out.append(dict(b=[int(x) for x in b.groups()],
+                        desc=(desc.group(1) if desc else ""),
+                        text=(txt.group(1) if txt else ""),
+                        click=('clickable="true"' in t)))
+    return out
+
+def find(xml, *names):
+    for n in nodes(xml):
+        for w in names:
+            if w and (w == n["text"] or w == n["desc"]):
+                return n["b"]
+    return None
+
+def center(b):
+    return ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+
+def tapxy(x, y, wait=2.0):
+    sh("adb", "shell", "input", "tap", str(int(x)), str(int(y)))
+    print("tap", int(x), int(y), flush=True)
+    time.sleep(wait)
+
+def tap(b, wait=2.0):
+    x, y = center(b)
+    tapxy(x, y, wait)
+
+def shot(tag):
+    path = "shots/%s.png" % tag
+    for attempt in range(3):
+        sh("adb", "shell", "screencap", "-p", "/sdcard/%s.png" % tag)
+        sh("adb", "pull", "/sdcard/%s.png" % tag, path)
+        if os.path.exists(path) and os.path.getsize(path) > 20000:
+            break
+        print("shot retry", tag, attempt, flush=True)
+        time.sleep(2)
+    print("SHOT", tag, os.path.getsize(path) if os.path.exists(path) else -1, flush=True)
+    push(tag)
+
+def focus():
+    r = sh("adb", "shell", "dumpsys", "window")
+    m = re.search(r'mCurrentFocus=[^\n]*', (r.stdout or "") + (r.stderr or ""))
+    return m.group(0) if m else ""
+
+sh("adb", "shell", "wm", "size", "1080x2460")
+sh("adb", "shell", "density", "480")
+for g in ["android.permission.READ_MEDIA_AUDIO", "android.permission.POST_NOTIFICATIONS",
+          "android.permission.READ_EXTERNAL_STORAGE"]:
+    sh("adb", "shell", "pm", "grant", PRO, g)
+
+# the accent Joe's phone uses, and the proof query, through the debug build's one-shot seeds
+def seed(name, text, ext_dir=False):
+    p = os.path.join(tempfile.gettempdir(), name)
+    open(p, "w", encoding="utf-8").write(text)
+    tmp = "/data/local/tmp/" + name
+    sh("adb", "push", p, tmp)
+    sh("adb", "shell", "run-as", PRO, "mkdir", "-p", "files")
+    r = sh("adb", "shell", "run-as", PRO, "cp", tmp, "files/" + name)
+    print("seed", name, (r.stderr or "").strip(), flush=True)
+
+seed("ykth.txt", "4FD1E0")
+
+def launch():
+    for attempt in range(4):
+        sh("adb", "shell", "am", "force-stop", PRO)
+        time.sleep(1)
+        sh("adb", "shell", "am", "start", "-W", "-n", ACT, "--es", "tab", "online")
+        time.sleep(6)
+        for label in ("يلا يبدأ", "يلا نبدأ", "حسناً", "حسنا", "لاحقًا", "OK"):
+            b = find(dump(), label)
+            if b:
+                tap(b, 2)
+        if find(dump(), "الأغاني", "راديو"):
+            print("online up, attempt", attempt + 1, flush=True)
+            return True
+        print("attempt", attempt + 1, "not on online:", focus(), flush=True)
+    return False
+
+launch()
+shot("c0-online")
+
+# the query: type it into the field (Latin, adb cannot type Arabic) and press بحث
+xml = dump()
+sb = find(xml, "بحث", "Search")
+print("SEARCH", sb, flush=True)
+if sb:
+    y = (sb[1] + sb[3]) // 2
+    for _ in range(3):
+        clr = find(dump(), "مسح", "Clear")
+        if clr:
+            tap(clr, 1)
+        else:
+            break
+    tapxy(800, y - 20, 1.5)
+    sh("adb", "shell", "input", "text", "fairuz")
+    time.sleep(1)
+    tap(sb, 1)
+    time.sleep(25)
+shot("c1-results")
+# main keeps the six chips behind the filter button; open them so the capture matches Joe's photo
+xml = dump()
+sb = find(xml, "بحث", "Search")
+if sb:
+    tapxy(sb[0] + 246, (sb[1] + sb[3]) // 2, 2)
+shot("c2-chips")
+if sb:
+    tapxy(sb[0] + 246, (sb[1] + sb[3]) // 2, 2)     # close the panel again: the list needs the height
+for i in range(4):
+    sh("adb", "shell", "input", "swipe", "540", "2000", "540", "1100", "500")
+    time.sleep(2)
+    shot("c3-scroll%d" % i)
+    if focus() == "" or not dump():
+        print("emulator stopped answering at scroll", i, flush=True)
+        break
+print("DONE", flush=True)
