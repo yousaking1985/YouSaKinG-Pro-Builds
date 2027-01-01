@@ -240,9 +240,18 @@ def rows(xml, ymin=900):
 xml = dump()
 rs = rows(xml)
 print("ROWS", [(n["text"][:24], n["b"]) for n in rs[:8]], flush=True)
-if rs:
+# the singer row is the one whose subtitle says «فنان · اضغط لعرض الأغاني»; its title is the line above it.
+singer = None
+for n in rs:
+    if "\u0641\u0646\u0627\u0646" in n["text"]:
+        singer = n
+        break
+if singer:
+    b = singer["b"]
+    tapxy((b[0] + b[2]) // 2, b[1] - 40, 16)
+else:
     tap(rs[0]["b"], 16)
-    shot("pro-drill")
+shot("pro-drill")
     sb3 = find(dump(), "بحث", "Search")
     if sb3:
         tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 3)
