@@ -1,5 +1,5 @@
 name: Online shot
-# capture 3.341
+# capture 3.341 radio
 on:
   workflow_dispatch:
   push:

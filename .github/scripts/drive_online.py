@@ -310,5 +310,15 @@ print("PLAY", [(n["text"][:20], n["b"]) for n in play[:3]], flush=True)
 if play:
     tap(play[0]["b"], 22)
     shot("pro-playing")
+# Radio is the next section: capture its tab in the state it is in now, so the first comparison against
+# Joe's phone has a starting point instead of a fresh run.
+rd = find(dump(), "\u0631\u0627\u062f\u064a\u0648", "Radio")
+if rd:
+    tap(rd, 5)
+    shot("pro-radio")
+    xmlr = dump()
+    print("RADIO nodes:", [(n["text"][:24], n["b"]) for n in nodes(xmlr) if n["text"]][:12], flush=True)
+else:
+    print("no radio tab", flush=True)
 print("logcat YKALB:", sh("adb", "logcat", "-d", "-s", "YKALB").stdout.strip()[-1200:], flush=True)
 print("DONE", flush=True)
