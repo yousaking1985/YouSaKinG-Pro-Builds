@@ -340,7 +340,7 @@ for p in ("android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_M
     sh("adb", "shell", "pm", "grant", MAIN, p)
 # The AVD profile reports its own density, which came out ~456dp wide — not the 360dp of Joe's phone.
 # Pin 1080x1920 at 480dpi so every screenshot is a true 360dp render.
-sh("adb", "shell", "wm", "size", "1080x1920")
+sh("adb", "shell", "wm", "size", "1080x2460")
 sh("adb", "shell", "wm", "density", "480")
 # The AVD also ships a raised font scale, which inflates every sp label while fixed-dp boxes stay put —
 # that is what made Pro's text look bigger than main's. Joe's phone is at the default.
