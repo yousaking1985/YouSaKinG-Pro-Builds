@@ -240,5 +240,11 @@ if rs:
     if play:
         tap(play[0]["b"], 22)
         shot("pro-playing")
+        # the sources panel open on top of the results line: that is the 9dp gap the phone shows
+        sb2 = find(dump(), "بحث", "Search")
+        if sb2:
+            tapxy(sb2[0] + 246, (sb2[1] + sb2[3]) // 2, 3)
+            shot("pro-drill-sources")
+            tapxy(sb2[0] + 246, (sb2[1] + sb2[3]) // 2, 2)
 print("logcat YKALB:", sh("adb", "logcat", "-d", "-s", "YKALB").stdout.strip()[-1500:], flush=True)
 print("DONE", flush=True)
