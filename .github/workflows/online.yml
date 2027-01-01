@@ -1,5 +1,5 @@
 name: Online shot
-# capture 3.353
+# capture 3.353 with the source chips open (main's results layout)
 on:
   workflow_dispatch:
   push:

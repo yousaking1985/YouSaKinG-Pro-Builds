@@ -270,6 +270,12 @@ if field:
     else:
         sh("adb", "shell", "input", "keyevent", "66")
     time.sleep(25)
+# main's own photo of the results (Joe, 1000163423) has the six source chips open above the list, because
+# main keeps them behind the filter button (#onsrc is display:none until #yk-sctl gets .yk-so). Pro has the
+# same button, so open it here - otherwise the capture looks like the chips are missing.
+sb5 = find(dump(), "\u0628\u062d\u062b", "Search")
+if sb5:
+    tapxy(sb5[0] + 246, (sb5[1] + sb5[3]) // 2, 3)
 shot("pro-results")
 time.sleep(10)
 shot("pro-results2")
