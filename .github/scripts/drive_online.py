@@ -54,6 +54,11 @@ def tapxy(x, y, wait=2.5):
     print("tap", int(x), int(y), flush=True)
     time.sleep(wait)
 
+def rows(xml, ymin=900):
+    ns = [n for n in nodes(xml) if n["text"] and len(n["text"]) > 2 and n["b"][1] > ymin and n["b"][3] < 2250]
+    ns.sort(key=lambda n: n["b"][1])
+    return ns
+
 def tap(b, wait=2.5):
     x, y = center(b)
     tapxy(x, y, wait)
@@ -158,12 +163,18 @@ def open_online():
 # captured with rows in it instead of the empty line.
 favfile = os.path.join(tempfile.gettempdir(), "ykfav.txt")
 open(favfile, "w", encoding="utf-8").write("s|fav1|\u062d\u0645\u0648 \u0627\u0644\u0642\u0645\u0627\u0634\ns|fav2|\u0645\u062d\u0645\u0648\u062f \u0627\u0644\u0634\u0627\u0639\u0631\n")
-print("push ykfav:", sh("adb", "push", favfile, "/sdcard/Android/data/%s/files/ykfav.txt" % PRO).stdout.strip() or sh("adb", "push", favfile, "/sdcard/Android/data/%s/files/ykfav.txt" % PRO).stderr.strip(), flush=True)
+def seed(name, path, text):
+    """Stage a seed in /data/local/tmp and copy it into the app's files dir with run-as."""
+    tmp = "/data/local/tmp/" + name
+    open(path, "w", encoding="utf-8").write(text)
+    print("push " + name + ":", sh("adb", "push", path, tmp).stdout.strip(), sh("adb", "push", path, tmp).stderr.strip(), flush=True)
+    r = sh("adb", "shell", "run-as", PRO, "cp", tmp, "files/" + name)
+    print("run-as cp " + name + ":", (r.stdout or "").strip(), (r.stderr or "").strip(), flush=True)
+
+seed("ykfav.txt", favfile, "s|fav1|\u062d\u0645\u0648 \u0627\u0644\u0642\u0645\u0627\u0634\ns|fav2|\u0645\u062d\u0645\u0648\u062f \u0627\u0644\u0634\u0627\u0639\u0631\ng|fav3|\u0639\u0644\u0649 \u0641\u0631\u0627\u0643\u0643|\u0645\u062d\u0645\u062f \u062d\u0645\u0627\u0642\u064a\ng|fav4|\u0631\u0627\u062c\u0639 \u062d\u0633\u0627\u0628\u0627\u062a\u0643|\u0645\u062d\u0645\u062f \u062d\u0645\u0627\u0642\u064a\n")
 # Joe's phone runs الأساسي on the «محيط» accent (#4FD1E0): the capture has to use the same colour or the
 # colours cannot be compared. Debug builds read this one-shot seed.
-thfile = os.path.join(tempfile.gettempdir(), "ykth.txt")
-open(thfile, "w", encoding="utf-8").write("4FD1E0")
-print("push ykth:", sh("adb", "push", thfile, "/sdcard/Android/data/%s/files/ykth.txt" % PRO).stderr.strip(), flush=True)
+seed("ykth.txt", os.path.join(tempfile.gettempdir(), "ykth.txt"), "4FD1E0")
 open_online()
 shot("pro-online")
 
@@ -250,11 +261,6 @@ if sb4:
 # Joe's photos are of a screen where a song is playing, and the player card, the stop button and the
 # playing-row state only exist then. Tap the first result row: a singer opens the results line (back +
 # «نتائج البحث» + name + heart) with the ألبوماتي list under it, a song starts playing.
-def rows(xml, ymin=900):
-    ns = [n for n in nodes(xml) if n["text"] and len(n["text"]) > 2 and n["b"][1] > ymin and n["b"][3] < 2250]
-    ns.sort(key=lambda n: n["b"][1])
-    return ns
-
 xml = dump()
 rs = rows(xml)
 print("ROWS", [(n["text"][:24], n["b"]) for n in rs[:8]], flush=True)
