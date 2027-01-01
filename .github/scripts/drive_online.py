@@ -218,5 +218,27 @@ time.sleep(20)
 shot("pro-results")
 time.sleep(8)
 shot("pro-results2")
+
+# Joe's photos are of a screen where a song is playing, and the player card, the stop button and the
+# playing-row state only exist then. Tap the first result row: a singer opens the results line (back +
+# «نتائج البحث» + name + heart) with the ألبوماتي list under it, a song starts playing.
+def rows(xml, ymin=900):
+    ns = [n for n in nodes(xml) if n["text"] and len(n["text"]) > 2 and n["b"][1] > ymin and n["b"][3] < 2250]
+    ns.sort(key=lambda n: n["b"][1])
+    return ns
+
+xml = dump()
+rs = rows(xml)
+print("ROWS", [(n["text"][:24], n["b"]) for n in rs[:8]], flush=True)
+if rs:
+    tap(rs[0]["b"], 16)
+    shot("pro-drill")
+    xml = dump()
+    rs2 = rows(xml)
+    print("ROWS2", [(n["text"][:24], n["b"]) for n in rs2[:8]], flush=True)
+    play = [n for n in rs2 if "فنان" not in n["text"] and "نتائج البحث" not in n["text"]]
+    if play:
+        tap(play[0]["b"], 22)
+        shot("pro-playing")
 print("logcat YKALB:", sh("adb", "logcat", "-d", "-s", "YKALB").stdout.strip()[-1500:], flush=True)
 print("DONE", flush=True)
