@@ -95,40 +95,32 @@ jobs:
         run: |
           mkdir -p /tmp/apkpub
           cp apk/*.apk /tmp/apkpub/
-          # A sent link must keep working: keep every build from the last 24h and never fewer than the newest 3.
-          git clone -q --depth 1 --branch apk "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/apkold 2>/dev/null || echo "no existing apk branch to clone"
-          if [ -d /tmp/apkold ]; then
-            cp /tmp/apkold/*.apk /tmp/apkpub/ 2>/dev/null || true
-            cp /tmp/apkold/index.txt /tmp/apkpub/ 2>/dev/null || true
-          fi
+          # The apk branch is only a fallback for the newest build now; every build also goes up as a release
+          # asset, whose link never changes and never grows the repo (Joe's links broke when old files were pruned).
           cd /tmp/apkpub
-          touch index.txt
-          NEW=$(ls -1 *.apk | sort -V | tail -1)
-          NOW=$(date +%s)
-          awk -v f="$NEW" '$1!=f' index.txt > index.keep
-          echo "$NEW $NOW" >> index.keep
-          mv index.keep index.txt
-          ls -1 *.apk | sort -V | tail -3 > keep.txt
-          CUT=$((NOW-86400))
-          for f in *.apk; do
-            ts=$(awk -v f="$f" '$1==f{print $2}' index.txt | tail -1)
-            [ -z "$ts" ] && ts=$NOW
-            if [ "$ts" -lt "$CUT" ] && ! grep -qx "$f" keep.txt; then echo "drop $f"; rm -f "$f"; fi
-          done
-          : > index.new
-          for f in *.apk; do
-            ts=$(awk -v f="$f" '$1==f{print $2}' index.txt | tail -1)
-            echo "$f ${ts:-$NOW}" >> index.new
-          done
-          mv index.new index.txt
-          rm -f keep.txt
+          ls -1 *.apk | sort -V | head -n -1 | xargs -r rm -f
           ls -l /tmp/apkpub
           NAME=$(ls -1 /tmp/apkpub/*.apk | sort -V | tail -1 | xargs -r basename)
-          cd /tmp/apkpub && git init -q && git checkout -q -b apk && git config user.email a@b.c && git config user.name ci
+          git init -q && git checkout -q -b apk && git config user.email a@b.c && git config user.name ci
           git add . && git commit -q -m "Pro test apk $NAME ${{ github.sha }}" || true
           if ! git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk; then echo "PUSH TO apk BRANCH FAILED"; exit 1; fi
           echo "pushed $NAME to the apk branch"
           echo "APK_NAME=$NAME" >> "$GITHUB_ENV"
+
+      - name: Publish the build as a release asset
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+          VN=$(echo "$APK_NAME" | sed -E 's/.*-v([0-9.]+)-[0-9]+-debug\.apk/\1/')
+          echo "release v$VN from $APK_NAME"
+          if gh release view "v$VN" >/dev/null 2>&1; then
+            gh release upload "v$VN" apk/*.apk --clobber
+          else
+            gh release create "v$VN" apk/*.apk --title "YouSaKinG Pro v$VN" \
+              --notes "YouSaKinG Pro v$VN ($APK_NAME) - build ${{ github.sha }}" 
+          fi
+          echo "https://github.com/${{ github.repository }}/releases/download/v$VN/$APK_NAME"
 
       - name: Tell the phones a new build is up
         env:
