@@ -240,60 +240,53 @@ shot("pro-results")
 time.sleep(8)
 shot("pro-results2")
 
-# Favourites through the UI (the file seed never lands): tap the heart on the first two result rows, then
-# open the favourites panel so it is captured with rows in it.
+# Favourites through the UI: find the hearts by their content description in the a11y dump and tap the first
+# two, then open the favourites panel so it is captured with rows in it. No file seed, no guessed x.
+def heart_nodes(xml):
+    return [n for n in nodes(xml) if n["desc"] in ("\u0642\u0644\u0628 \u0645\u0637\u0631\u0628", "\u0642\u0644\u0628 \u0623\u063a\u0646\u064a\u0629")]
+
 xml = dump()
-tapped = 0
-for n in rows(xml)[:4]:
-    if "\u0641\u0646\u0627\u0646" in n["text"] or n["text"] in ("Deezer", "\u0623\u0644\u0628\u0648\u0645\u0627\u062a\u064a"):
-        continue
-    tapxy(258, (n["b"][1] + n["b"][3]) // 2, 2)
-    tapped += 1
-    if tapped >= 2:
-        break
-print("HEARTS tapped", tapped, flush=True)
+hs = heart_nodes(xml)
+print("HEARTS found", len(hs), [(n["desc"], n["b"]) for n in hs[:4]], flush=True)
+for n in hs[:2]:
+    tap(n["b"], 2)
+hs2 = heart_nodes(dump())
+print("HEARTS after", len(hs2), flush=True)
 sb4 = find(dump(), "\u0628\u062d\u062b", "Search")
 if sb4:
     tapxy(sb4[0] + 246 + 138, (sb4[1] + sb4[3]) // 2, 3)
     shot("pro-fav-full")
     tapxy(sb4[0] + 246 + 138, (sb4[1] + sb4[3]) // 2, 2)
 
-# Joe's photos are of a screen where a song is playing, and the player card, the stop button and the
-# playing-row state only exist then. Tap the first result row: a singer opens the results line (back +
-# «نتائج البحث» + name + heart) with the ألبوماتي list under it, a song starts playing.
+# the singer drill-down: the row whose subtitle says «فنان · اضغط لعرض الأغاني», tap the title above it.
 xml = dump()
-rs = rows(xml)
-print("ROWS", [(n["text"][:24], n["b"]) for n in rs[:8]], flush=True)
-# the singer row is the one whose subtitle says «فنان · اضغط لعرض الأغاني»; its title is the line above it.
 singer = None
-for n in rs:
-    if "\u0641\u0646\u0627\u0646" in n["text"]:
+for n in nodes(xml):
+    if "\u0641\u0646\u0627\u0646" in n["text"] and "\u0627\u0636\u063a\u0637" in n["text"]:
         singer = n
         break
 if singer:
     b = singer["b"]
-    tapxy((b[0] + b[2]) // 2, b[1] - 40, 16)
+    tapxy((b[0] + b[2]) // 2, max(60, b[1] - 40), 16)
+    shot("pro-drill")
+    # the sources panel open on the results line, with nothing playing: the 9dp gap on its own
+    sb3 = find(dump(), "\u0628\u062d\u062b", "Search")
+    if sb3:
+        tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 3)
+        shot("pro-drill-sources")
+        tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 2)
 else:
-    tap(rs[0]["b"], 16)
-shot("pro-drill")
-if rs2 is not None:
-        sb3 = find(dump(), "بحث", "Search")
-        if sb3:
-            tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 3)
-            shot("pro-drill-nocard-sources")
-            tapxy(sb3[0] + 246, (sb3[1] + sb3[3]) // 2, 2)
-        xml = dump()
-        rs2 = rows(xml)
-        print("ROWS2", [(n["text"][:24], n["b"]) for n in rs2[:8]], flush=True)
-        play = [n for n in rs2 if "فنان" not in n["text"] and "نتائج البحث" not in n["text"]]
-        if play:
-            tap(play[0]["b"], 22)
-            shot("pro-playing")
-            # the sources panel open on top of the results line: that is the 9dp gap the phone shows
-            sb2 = find(dump(), "بحث", "Search")
-            if sb2:
-                tapxy(sb2[0] + 246, (sb2[1] + sb2[3]) // 2, 3)
-                shot("pro-drill-sources")
-                tapxy(sb2[0] + 246, (sb2[1] + sb2[3]) // 2, 2)
-print("logcat YKALB:", sh("adb", "logcat", "-d", "-s", "YKALB").stdout.strip()[-1500:], flush=True)
+    print("no singer row", flush=True)
+
+# start a song so the player card and the playing row exist
+xml = dump()
+play = [n for n in nodes(xml) if n["text"] and "\u0641\u0646\u0627\u0646" not in n["text"]
+        and "\u0646\u062a\u0627\u0626\u062c \u0627\u0644\u0628\u062d\u062b" not in n["text"]
+        and n["b"][1] > 900 and len(n["text"]) > 3]
+play.sort(key=lambda n: n["b"][1])
+print("PLAY", [(n["text"][:20], n["b"]) for n in play[:3]], flush=True)
+if play:
+    tap(play[0]["b"], 22)
+    shot("pro-playing")
+print("logcat YKALB:", sh("adb", "logcat", "-d", "-s", "YKALB").stdout.strip()[-1200:], flush=True)
 print("DONE", flush=True)
