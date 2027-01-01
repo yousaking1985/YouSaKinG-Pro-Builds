@@ -168,6 +168,9 @@ def seed(name, path, text):
     tmp = "/data/local/tmp/" + name
     open(path, "w", encoding="utf-8").write(text)
     print("push " + name + ":", sh("adb", "push", path, tmp).stdout.strip(), sh("adb", "push", path, tmp).stderr.strip(), flush=True)
+    # the app keeps its state in shared_prefs and never creates files/, so the copy needs the dir made first
+    mk = sh("adb", "shell", "run-as", PRO, "mkdir", "-p", "files")
+    print("mkdir files:", (mk.stdout or "").strip(), (mk.stderr or "").strip(), flush=True)
     r = sh("adb", "shell", "run-as", PRO, "cp", tmp, "files/" + name)
     print("run-as cp " + name + ":", (r.stdout or "").strip(), (r.stderr or "").strip(), flush=True)
     # say whether the file really landed - the favourites panel has been coming up empty because the copy
