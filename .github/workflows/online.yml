@@ -1,5 +1,5 @@
 name: Online shot
-# capture 3.352
+# capture 3.352 from the release asset
 on:
   workflow_dispatch:
   push:
