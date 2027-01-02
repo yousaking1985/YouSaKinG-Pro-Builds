@@ -50,31 +50,27 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
           disable-animations: true
           script: |
-            # Both packages install side by side, so the same build can be measured twice: once cold (first
-            # launch on a fresh emulator) and once warm. The cold pass is dominated by ART/JIT warm-up and is
-            # not comparable with a pass taken later, so both passes are printed for both build types.
+            # `am start -S` force-stops the app first; a bare force-stop raced and the next start only brought
+            # the old task to the front, so the benchmark never ran again ("Activity not started").
             adb install -r pro-release.apk
             adb install -r pro-debug.apk
             adb logcat -c
-            adb shell am start -n com.yousaking.pro/com.yousaking.pro.MainActivity --ez ykcpu true
-            sleep 95
+            adb shell am start -S -W -n com.yousaking.pro/com.yousaking.pro.MainActivity --ez ykcpu true
+            sleep 60
             echo "----- CPUTEST RELEASE COLD -----"
             adb logcat -d -s CPUTEST:I | tail -20
-            adb shell am force-stop com.yousaking.pro
             adb logcat -c
-            adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez ykcpu true
-            sleep 95
-            echo "----- CPUTEST DEBUG COLD -----"
+            adb shell am start -S -W -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez ykcpu true
+            sleep 60
+            echo "----- CPUTEST DEBUG WARM -----"
             adb logcat -d -s CPUTEST:I | tail -20
-            adb shell am force-stop com.yousaking.pro.debug
             adb logcat -c
-            adb shell am start -n com.yousaking.pro/com.yousaking.pro.MainActivity --ez ykcpu true
-            sleep 95
+            adb shell am start -S -W -n com.yousaking.pro/com.yousaking.pro.MainActivity --ez ykcpu true
+            sleep 60
             echo "----- CPUTEST RELEASE WARM -----"
             adb logcat -d -s CPUTEST:I | tail -20
-            adb shell am force-stop com.yousaking.pro
             adb logcat -c
-            adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez ykcpu true
-            sleep 95
-            echo "----- CPUTEST DEBUG WARM -----"
+            adb shell am start -S -W -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez ykcpu true
+            sleep 60
+            echo "----- CPUTEST DEBUG WARM 2 -----"
             adb logcat -d -s CPUTEST:I | tail -20
