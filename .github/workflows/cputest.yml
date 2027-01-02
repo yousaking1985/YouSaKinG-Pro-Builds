@@ -20,6 +20,12 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
         run: |
           git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
+          # The ART benchmark in the app only starts on a debuggable build, and the platform installs a
+          # debuggable APK interpret-only, which would not measure release ART. So the gate is opened in this
+          # CI clone only: the repo and the shipped code are untouched, and the APK measured is a real,
+          # non-debuggable release build.
+          perl -0pi -e 's/\(applicationInfo\.flags and android\.content\.pm\.ApplicationInfo\.FLAG_DEBUGGABLE\) != 0 &&/true \&\&/' src/app/src/main/java/com/yousaking/pro/MainActivity.kt
+          grep -n 'if (true &&' src/app/src/main/java/com/yousaking/pro/MainActivity.kt
           # lintVitalRelease stops a release build over a Fragment-version check that does not apply here
           # (the app is a ComponentActivity with activity-compose); skipped for this measurement only.
           cd src && gradle assembleDebug --no-daemon -q && gradle assembleRelease -x lintVitalRelease --no-daemon -q
@@ -50,6 +56,7 @@ jobs:
             sleep 90
             echo "----- CPUTEST RELEASE -----"
             adb logcat -d -s CPUTEST:I | tail -20
+            adb logcat -d | grep -iE "CPUTEST|yousaking|FATAL" | tail -40 || true
             adb uninstall com.yousaking.pro || true
             adb install -r pro-debug.apk
             adb logcat -c
