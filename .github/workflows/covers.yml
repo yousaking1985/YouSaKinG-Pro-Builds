@@ -1,5 +1,5 @@
 name: Covers shot
-# capture 3.353 - Deezer rows with covers (nav fixed)
+# capture 3.353 - Deezer rows with covers (no swipe: chips off instead)
 on:
   workflow_dispatch:
   push:

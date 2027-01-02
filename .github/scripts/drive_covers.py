@@ -168,13 +168,24 @@ sb = find(xml, "بحث", "Search")
 if sb:
     tapxy(sb[0] + 246, (sb[1] + sb[3]) // 2, 2)
 shot("c2-chips")
+# Scrolling with `input swipe` has now killed the emulator twice (it stops answering right after), so the
+# Deezer rows are brought to the top instead: Piped, Audius and Archive are switched off by tapping their
+# own labels, Deezer stays on, and the search runs again.
+xml = dump()
+for lbl in ("Internet Archive", "Audius", "\u064a\u0648\u062a\u064a\u0648\u0628 (Piped)"):
+    bb = find(xml, lbl)
+    if bb:
+        tap(bb, 1.5)
+    else:
+        print("chip not found:", lbl, flush=True)
+shot("c3-chips-off")
+sb = find(dump(), "\u0628\u062d\u062b", "Search")
 if sb:
-    tapxy(sb[0] + 246, (sb[1] + sb[3]) // 2, 2)     # close the panel again: the list needs the height
-for i in range(4):
-    sh("adb", "shell", "input", "swipe", "540", "2000", "540", "1100", "500")
-    time.sleep(2)
-    shot("c3-scroll%d" % i)
-    if focus() == "" or not dump():
-        print("emulator stopped answering at scroll", i, flush=True)
-        break
+    tap(sb, 1)
+time.sleep(25)
+sb = find(dump(), "\u0628\u062d\u062b", "Search")
+if sb:
+    tapxy(sb[0] + 246, (sb[1] + sb[3]) // 2, 2)     # close the panel so the list has the height
+time.sleep(2)
+shot("c4-deezer")
 print("DONE", flush=True)
