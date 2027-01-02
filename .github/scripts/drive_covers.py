@@ -109,18 +109,34 @@ def seed(name, text, ext_dir=False):
 
 seed("ykth.txt", "4FD1E0")
 
+def online_ok():
+    """The online tab is the only one with the search row (بحث beside the field)."""
+    xml = dump()
+    return find(xml, "بحث", "Search") is not None
+
 def launch():
-    for attempt in range(4):
+    # the start-up extra does not always land on the online tab - the last run came up on the player, so
+    # the capture was the player card. Tap the nav item and check for the search row before going on.
+    for attempt in range(5):
         sh("adb", "shell", "am", "force-stop", PRO)
         time.sleep(1)
+        seed("ykth.txt", "4FD1E0")
         sh("adb", "shell", "am", "start", "-W", "-n", ACT, "--es", "tab", "online")
-        time.sleep(6)
+        time.sleep(8)
         for label in ("يلا يبدأ", "يلا نبدأ", "حسناً", "حسنا", "لاحقًا", "OK"):
-            b = find(dump(), label)
-            if b:
-                tap(b, 2)
-        if find(dump(), "الأغاني", "راديو"):
+            bb = find(dump(), label)
+            if bb:
+                tap(bb, 2)
+        if online_ok():
             print("online up, attempt", attempt + 1, flush=True)
+            return True
+        nav = find(dump(), "أونلاين", "Online")
+        if nav:
+            tap(nav, 4)
+        else:
+            tapxy(735, 2289, 4)
+        if online_ok():
+            print("online up after nav tap, attempt", attempt + 1, flush=True)
             return True
         print("attempt", attempt + 1, "not on online:", focus(), flush=True)
     return False
