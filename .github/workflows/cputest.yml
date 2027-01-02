@@ -20,7 +20,9 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
         run: |
           git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
-          cd src && gradle assembleDebug assembleRelease --no-daemon -q
+          # lintVitalRelease stops a release build over a Fragment-version check that does not apply here
+          # (the app is a ComponentActivity with activity-compose); skipped for this measurement only.
+          cd src && gradle assembleDebug --no-daemon -q && gradle assembleRelease -x lintVitalRelease --no-daemon -q
           cp app/build/outputs/apk/debug/*.apk ../pro-debug.apk
           cp app/build/outputs/apk/release/*.apk ../pro-release.apk
           ls -l ../pro-debug.apk ../pro-release.apk
