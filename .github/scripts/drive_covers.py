@@ -92,6 +92,9 @@ def focus():
     return m.group(0) if m else ""
 
 sh("adb", "shell", "wm", "size", "1080x2460")
+# switch on the level logs the app only writes when its tag is enabled
+sh("adb", "shell", "setprop", "log.tag.YKRMS", "INFO")
+sh("adb", "shell", "setprop", "log.tag.YKAUD", "INFO")
 sh("adb", "shell", "density", "480")
 for g in ["android.permission.READ_MEDIA_AUDIO", "android.permission.POST_NOTIFICATIONS",
           "android.permission.READ_EXTERNAL_STORAGE"]:
