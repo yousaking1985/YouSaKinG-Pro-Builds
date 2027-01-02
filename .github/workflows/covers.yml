@@ -1,5 +1,5 @@
 name: Covers shot
-# capture 3.356 - Albumaty card + band
+# capture 3.356 - keep the seeded query (no clear tap)
 on:
   workflow_dispatch:
   push:
