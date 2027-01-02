@@ -41,6 +41,72 @@ jobs:
           t = ID3(); t.add(TIT2(encoding=3, text="TailTest")); t.add(TPE1(encoding=3, text="Pro")); t.save("tail.mp3")
           EOF
 
+      - name: Write the tail test
+        run: |
+          cat > tailtest.py <<'PYEOF'
+          import subprocess, time, re, xml.etree.ElementTree as ET
+          PRO = "com.yousaking.pro.debug"
+          def sh(c):
+              return subprocess.run(["adb","shell",c],capture_output=True,text=True).stdout
+          def shot(name):
+              subprocess.run(["adb","exec-out","screencap","-p"],stdout=open(name,"wb"))
+          def dump():
+              sh("uiautomator dump /sdcard/ui.xml")
+              return subprocess.run(["adb","exec-out","cat","/sdcard/ui.xml"],capture_output=True,text=True).stdout
+          def find(xml, text):
+              try: root = ET.fromstring(xml)
+              except Exception: return None
+              for n in root.iter("node"):
+                  if text in (n.get("text") or ""):
+                      b = [int(x) for x in re.findall(r"\d+", n.get("bounds"))]
+                      return ((b[0]+b[2])//2, (b[1]+b[3])//2)
+              return None
+          def state(tag):
+              out = sh("dumpsys media_session | grep -A2 'state=PlaybackState' | head -6")
+              print("STATE %s:\n%s" % (tag, out), flush=True)
+          subprocess.run(["adb","install","-r","pro.apk"],check=True)
+          sh("mkdir -p /sdcard/Music")
+          subprocess.run(["adb","push","tail.mp3","/sdcard/Music/tail.mp3"],check=True)
+          sh("content call --uri content://media --method scan_volume --arg external_primary")
+          time.sleep(10)
+          for name, xml in (("folders.xml",'<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /></map>'),
+                            ("welcome.xml",'<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>')):
+              open("/tmp/"+name,"w").write(xml)
+              subprocess.run(["adb","push","/tmp/"+name,"/data/local/tmp/"+name],check=True)
+              sh("run-as %s mkdir -p shared_prefs" % PRO)
+              sh("run-as %s cp /data/local/tmp/%s shared_prefs/%s" % (PRO,name,name))
+          sh("am force-stop " + PRO)
+          sh("am start -n " + PRO + "/com.yousaking.pro.MainActivity")
+          time.sleep(9)
+          ns = dump()
+          p = find(ns, "TailTest")
+          print("row:", p, flush=True)
+          if p:
+              sh("input tap %d %d" % p)
+          time.sleep(7)
+          shot("01-playing.png")
+          state("PLAYING")
+          sh("input keyevent 127")
+          time.sleep(0.4)
+          state("PAUSE+0.4s")
+          shot("02-paused.png")
+          time.sleep(3.0)
+          state("PAUSE+3.4s")
+          sh("input keyevent 126")
+          time.sleep(2.5)
+          shot("03-replay.png")
+          state("REPLAY")
+          sh("input keyevent 127")
+          time.sleep(0.3)
+          sh("input keyevent 126")
+          time.sleep(2.5)
+          state("PLAY-INSIDE-TAIL")
+          shot("04-play-in-tail.png")
+          print("---- TAILPG ----", flush=True)
+          print(sh("logcat -d -s TAILPG:I | tail -20"), flush=True)
+
+          PYEOF
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -58,68 +124,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -memory 4096 -cores 4
           disable-animations: true
           script: |
-            python3 - <<'PYEOF'
-            import subprocess, time, re, xml.etree.ElementTree as ET
-            PRO = "com.yousaking.pro.debug"
-            def sh(c):
-                return subprocess.run(["adb","shell",c],capture_output=True,text=True).stdout
-            def shot(name):
-                subprocess.run(["adb","exec-out","screencap","-p"],stdout=open(name,"wb"))
-            def dump():
-                sh("uiautomator dump /sdcard/ui.xml")
-                return subprocess.run(["adb","exec-out","cat","/sdcard/ui.xml"],capture_output=True,text=True).stdout
-            def find(xml, text):
-                try: root = ET.fromstring(xml)
-                except Exception: return None
-                for n in root.iter("node"):
-                    if text in (n.get("text") or ""):
-                        b = [int(x) for x in re.findall(r"\d+", n.get("bounds"))]
-                        return ((b[0]+b[2])//2, (b[1]+b[3])//2)
-                return None
-            def state(tag):
-                out = sh("dumpsys media_session | grep -A2 'state=PlaybackState' | head -6")
-                print("STATE %s:\n%s" % (tag, out), flush=True)
-            subprocess.run(["adb","install","-r","pro.apk"],check=True)
-            sh("mkdir -p /sdcard/Music")
-            subprocess.run(["adb","push","tail.mp3","/sdcard/Music/tail.mp3"],check=True)
-            sh("content call --uri content://media --method scan_volume --arg external_primary")
-            time.sleep(10)
-            for name, xml in (("folders.xml",'<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="auto_picked" value="true" /></map>'),
-                              ("welcome.xml",'<?xml version="1.0" encoding="utf-8" standalone="no" ?><map><boolean name="welcomed" value="true" /></map>')):
-                open("/tmp/"+name,"w").write(xml)
-                subprocess.run(["adb","push","/tmp/"+name,"/data/local/tmp/"+name],check=True)
-                sh("run-as %s mkdir -p shared_prefs" % PRO)
-                sh("run-as %s cp /data/local/tmp/%s shared_prefs/%s" % (PRO,name,name))
-            sh("am force-stop " + PRO)
-            sh("am start -n " + PRO + "/com.yousaking.pro.MainActivity")
-            time.sleep(9)
-            ns = dump()
-            p = find(ns, "TailTest")
-            print("row:", p, flush=True)
-            if p:
-                sh("input tap %d %d" % p)
-            time.sleep(7)
-            shot("01-playing.png")
-            state("PLAYING")
-            sh("input keyevent 127")
-            time.sleep(0.4)
-            state("PAUSE+0.4s")
-            shot("02-paused.png")
-            time.sleep(3.0)
-            state("PAUSE+3.4s")
-            sh("input keyevent 126")
-            time.sleep(2.5)
-            shot("03-replay.png")
-            state("REPLAY")
-            sh("input keyevent 127")
-            time.sleep(0.3)
-            sh("input keyevent 126")
-            time.sleep(2.5)
-            state("PLAY-INSIDE-TAIL")
-            shot("04-play-in-tail.png")
-            print("---- TAILPG ----", flush=True)
-            print(sh("logcat -d -s TAILPG:I | tail -20"), flush=True)
-            PYEOF
+            python3 tailtest.py
             mkdir -p /tmp/tp && cp *.png /tmp/tp/ 2>/dev/null || true
             cd /tmp/tp && git init -q && git checkout -q -b tail && git config user.email a@b.c && git config user.name ci
             git add . && git commit -q -m "tail proof ${{ github.sha }}" || true
