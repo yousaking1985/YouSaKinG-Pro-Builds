@@ -163,6 +163,11 @@ if sb:
     tap(sb, 1)
     time.sleep(30)
 shot("c1-results")
+# play the first source row so the audio chain actually runs, then read the level it produces: the debug
+# build logs the PCM level at the input and at the output of the processing chain in dBFS.
+tapxy(800, 730, 6)
+time.sleep(12)
+print("RMS LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKRMS:*").stdout or "").strip().replace("\n", " || ")[-2500:], flush=True)
 print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
 # main keeps the six chips behind the filter button; open them so the capture matches Joe's photo
 xml = dump()
