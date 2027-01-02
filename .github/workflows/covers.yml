@@ -1,5 +1,5 @@
 name: Covers shot
-# capture 3.355 - Arabic query (حماقي) so Albumaty has rows
+# capture 3.356 - Albumaty card + band
 on:
   workflow_dispatch:
   push:
@@ -25,7 +25,7 @@ jobs:
       - name: Fetch Pro APK
         run: |
           set -e
-          curl -sL -o pro.apk "https://github.com/yousaking1985/YouSaKinG-Pro-Builds/releases/download/v3.355/YouSaKinG-Pro-v3.355-555-debug.apk"
+          curl -sL -o pro.apk "https://github.com/yousaking1985/YouSaKinG-Pro-Builds/releases/download/v3.356/YouSaKinG-Pro-v3.356-556-debug.apk"
           ls -l pro.apk
       - uses: reactivecircus/android-emulator-runner@v2
         env:
