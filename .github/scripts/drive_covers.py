@@ -108,6 +108,10 @@ def seed(name, text, ext_dir=False):
     print("seed", name, (r.stderr or "").strip(), flush=True)
 
 seed("ykth.txt", "4FD1E0")
+# Joe searches in Arabic; adb cannot type Arabic, so the query goes in through the debug seed file
+# (getExternalFilesDir/ykq.txt) and the app searches it on start.
+QF = os.path.join(tempfile.gettempdir(), "ykq.txt")
+open(QF, "w", encoding="utf-8").write("\u062d\u0645\u0627\u0642\u064a")
 
 def online_ok():
     """The online tab is the only one with the search row (بحث beside the field)."""
@@ -142,6 +146,10 @@ def launch():
     return False
 
 launch()
+ext = "/sdcard/Android/data/%s/files" % PRO
+r = sh("adb", "push", QF, ext + "/ykq.txt")
+print("query push:", (r.stdout or "").strip(), (r.stderr or "").strip(), flush=True)
+launch()
 shot("c0-online")
 
 # the query: type it into the field (Latin, adb cannot type Arabic) and press بحث
@@ -156,11 +164,9 @@ if sb:
             tap(clr, 1)
         else:
             break
-    tapxy(800, y - 20, 1.5)
-    sh("adb", "shell", "input", "text", "fairuz")
-    time.sleep(1)
+    # no typing: the Arabic query is already in the field from the seed
     tap(sb, 1)
-    time.sleep(25)
+    time.sleep(30)
 shot("c1-results")
 print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
 # main keeps the six chips behind the filter button; open them so the capture matches Joe's photo
