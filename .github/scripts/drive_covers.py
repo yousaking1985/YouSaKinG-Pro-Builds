@@ -158,13 +158,8 @@ sb = find(xml, "بحث", "Search")
 print("SEARCH", sb, flush=True)
 if sb:
     y = (sb[1] + sb[3]) // 2
-    for _ in range(3):
-        clr = find(dump(), "مسح", "Clear")
-        if clr:
-            tap(clr, 1)
-        else:
-            break
-    # no typing: the Arabic query is already in the field from the seed
+    # no typing and no clear tap: the Arabic query is already in the field from the seed, and tapping the
+    # × wipes it (that is what emptied the previous capture - بحث then ran on an empty box).
     tap(sb, 1)
     time.sleep(30)
 shot("c1-results")
