@@ -55,7 +55,7 @@ jobs:
           echo '----- ERRORS -----'
           grep -nE '^e: |error:|FAILURE:|What went wrong|Caused by|Execution failed' /tmp/build.log | head -40
           echo '----- ENHANCE LEVELS -----'
-          grep -n 'ENHTEST' /tmp/build.log | head -20
+          grep -n 'ENHTEST|REVTEST' /tmp/build.log | head -20
           echo '----- TAIL -----'
           tail -30 /tmp/build.log
           exit $code
