@@ -169,13 +169,16 @@ shot("c1-results")
 # play the first source row so the audio chain actually runs, then read the level it produces: the debug
 # build logs the PCM level at the input and at the output of the processing chain in dBFS.
 print("log tags:", (sh("adb", "shell", "getprop", "log.tag.YKRMS").stdout or "").strip(), (sh("adb", "shell", "getprop", "log.tag.YKAUD").stdout or "").strip(), flush=True)
-row = None
-for n in nodes(dump()):
-    if n["text"] and len(n["text"]) > 3 and n["b"][1] > 640 and n["b"][3] < 2200 and not n["text"].startswith("يوتيوب") and n["text"] not in ("ألبوماتي",):
-        row = n; break
-print("first row node:", row["text"] if row else None, row["b"] if row else None, flush=True)
+cands = [n for n in nodes(dump()) if n["text"] and len(n["text"]) > 3 and n["b"][1] > 640 and n["b"][3] < 2200
+         and not n["text"].startswith("يوتيوب") and n["text"] not in ("ألبوماتي",)]
+print("row candidates:", [(n["text"][:24], n["b"]) for n in cands[:4]], flush=True)
+# the first candidate may be the Albumaty SINGER row, whose play button opens the singer instead of
+# playing, so a second row (a song) is preferred when there is one.
+row = cands[1] if len(cands) > 1 else (cands[0] if cands else None)
 if row:
-    tap(row["b"], 3)
+    y = (row["b"][1] + row["b"][3]) // 2
+    print("tapping play at", 264, y, "for", row["text"][:30], flush=True)
+    tapxy(264, y, 3)
 time.sleep(15)
 print("RMS LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKRMS:*", "YKAUD:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
 print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
