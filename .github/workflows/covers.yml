@@ -1,5 +1,5 @@
 name: Covers shot
-# capture 3.355 - Albumaty diagnosis with logcat
+# capture 3.355 - Arabic query (حماقي) so Albumaty has rows
 on:
   workflow_dispatch:
   push:
