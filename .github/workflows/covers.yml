@@ -1,5 +1,5 @@
 name: Covers shot
-# capture 3.357 - Albumaty proof + the PCM level measurement
+# capture 3.357 - the level measurement
 on:
   workflow_dispatch:
   push:
