@@ -1,0 +1,47 @@
+name: CPU test
+# Measures the audio chain on ART (not on the build machine's JVM): builds Pro, installs it on the emulator,
+# starts it with the ykcpu extra and prints the CPUTEST lines the app writes.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cpu:
+    if: contains(github.event.head_commit.message, '[cpu]') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Pro from the private repo
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
+          cd src && gradle assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/*.apk ../pro.apk && ls -l ../pro.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disk-size: 2048M
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          disable-animations: true
+          script: |
+            adb install -r pro.apk
+            adb logcat -c
+            adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez ykcpu true
+            sleep 60
+            echo "----- CPUTEST -----"
+            adb logcat -d -s CPUTEST:I | tail -20
