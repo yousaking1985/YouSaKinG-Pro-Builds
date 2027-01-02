@@ -1,5 +1,5 @@
 name: Covers shot
-# capture 3.355 - Albumaty diagnosis
+# capture 3.355 - Albumaty diagnosis with logcat
 on:
   workflow_dispatch:
   push:

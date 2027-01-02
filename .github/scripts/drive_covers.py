@@ -162,6 +162,7 @@ if sb:
     tap(sb, 1)
     time.sleep(25)
 shot("c1-results")
+print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
 # main keeps the six chips behind the filter button; open them so the capture matches Joe's photo
 xml = dump()
 sb = find(xml, "بحث", "Search")
