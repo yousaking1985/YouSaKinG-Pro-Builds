@@ -20,7 +20,10 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
         run: |
           git clone --depth 1 "https://x-access-token:$GH_PAT@github.com/yousaking1985/YouSaKinG-Pro.git" src
-          cd src && gradle assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/*.apk ../pro.apk && ls -l ../pro.apk
+          cd src && gradle assembleDebug assembleRelease --no-daemon -q
+          cp app/build/outputs/apk/debug/*.apk ../pro-debug.apk
+          cp app/build/outputs/apk/release/*.apk ../pro-release.apk
+          ls -l ../pro-debug.apk ../pro-release.apk
 
       - name: Enable KVM
         run: |
@@ -39,9 +42,16 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
           disable-animations: true
           script: |
-            adb install -r pro.apk
+            adb install -r pro-release.apk
+            adb logcat -c
+            adb shell am start -n com.yousaking.pro/com.yousaking.pro.MainActivity --ez ykcpu true
+            sleep 90
+            echo "----- CPUTEST RELEASE -----"
+            adb logcat -d -s CPUTEST:I | tail -20
+            adb uninstall com.yousaking.pro || true
+            adb install -r pro-debug.apk
             adb logcat -c
             adb shell am start -n com.yousaking.pro.debug/com.yousaking.pro.MainActivity --ez ykcpu true
-            sleep 60
-            echo "----- CPUTEST -----"
+            sleep 90
+            echo "----- CPUTEST DEBUG -----"
             adb logcat -d -s CPUTEST:I | tail -20
