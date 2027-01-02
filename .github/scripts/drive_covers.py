@@ -168,9 +168,16 @@ if sb:
 shot("c1-results")
 # play the first source row so the audio chain actually runs, then read the level it produces: the debug
 # build logs the PCM level at the input and at the output of the processing chain in dBFS.
-tapxy(800, 730, 6)
-time.sleep(12)
-print("RMS LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKRMS:*").stdout or "").strip().replace("\n", " || ")[-2500:], flush=True)
+print("log tags:", (sh("adb", "shell", "getprop", "log.tag.YKRMS").stdout or "").strip(), (sh("adb", "shell", "getprop", "log.tag.YKAUD").stdout or "").strip(), flush=True)
+row = None
+for n in nodes(dump()):
+    if n["text"] and len(n["text"]) > 3 and n["b"][1] > 640 and n["b"][3] < 2200 and not n["text"].startswith("يوتيوب") and n["text"] not in ("ألبوماتي",):
+        row = n; break
+print("first row node:", row["text"] if row else None, row["b"] if row else None, flush=True)
+if row:
+    tap(row["b"], 3)
+time.sleep(15)
+print("RMS LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKRMS:*", "YKAUD:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
 print("APP LOG:", (sh("adb", "shell", "logcat", "-d", "-s", "YKALB:*").stdout or "").strip().replace("\n", " || ")[-3000:], flush=True)
 # main keeps the six chips behind the filter button; open them so the capture matches Joe's photo
 xml = dump()

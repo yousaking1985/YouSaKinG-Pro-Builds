@@ -1,5 +1,5 @@
 name: Covers shot
-# capture 3.357 - the level measurement
+# capture 3.357 - tap a real row and read the level logs
 on:
   workflow_dispatch:
   push:
